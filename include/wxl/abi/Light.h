@@ -1,9 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // The wxl.light service: the lighting the retail tables give a place and time, and the camera. The wxl-db2 extension
 // publishes it; the table grows by appending members, so a consumer reads a member only when structSize covers it.
-//
-// Version 2 adds the map locks (SetMapLock, MapLock): a map lit by one Light everywhere, which Current answers for every
-// reader. A consumer built against this header uses them only when apiVersion is at least 2 (and structSize covers them).
 
 #ifndef WXL_LIGHT_API_H
 #define WXL_LIGHT_API_H
@@ -15,9 +12,7 @@ extern "C" {
 #endif
 
 #define WXL_LIGHT_API_NAME    "wxl.light"
-#define WXL_LIGHT_API_VERSION 2
-// The oldest table a consumer of this header can use: version 1's members work with it.
-#define WXL_LIGHT_API_MIN_VERSION 1
+#define WXL_LIGHT_API_VERSION 1
 
 typedef struct WXL_LightRgb
 {
@@ -153,15 +148,6 @@ typedef struct WXL_LightApi
     uint32_t(__cdecl* LightRows)(WXL_LightRow* out, uint32_t max);
     uint32_t(__cdecl* ParamsRows)(WXL_LightParamsRow* out, uint32_t max);
     uint32_t(__cdecl* SkyboxRows)(WXL_LightSkyboxRow* out, uint32_t max);
-
-    /// Version 2. Locks a map to one Light: while Current evaluates that map (the live one, or MapOverride's), it answers
-    /// the Light's clear-weather set at full weight wherever the camera is, as if always inside its inner radius; no other
-    /// Light and no zone light is blended. Evaluate stays the tables' answer for a place. `lightId` 0 clears the map's
-    /// lock. A Light the tables do not hold on that map with a set is refused: the map is then left unlocked. The first
-    /// call loads the tables. @return 1 when the lock is set or cleared, 0 when it is refused.
-    int(__cdecl* SetMapLock)(int mapId, uint32_t lightId);
-    /// Version 2. The Light `mapId` is locked to; 0: none.
-    uint32_t(__cdecl* MapLock)(int mapId);
 } WXL_LightApi;
 
 #ifdef __cplusplus

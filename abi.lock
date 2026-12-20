@@ -184,9 +184,8 @@ define WXL_HOST_MESSAGE_FIRST 520
 define WXL_HOST_MESSAGE_LAST 1023
 define WXL_HOST_TERMINAL_API_NAME "wxl.host"
 define WXL_HOST_TERMINAL_API_VERSION 1
-define WXL_LIGHT_API_MIN_VERSION 1
 define WXL_LIGHT_API_NAME "wxl.light"
-define WXL_LIGHT_API_VERSION 2
+define WXL_LIGHT_API_VERSION 1
 define WXL_LOG_DEBUG 1
 define WXL_LOG_ERROR 4
 define WXL_LOG_INFO 2
@@ -2773,7 +2772,7 @@ struct WXL_LegacyLook size=20 align=4
   10 | uint8_t[2] padding
   12 | uint32_t namedOptions
   16 | uint32_t matchedOptions
-struct WXL_LightApi size=84 align=4
+struct WXL_LightApi size=76 align=4
   0 | uint32_t structSize
   4 | uint32_t apiVersion
   8 | int (*)(void) __attribute__((cdecl)) StatusLoaded
@@ -2793,8 +2792,6 @@ struct WXL_LightApi size=84 align=4
   64 | uint32_t (*)(WXL_LightRow *, uint32_t) __attribute__((cdecl)) LightRows
   68 | uint32_t (*)(WXL_LightParamsRow *, uint32_t) __attribute__((cdecl)) ParamsRows
   72 | uint32_t (*)(WXL_LightSkyboxRow *, uint32_t) __attribute__((cdecl)) SkyboxRows
-  76 | int (*)(int, uint32_t) __attribute__((cdecl)) SetMapLock
-  80 | uint32_t (*)(int) __attribute__((cdecl)) MapLock
 struct WXL_LightParamsRow size=40 align=4
   0 | uint32_t id
   4 | uint32_t highlightSky
