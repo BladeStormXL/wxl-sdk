@@ -30,6 +30,12 @@ namespace wxl
         /// The table has the row reads (LightRows, ParamsRows, SkyboxRows).
         bool CanReadRows() const { return Has(offsetof(WXL_LightApi, SkyboxRows)) && m_api->SkyboxRows; }
 
+        /// Version 2: the table has the map locks (SetMapLock, MapLock).
+        bool CanLockMaps() const
+        {
+            return m_api && m_api->apiVersion >= 2 && Has(offsetof(WXL_LightApi, MapLock)) && m_api->SetMapLock && m_api->MapLock;
+        }
+
     private:
         bool Has(std::size_t member) const { return m_api && m_api->structSize >= member + sizeof(void*); }
 
@@ -42,5 +48,5 @@ struct wxl::ServiceTraits<wxl::Light>
 {
     using Table                           = WXL_LightApi;
     static constexpr const char* kName    = WXL_LIGHT_API_NAME;
-    static constexpr uint32_t    kVersion = WXL_LIGHT_API_VERSION;
+    static constexpr uint32_t    kVersion = WXL_LIGHT_API_MIN_VERSION; // a version 1 table serves too: CanLockMaps says more
 };
