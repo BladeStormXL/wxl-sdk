@@ -93,6 +93,31 @@ namespace wxl::seh::x86
         __asm__ volatile("movl %0, %%fs:0" : : "r"(head) : "memory");
     }
 
+    /// Unwinds the frames above `frame`. RtlUnwind on x86 comes back through NtContinue with the
+    /// context it captured on entry, where ebx, esi and edi are zero: they are kept around the call,
+    /// as the MSVC CRT's __global_unwind2 does.
+    inline void UnwindTo(void* frame, EXCEPTION_RECORD* record) noexcept
+    {
+        auto* unwind = &RtlUnwind;
+        __asm__ volatile(
+            "pushl %%ebx\n\t"
+            "pushl %%esi\n\t"
+            "pushl %%edi\n\t"
+            "pushl %%ebp\n\t"
+            "pushl $0\n\t"
+            "pushl %1\n\t"
+            "pushl $0\n\t"
+            "pushl %0\n\t"
+            "call *%2\n\t"
+            "popl %%ebp\n\t"
+            "popl %%edi\n\t"
+            "popl %%esi\n\t"
+            "popl %%ebx"
+            : "+a"(frame), "+c"(record), "+d"(unwind)
+            :
+            : "memory", "cc");
+    }
+
     /// The words __builtin_setjmp keeps.
     constexpr int kJumpBufferWords = 5;
 
@@ -137,7 +162,7 @@ extern "C" inline __attribute__((used)) EXCEPTION_DISPOSITION __cdecl wxl_seh_x8
     Frame* frame = static_cast<Frame*>(establisher);
     if (!::wxl::seh::Accepts(frame->what, record->ExceptionCode)) return ExceptionContinueSearch;
     ::wxl::seh::Record(record, frame->fault);
-    RtlUnwind(frame, nullptr, record, nullptr);
+    ::wxl::seh::x86::UnwindTo(frame, record);
     frame->Unlink();
     __builtin_longjmp(frame->jump, 1);
 }
