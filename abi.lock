@@ -65,6 +65,7 @@ define WXL_DB2_CREATURE_DISPLAY_INFO_GEOSET_DATA_API_VERSION 1
 define WXL_DB2_CREATURE_DISPLAY_INFO_OPTION_API_VERSION 1
 define WXL_DB2_CREATURE_MODEL_DATA_API_VERSION 1
 define WXL_DB2_EMOTES_API_VERSION 1
+define WXL_DB2_GLOBAL_COLOR_API_VERSION 1
 define WXL_DB2_HELMET_GEOSET_DATA_API_VERSION 1
 define WXL_DB2_ITEM_API_VERSION 1
 define WXL_DB2_ITEM_APPEARANCE_API_VERSION 1
@@ -1149,6 +1150,19 @@ struct WXL_Db2EmotesRow size=24 align=4
   12 | uint32_t animId
   16 | uint32_t emoteSpecProc
   20 | uint32_t spellVisualKitId
+struct WXL_Db2GlobalColorApi size=28 align=4
+  0 | uint32_t structSize
+  4 | uint32_t apiVersion
+  8 | int (*)(void) __attribute__((cdecl)) Status
+  12 | uint32_t (*)(void) __attribute__((cdecl)) Count
+  16 | int (*)(uint32_t, WXL_Db2GlobalColorRow *) __attribute__((cdecl)) At
+  20 | int (*)(uint32_t, WXL_Db2GlobalColorRow *) __attribute__((cdecl)) Find
+  24 | void (*)(void) __attribute__((cdecl)) Prefetch
+struct WXL_Db2GlobalColorRow size=16 align=4
+  0 | uint32_t structSize
+  4 | uint32_t id
+  8 | const char * luaConstantName
+  12 | uint32_t color
 struct WXL_Db2HelmetGeosetDataApi size=36 align=4
   0 | uint32_t structSize
   4 | uint32_t apiVersion
