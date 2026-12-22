@@ -1,5 +1,5 @@
-# Builds and tests the SDK for Win32 (the examples load in the fake host), then publishes the
-# installed package as a Release on every push to main; the patch number is the commit count.
+# Builds and tests the SDK for Win32 with llvm-mingw, the tests under wine (the examples load in the fake host),
+# then publishes the installed package as a Release on every push to main; the patch number is the commit count.
 name: Build and Release
 
 on:
@@ -12,13 +12,18 @@ on:
 permissions:
   contents: read
 
+env:
+  # The llvm-mingw release the job builds with, pinned.
+  LLVM_MINGW_RELEASE: 20241030
+  LLVM_MINGW_ARCHIVE: llvm-mingw-20241030-ucrt-ubuntu-20.04-x86_64
+
 defaults:
   run:
-    shell: pwsh
+    shell: bash
 
 jobs:
   build:
-    runs-on: windows-latest
+    runs-on: ubuntu-24.04
 
     outputs:
       version: ${{ steps.v.outputs.version }}
@@ -31,29 +36,55 @@ jobs:
       - name: Work out the version
         id: v
         run: |
-          $h       = Get-Content include/wxl/abi/Version.h -Raw
-          $major   = [regex]::Match($h, 'WXL_SDK_VERSION_MAJOR\s+(\d+)').Groups[1].Value
-          $minor   = [regex]::Match($h, 'WXL_SDK_VERSION_MINOR\s+(\d+)').Groups[1].Value
-          $count   = [int](git rev-list --count HEAD)
-          $release = $env:GITHUB_EVENT_NAME -eq 'push' -and $env:GITHUB_REF -eq 'refs/heads/main'
-          $version = if ($release) { "$major.$minor.$count" } else { 'dev-' + $env:GITHUB_SHA.Substring(0, 7) }
-          "version=$version" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
-          "patch=$count" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
-          Write-Host $version
+          major="$(sed -n 's/.*WXL_SDK_VERSION_MAJOR[[:space:]]\+\([0-9]\+\).*/\1/p' include/wxl/abi/Version.h | head -n 1)"
+          minor="$(sed -n 's/.*WXL_SDK_VERSION_MINOR[[:space:]]\+\([0-9]\+\).*/\1/p' include/wxl/abi/Version.h | head -n 1)"
+          count="$(git rev-list --count HEAD)"
+          if [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF" == refs/heads/main ]]; then
+            version="$major.$minor.$count"
+          else
+            version="dev-${GITHUB_SHA:0:7}"
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "patch=$count" >> "$GITHUB_OUTPUT"
+          echo "$version"
+
+      - name: Install ninja, wine and zip
+        run: |
+          sudo dpkg --add-architecture i386
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ninja-build xz-utils zip wine wine32:i386
+
+      - name: Install llvm-mingw
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/llvm-mingw.tar.xz" \
+            "https://github.com/mstorsjo/llvm-mingw/releases/download/${LLVM_MINGW_RELEASE}/${LLVM_MINGW_ARCHIVE}.tar.xz"
+          mkdir "$RUNNER_TEMP/llvm-mingw"
+          tar -xJf "$RUNNER_TEMP/llvm-mingw.tar.xz" -C "$RUNNER_TEMP/llvm-mingw" --strip-components=1
+          echo "$RUNNER_TEMP/llvm-mingw/bin" >> "$GITHUB_PATH"
 
       - name: Configure (Win32)
-        run: cmake -S . -B build -A Win32 "-DWXL_SDK_PATCH=${{ steps.v.outputs.patch }}"
+        run: |
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release \
+                -DCMAKE_TOOLCHAIN_FILE="$PWD/cmake/toolchain/mingw-i686.cmake" \
+                "-DWXL_SDK_PATCH=${{ steps.v.outputs.patch }}"
 
       - name: Build
-        run: cmake --build build --config Release --parallel
+        run: cmake --build build --parallel
 
-      - name: Test
-        run: ctest --test-dir build -C Release --output-on-failure
+      - name: Test (wine)
+        env:
+          WINEDEBUG: -all
+          WINEDLLOVERRIDES: mscoree,mshtml=
+          WINEPREFIX: ${{ runner.temp }}/wine
+        run: |
+          wineboot --init
+          wineserver -p30
+          ctest --test-dir build --output-on-failure
 
       - name: Package
         run: |
-          cmake --install build --config Release --prefix dist/wxl-sdk
-          Compress-Archive -Path dist/wxl-sdk/* -DestinationPath "dist/wxl-sdk-${{ steps.v.outputs.version }}.zip"
+          cmake --install build --prefix dist/wxl-sdk
+          (cd dist/wxl-sdk && zip -r "../wxl-sdk-${{ steps.v.outputs.version }}.zip" .)
 
       - uses: actions/upload-artifact@v4
         with:

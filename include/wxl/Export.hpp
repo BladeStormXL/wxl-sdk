@@ -63,7 +63,7 @@ namespace wxl
             std::string where;
             if (fault.code == seh::kCppException)
             {
-                // Raised by MSVC for a C++ exception, and by Boundary for the other compilers: the address is
+                // Raised by Boundary for a C++ exception: the address is
                 // the raising call inside a system module, which says nothing about the extension.
                 what = "a C++ exception escaped it";
             }
@@ -92,8 +92,7 @@ namespace wxl
 
         /// Runs end(object) under a guard. A fault in DLL_PROCESS_DETACH is otherwise swallowed by the loader,
         /// which skips the DLL's remaining static destructors without a word. No destructor may live here.
-        /// A C++ exception is a fault like the others for both compilers: MSVC raises it as a structured
-        /// exception, and Boundary turns it into seh::kCppException where it is not one. A destructor is
+        /// A C++ exception is a fault like the others: Boundary turns it into seh::kCppException. A destructor is
         /// noexcept unless declared otherwise, so only a noexcept(false) one lets an exception reach this far.
         /// Returns false when end(object) did not complete.
         inline bool EndGuarded(void (*end)(void*), void* object)

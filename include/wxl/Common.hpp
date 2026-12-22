@@ -18,8 +18,8 @@ namespace wxl::seh
     /// What a guard catches: every exception, or an access violation only (anything else keeps searching).
     enum class Catch : int { Any = 0, AccessViolation = 1 };
 
-    /// The code of a C++ exception seen as a structured exception: MSVC's own, and the one
-    /// detail::Boundary raises for other compilers.
+    /// The code of a C++ exception seen as a structured exception: the one Microsoft's C++ runtime raises
+    /// (the client's own code does), and the one detail::Boundary raises for ours.
     constexpr DWORD kCppException = 0xE06D7363;
 
     inline bool Accepts(Catch what, DWORD code) noexcept
@@ -48,32 +48,6 @@ namespace wxl::seh
     }
 }
 
-#if WXL_COMPILER_MSVC
-
-namespace wxl::seh
-{
-    /// The state a native guard carries from its __try to its filter. Trivially destructible.
-    struct Native
-    {
-        Catch what;
-        Fault fault;
-
-        int Filter(EXCEPTION_POINTERS* info) noexcept
-        {
-            if (!Accepts(what, info->ExceptionRecord->ExceptionCode)) return EXCEPTION_CONTINUE_SEARCH;
-            Record(info->ExceptionRecord, fault);
-            return EXCEPTION_EXECUTE_HANDLER;
-        }
-    };
-}
-
-#define WXL_SEH_TRY(what) if (::wxl::seh::Native wxl_seh{(what), {}}; true) __try
-#define WXL_SEH_EXCEPT __except (wxl_seh.Filter(GetExceptionInformation()))
-#define WXL_SEH_CODE() (wxl_seh.fault.code)
-#define WXL_SEH_FAULT() (wxl_seh.fault)
-
-#else
-
 /// The dispatcher's entry for a guard frame, a C function so the image's SafeSEH table can name it.
 extern "C" inline EXCEPTION_DISPOSITION __cdecl wxl_seh_x86_handle(EXCEPTION_RECORD* record, void* establisher,
                                                                     CONTEXT*, void*);
@@ -95,7 +69,7 @@ namespace wxl::seh::x86
 
     /// Unwinds the frames above `frame`. RtlUnwind on x86 comes back through NtContinue with the
     /// context it captured on entry, where ebx, esi and edi are zero: they are kept around the call,
-    /// as the MSVC CRT's __global_unwind2 does.
+    /// as __global_unwind2 of Microsoft's C runtime does.
     inline void UnwindTo(void* frame, EXCEPTION_RECORD* record) noexcept
     {
         auto* unwind = &RtlUnwind;
@@ -173,8 +147,6 @@ __asm__(".safeseh _wxl_seh_x86_handle");
 #define WXL_SEH_EXCEPT else
 #define WXL_SEH_CODE() (wxl_seh_frame.fault.code)
 #define WXL_SEH_FAULT() (wxl_seh_frame.fault)
-
-#endif
 
 namespace wxl
 {

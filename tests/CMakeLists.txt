@@ -30,7 +30,6 @@ function(wxl_add_check name source link)
     add_executable(wxl-${name} ${source})
     target_link_libraries(wxl-${name} PRIVATE ${link})
     target_compile_definitions(wxl-${name} PRIVATE WIN32_LEAN_AND_MEAN NOMINMAX _CRT_SECURE_NO_WARNINGS)
-    set_target_properties(wxl-${name} PROPERTIES MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
     add_test(NAME ${name} COMMAND wxl-${name})
 endfunction()
 

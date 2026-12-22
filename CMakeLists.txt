@@ -19,7 +19,7 @@ endif()
 option(WXL_SDK_TESTS "Build the SDK's tests" ${wxl_sdk_top_level})
 
 if(NOT WIN32 OR NOT CMAKE_SIZEOF_VOID_P EQUAL 4)
-    message(FATAL_ERROR "wxl-sdk targets the 32-bit Windows client only: configure with -A Win32, or with "
+    message(FATAL_ERROR "wxl-sdk targets the 32-bit Windows client only: configure with "
                         "an x86 Windows toolchain file (CMAKE_TOOLCHAIN_FILE).")
 endif()
 

@@ -15,15 +15,7 @@ The WarcraftXL SDK is what an extension builds against: the headers, the game bi
 
 ## Build and test
 
-Windows:
-
-```sh
-cmake -S wxl-sdk -B build -A Win32
-cmake --build build --config Release
-ctest --test-dir build -C Release
-```
-
-Linux:
+With clang for mingw-w64 (llvm-mingw) and Ninja, from Linux or from Git for Windows bash:
 
 ```sh
 ./build.sh --test
