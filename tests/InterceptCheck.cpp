@@ -3,9 +3,12 @@
 
 #include "FakeCore.hpp"
 
+#include "wxl/Common.hpp"
 #include "wxl/Intercept.hpp"
 
+#include <cstdint>
 #include <cstdio>
+#include <cstring>
 #include <string>
 
 namespace
@@ -131,16 +134,19 @@ namespace
     /// Calls the detour as the client does and takes the result from ST0, not from what the compiler expects.
     __declspec(noinline) float CallLerpFromX87(void* self, float t)
     {
-        void* fn = g_detour[3];
-        float result;
-        __asm
-        {
-            push t
-            mov ecx, self
-            xor edx, edx
-            call fn
-            fstp result
-        }
+        void*    fn = g_detour[3];
+        float    result = 0.0f;
+        float*   out = &result; // in a register the callee keeps, read after the call
+        uint32_t bits;
+        std::memcpy(&bits, &t, sizeof bits);
+        __asm__ volatile(
+            "pushl %%edx\n\t"
+            "xorl %%edx, %%edx\n\t"
+            "calll *%%eax\n\t"
+            "fstps (%[out])"
+            : "+a"(fn), "+c"(self), "+d"(bits)
+            : [out] "r"(out)
+            : WXL_ASM_CALL_LOSES);
         return result;
     }
 }

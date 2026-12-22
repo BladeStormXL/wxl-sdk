@@ -52,6 +52,15 @@ namespace wxl::seh
 extern "C" inline EXCEPTION_DISPOSITION __cdecl wxl_seh_x86_handle(EXCEPTION_RECORD* record, void* establisher,
                                                                     CONTEXT*, void*);
 
+/// What a call made from an assembly block loses besides eax, ecx and edx: memory, the flags, the vector registers
+/// and the x87 stack. clang knows a call's losses from the block's operands and this list alone: a block written
+/// with __asm { } declares none of them, and a value the compiler holds in ecx, edx or xmm over the call is then
+/// read back wrong. Every block that calls is written with __asm__ and ends its list with this; eax, ecx and edx
+/// are each an operand of the block or named before it.
+#define WXL_ASM_CALL_LOSES \
+    "memory", "cc", "xmm0", "xmm1", "xmm2", "xmm3", "xmm4", "xmm5", "xmm6", "xmm7", \
+    "st", "st(1)", "st(2)", "st(3)", "st(4)", "st(5)", "st(6)", "st(7)"
+
 namespace wxl::seh::x86
 {
     /// The head of the thread's handler chain, fs:[0].
@@ -89,7 +98,7 @@ namespace wxl::seh::x86
             "popl %%ebx"
             : "+a"(frame), "+c"(record), "+d"(unwind)
             :
-            : "memory", "cc");
+            : WXL_ASM_CALL_LOSES);
     }
 
     /// The words __builtin_setjmp keeps.

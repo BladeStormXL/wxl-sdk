@@ -44,6 +44,10 @@ wxl_add_check(task-check TaskCheck.cpp wxl_game)
 wxl_add_check(task-unload-check TaskUnloadCheck.cpp wxl_game)
 wxl_add_check(hot-path-check HotPathCheck.cpp wxl_game)
 wxl_add_check(seh-check SehCheck.cpp wxl_sdk)
+# A block that calls declares what the call loses. At -O2 whatever the build type: that is where the compiler keeps
+# values in registers over an inlined block.
+wxl_add_check(asm-call-check AsmCallCheck.cpp wxl_game)
+target_compile_options(wxl-asm-call-check PRIVATE -O2)
 wxl_add_check(settings-check SettingsCheck.cpp wxl_game)
 target_include_directories(wxl-settings-check PRIVATE "${PROJECT_SOURCE_DIR}/examples/settings/src")
 
