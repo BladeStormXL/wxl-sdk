@@ -47,7 +47,11 @@ typedef struct WXL_LuaValuesApi
     /// `maxDepth` (0 or more than WXL_LUA_VALUES_MAX_DEPTH: that) says how deep tables are opened, `maxValues` (0: no
     /// limit) how long the list may be, keys and tables counted. Give a limit for a value an addon may have made: a table
     /// held in several places is read at each. The list is valid until the next call of the service, its strings while the
-    /// value stays on the stack unchanged. WXL_OK; WXL_E_INVALID_ARGUMENT when there is no value at `index` or for a null
+    /// value stays on the stack unchanged. It may be given to PushValue as it is, whole or from one of its values on, and
+    /// is then valid until that PushValue returns, whatever is called from inside it. Any other call of the service ends
+    /// it, a call made by another script function included: a push of wxl.lua may run a collection step, a finalizer may
+    /// call a script function, and that function may read. So copy what is kept, or give the list to PushValue, before
+    /// any other push. WXL_OK; WXL_E_INVALID_ARGUMENT when there is no value at `index` or for a null
     /// argument; WXL_E_DENIED when the list would be longer than `maxValues`, or with no room left for it.
     int(__cdecl* ReadValue)(void* state, int index, uint32_t maxValues, uint32_t maxDepth, const WXL_LuaValue** out,
                             uint32_t* count);
@@ -55,7 +59,8 @@ typedef struct WXL_LuaValuesApi
     /// Pushes the one value a list of `count` describes. A pair whose value is nil is left out; of a key given twice the
     /// last value stays. WXL_OK, or WXL_E_INVALID_ARGUMENT with nothing pushed: a list that is not exactly one value, a
     /// type that cannot be pushed, a key that is nil, NaN or a table, a table with `cut`, one deeper than
-    /// WXL_LUA_VALUES_MAX_DEPTH, or no memory for it.
+    /// WXL_LUA_VALUES_MAX_DEPTH, or no memory for it. A push may be made from inside another (a finalizer run by the
+    /// first calls a script function that pushes): each is whole, and the list of the first is not touched.
     int(__cdecl* PushValue)(void* state, const WXL_LuaValue* values, uint32_t count);
 
     /// Nonzero while the script code that runs is the client's own; 0 when it is an addon's, or was reached from one.
