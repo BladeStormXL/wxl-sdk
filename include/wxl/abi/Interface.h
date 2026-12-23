@@ -46,8 +46,8 @@ typedef struct WXL_InterfaceLoad
 
 typedef void(__cdecl* WXL_InterfaceLoadFn)(void* user, const WXL_InterfaceLoad* load);
 
-/// Main thread only. What an extension declared here is taken back when it is disabled, its events excepted: a
-/// frame may still be registered for them, and they are no longer raised.
+/// Main thread only (elsewhere: WXL_E_DENIED, EventReady 0). What an extension declared here is taken back when it is
+/// disabled, its events excepted: a frame may still be registered for them, and they are no longer raised.
 typedef struct WXL_InterfaceApi
 {
     uint32_t structSize;
@@ -68,12 +68,13 @@ typedef struct WXL_InterfaceApi
     /// raised a script error.
     int(__cdecl* Signal)(WXL_InterfaceEvent event, WXL_PushArguments push, void* user);
 
-    /// Runs `source` at each load of `where`, `when` said, as the client's own code; `name` is its chunk name. Both are
-    /// copied. Not run on an interface already loaded. WXL_OK or WXL_E_INVALID_ARGUMENT.
+    /// Runs `source` at each load of `where`, at the moments of `when` (_BEFORE_LOAD, _AFTER_LOAD or both), as the client's
+    /// own code; `name` is its chunk name. Both are copied. Each call adds a script, a name used before included; they
+    /// run in the order they were added. Not run on an interface already loaded. WXL_OK or WXL_E_INVALID_ARGUMENT.
     int(__cdecl* AddScript)(const char* name, const char* source, uint32_t where, uint32_t when);
 
-    /// Calls `handler` before and after each load of `where`: before the scripts of that moment. WXL_OK or
-    /// WXL_E_INVALID_ARGUMENT.
+    /// Calls `handler` before and after each load of `where`: before the scripts of that moment. Each call adds one.
+    /// WXL_OK or WXL_E_INVALID_ARGUMENT.
     int(__cdecl* OnLoad)(uint32_t where, WXL_InterfaceLoadFn handler, void* user);
 } WXL_InterfaceApi;
 

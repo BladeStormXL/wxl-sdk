@@ -335,7 +335,7 @@ namespace fake::ui
     {
         if (!name || !*name || !source ||
             !Screens(where, WXL_INTERFACE_GLUE | WXL_INTERFACE_GAME | WXL_INTERFACE_ADDON) ||
-            (when != WXL_INTERFACE_BEFORE_LOAD && when != WXL_INTERFACE_AFTER_LOAD))
+            !Screens(when, WXL_INTERFACE_BEFORE_LOAD | WXL_INTERFACE_AFTER_LOAD))
             return WXL_E_INVALID_ARGUMENT;
         g_scripts.push_back({ name, source, where, when });
         return WXL_OK;
@@ -360,7 +360,7 @@ namespace fake::ui
         for (size_t i = 0; i < g_handlers.size(); ++i)
             if (g_handlers[i].where & load.where) g_handlers[i].fn(g_handlers[i].user, &load);
         for (size_t i = 0; i < g_scripts.size(); ++i)
-            if ((g_scripts[i].where & load.where) && g_scripts[i].when == load.when)
+            if ((g_scripts[i].where & load.where) && (g_scripts[i].when & load.when))
                 Trace("interface", "script %s run %s load %u (%s)", g_scripts[i].name.c_str(), when, g_loads,
                       what.c_str());
     }

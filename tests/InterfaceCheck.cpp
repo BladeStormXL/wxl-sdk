@@ -151,6 +151,7 @@ int main()
     CHECK(ui->AddScript("after-both", "", Interface::Glue | Interface::Game));
     CHECK(ui->AddScript("before-game", "", Interface::Game, Interface::BeforeLoad));
     CHECK(ui->AddScript("after-addon", "", Interface::Addon, Interface::AfterLoad));
+    CHECK(ui->AddScript("around-addon", "", Interface::Addon, Interface::BeforeLoad | Interface::AfterLoad));
     CHECK(Code(ui->AddScript(nullptr, "", Interface::Game)) == Error::InvalidArgument);
     CHECK(Code(ui->AddScript("x", nullptr, Interface::Game)) == Error::InvalidArgument);
     CHECK(Code(ui->AddScript("x", "", 0)) == Error::InvalidArgument);
@@ -191,6 +192,8 @@ int main()
     }
     CHECK(Logged("check: before addon Interface\\AddOns\\Extra\\Extra.toc Extra") && Logged("check: after addon Interface\\AddOns\\Extra\\Extra.toc Extra"));
     CHECK(Logged("interface: script after-addon run after load 4 (addon Extra)"));
+    CHECK(Logged("interface: script around-addon run before load 4 (addon Extra)"));
+    CHECK(Logged("interface: script around-addon run after load 4 (addon Extra)"));
     CHECK(!Logged("interface: script after-both run after load 4 (addon Extra)"));
     CHECK(Logged("interface: script before-game run before load 5 (game)") && Logged("interface: script after-both run after load 5 (game)"));
 
