@@ -181,6 +181,9 @@ define WXL_HOST_MESSAGE_FIRST 520
 define WXL_HOST_MESSAGE_LAST 1023
 define WXL_HOST_TERMINAL_API_NAME "wxl.host"
 define WXL_HOST_TERMINAL_API_VERSION 1
+define WXL_INTERFACE_API_NAME "wxl.interface"
+define WXL_INTERFACE_API_VERSION 1
+define WXL_INTERFACE_MAX_EVENT_NAME 63
 define WXL_LIGHT_API_NAME "wxl.light"
 define WXL_LIGHT_API_VERSION 1
 define WXL_LOG_DEBUG 1
@@ -2753,6 +2756,20 @@ struct WXL_HostTerminalApi size=96 align=8
   72 | int (*)(const char *, const char *) __attribute__((cdecl)) UpdatePluginSettings
   80 | int (*)(const char *, const char *, uint64_t, WXL_HostSharedChannel *) __attribute__((cdecl)) OpenSharedChannel
   88 | void (*)(WXL_HostSharedChannel *) __attribute__((cdecl)) CloseSharedChannel
+struct WXL_InterfaceApi size=48 align=8
+  0 | uint32_t structSize
+  4 | uint32_t apiVersion
+  8 | int (*)(const char *, uint32_t, WXL_InterfaceEvent *) __attribute__((cdecl)) AddEvent
+  16 | int (*)(WXL_InterfaceEvent) __attribute__((cdecl)) EventReady
+  24 | int (*)(WXL_InterfaceEvent, WXL_PushArguments, void *) __attribute__((cdecl)) Signal
+  32 | int (*)(const char *, const char *, uint32_t, uint32_t) __attribute__((cdecl)) AddScript
+  40 | int (*)(uint32_t, WXL_InterfaceLoadFn, void *) __attribute__((cdecl)) OnLoad
+struct WXL_InterfaceLoad size=32 align=8
+  0 | uint32_t structSize
+  4 | uint32_t where
+  8 | uint32_t when
+  16 | const char * toc
+  24 | const char * addon
 struct WXL_ItemGeoModify size=12 align=4
   0 | uint32_t geosetType
   4 | uint32_t original
