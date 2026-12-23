@@ -114,7 +114,7 @@ namespace fake::ui
             return true;
         case 5:
         {
-            if (key || depth > WXL_LUA_VALUES_MAX_DEPTH) return false;
+            if (key || value.cut || depth > WXL_LUA_VALUES_MAX_DEPTH) return false;
             out = Table();
             for (uint32_t i = 0; i < value.pairs; ++i)
             {

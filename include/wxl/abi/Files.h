@@ -16,8 +16,8 @@ extern "C" {
 #define WXL_FILES_API_NAME    "wxl.files"
 #define WXL_FILES_API_VERSION 1
 
-/// Main thread only (elsewhere: WXL_E_DENIED). The client can open its files from the "engine" stage on; before it,
-/// WXL_E_NOT_FOUND.
+/// Main thread only (elsewhere, or from a disabled extension: WXL_E_DENIED). Before the "engine" stage the archives are not
+/// open yet: WXL_E_NOT_FOUND.
 typedef struct WXL_FilesApi
 {
     uint32_t structSize;
@@ -25,9 +25,9 @@ typedef struct WXL_FilesApi
 
     /// Reads the whole file `name` ("DBFilesClient\\Map.dbc"): the copy the client would open, patch archives and what
     /// extensions serve through wxl.storage included. `sink` gets it in one Write, none for an empty file. `maxSize`:
-    /// the largest size taken, in bytes. Nothing is written unless it answers WXL_OK. WXL_E_NOT_FOUND: no such file;
-    /// WXL_E_DENIED: larger than `maxSize`; WXL_E_MISMATCH: its size is unknown or it was not read whole;
-    /// WXL_E_INVALID_ARGUMENT: a null argument or an empty name.
+    /// the largest size handed over, in bytes; the client may still read a larger file to open it. Nothing is written unless
+    /// it answers WXL_OK. WXL_E_NOT_FOUND: no such file; WXL_E_DENIED: larger than `maxSize`; WXL_E_MISMATCH: its size is
+    /// unknown or it was not read whole; WXL_E_INVALID_ARGUMENT: a null argument or an empty name.
     int(__cdecl* Read)(const char* name, uint32_t maxSize, const WXL_ByteSink* sink);
 } WXL_FilesApi;
 

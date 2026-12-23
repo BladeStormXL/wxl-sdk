@@ -370,6 +370,9 @@ int main()
         CHECK(Code(values->Push(state, nilKey, 3)) == Error::InvalidArgument);
         CHECK(Code(values->Push(state, tableKey, 3)) == Error::InvalidArgument);
         CHECK(Code(values->Push(state, noBytes, 1)) == Error::InvalidArgument);
+        WXL_LuaValue cut = Entry(5); // a table a read cut
+        cut.cut          = 1;
+        CHECK(Code(values->Push(state, &cut, 1)) == Error::InvalidArgument);
         CHECK(g_luaValuesApi.PushValue(nullptr, &one, 1) == WXL_E_INVALID_ARGUMENT);
 
         // The deepest table is pushed, one deeper is not.
