@@ -56,6 +56,11 @@ typedef struct WXL_SettingsSet
     int(__cdecl* IsAvailable)(void* user);
 } WXL_SettingsSet;
 
+/// Some calls may not return: Error never does, and any Push*, NewTable or SetField* may raise a Lua error of its own.
+/// The function that made the call is left at once and never resumed: no destructor runs on the way, and
+/// `catch (...)` does not see it. So no object with a destructor may be alive at such a call, in the function that
+/// makes it or in its callers up to the one the core called (the script function, the push of an event's arguments).
+/// Read the arguments into plain values first, and keep objects in functions that have returned by then.
 typedef struct WXL_LuaApi
 {
     uint32_t structSize;
@@ -87,7 +92,7 @@ typedef struct WXL_LuaApi
     void(__cdecl* SetFieldString)(void* state, const char* key, const char* value);
     void(__cdecl* SetFieldBoolean)(void* state, const char* key, int value);
 
-    /// Raises a Lua error; it does not return, so nothing with a destructor may live in the caller.
+    /// Raises a Lua error; it does not return (see the rule above the table).
     void(__cdecl* Error)(void* state, const char* message);
 } WXL_LuaApi;
 
