@@ -2,6 +2,7 @@
 // wxl-fake-host: loads one extension as the core would, without a client, and reports what it asked for.
 
 #include "FakeCore.hpp"
+#include "FakeInterface.hpp"
 
 #include "wxl/Events.hpp"
 #include "wxl/abi/Plugin.h"
@@ -151,6 +152,41 @@ namespace
     {
         for (const std::string& item : items) std::printf("%s: %s\n", what, item.c_str());
     }
+
+    // --- what is played once the extension has started, in the order of the command line ------------
+    struct Step
+    {
+        std::string what, value; // "--load", "--update" or "--call", and its argument
+    };
+
+    /// "glue", "game", "reload" (the game interface again) or "addon:<name>".
+    bool PlayLoad(const std::string& which)
+    {
+        if (which == "glue") fake::ui::Load(WXL_INTERFACE_GLUE);
+        else if (which == "game" || which == "reload") fake::ui::Load(WXL_INTERFACE_GAME);
+        else if (which.rfind("addon:", 0) == 0 && which.size() > 6) fake::ui::Load(WXL_INTERFACE_ADDON, which.c_str() + 6);
+        else return false;
+        return true;
+    }
+
+    /// "Name", or "Name 3 text true nil": the arguments are split at spaces, a number, true, false, nil or a string.
+    void PlayCall(const std::string& text)
+    {
+        std::istringstream           words(text);
+        std::string                  name, word;
+        std::vector<fake::ui::Value> args;
+        words >> name;
+        while (words >> word)
+        {
+            char*        end    = nullptr;
+            const double number = std::strtod(word.c_str(), &end);
+            if (word == "nil") args.push_back(fake::ui::Nil());
+            else if (word == "true" || word == "false") args.push_back(fake::ui::Boolean(word == "true"));
+            else if (end && !*end) args.push_back(fake::ui::Number(number));
+            else args.push_back(fake::ui::String(word.c_str()));
+        }
+        fake::ui::Call(name, args);
+    }
 }
 
 int main(int argc, char** argv)
@@ -158,15 +194,26 @@ int main(int argc, char** argv)
     std::setvbuf(stdout, nullptr, _IONBF, 0);
     if (argc < 3)
     {
-        std::printf("usage: wxl-fake-host <extension.dll> <wxl.json> [--world <mapId>] [--expect-log \"<line>\"]...\n");
+        std::printf("usage: wxl-fake-host <extension.dll> <wxl.json> [--world <mapId>] [--expect-log \"<line>\"]...\n"
+                    "       [--load glue|game|reload|addon:<name>]... [--update <ms>]... [--call \"<function> [argument]...\"]...\n"
+                    "  --load, --update and --call are played in their order, after the first three frames: an interface\n"
+                    "  load, one frame <ms> later, a call of a global function the extension added. What the interface\n"
+                    "  service and the script functions did is logged under \"interface\" and \"lua\".\n");
         return 2;
     }
     int                      world = -1;
     std::vector<std::string> expected;
+    std::vector<Step>        steps;
     for (int i = 3; i < argc; ++i)
     {
         if (!std::strcmp(argv[i], "--world") && i + 1 < argc) world = std::atoi(argv[++i]);
         else if (!std::strcmp(argv[i], "--expect-log") && i + 1 < argc) expected.push_back(argv[++i]);
+        else if ((!std::strcmp(argv[i], "--load") || !std::strcmp(argv[i], "--update") || !std::strcmp(argv[i], "--call")) &&
+                 i + 1 < argc)
+        {
+            steps.push_back({ argv[i], argv[i + 1] });
+            ++i;
+        }
         else
         {
             std::printf("unknown argument: %s\n", argv[i]);
@@ -218,6 +265,7 @@ int main(int argc, char** argv)
 
     fake::Publish(WXL_SETTINGS_API_NAME, WXL_SETTINGS_API_VERSION, const_cast<WXL_SettingsApi*>(&g_settingsApi));
     fake::Publish("wxl.storage", WXL_STORAGE_API_VERSION, const_cast<WXL_StorageApi*>(&g_storageApi));
+    fake::ui::PublishServices();
     const size_t ours = fake::g_services.size();
 
     const WXL_Api api    = fake::MakeApi();
@@ -227,6 +275,25 @@ int main(int argc, char** argv)
 
     fake::Raise<wxl::events::Event::OnExtensionsLoaded>({ 1 });
     for (uint32_t i = 0; i < 3; ++i) fake::Raise<wxl::events::Event::OnUpdate>({ 0.016f, 100 + 16 * i });
+    uint32_t timeMs = 100 + 16 * 2;
+    for (const Step& step : steps)
+    {
+        if (step.what == "--load")
+        {
+            if (!PlayLoad(step.value))
+            {
+                std::printf("FAIL --load %s: glue, game, reload or addon:<name>\n", step.value.c_str());
+                ++g_failures;
+            }
+        }
+        else if (step.what == "--update")
+        {
+            const uint32_t ms = uint32_t(std::atoi(step.value.c_str()));
+            timeMs += ms;
+            fake::Raise<wxl::events::Event::OnUpdate>({ float(ms) / 1000.0f, timeMs });
+        }
+        else PlayCall(step.value);
+    }
     if (world >= 0) fake::Raise<wxl::events::Event::OnWorldEnter>({ uint32_t(world) });
 
     for (const fake::Entry* e : fake::g_entries)
