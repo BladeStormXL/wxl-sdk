@@ -4,6 +4,10 @@
 
 #pragma once
 
+#include "wxl/abi/Common.h"
+#if !defined(WXL_ARCH_X86)
+#error "wxl/Hook.hpp is x86 only: a 64-bit host has no hook system, it gives extension points instead"
+#else
 #include "wxl/Core.hpp"
 
 #include <cstdint>
@@ -76,3 +80,5 @@ namespace wxl
                                       priority) != 0;
     }
 }
+
+#endif // WXL_ARCH_X86

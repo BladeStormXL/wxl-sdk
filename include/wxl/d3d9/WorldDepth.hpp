@@ -10,6 +10,10 @@
 
 #pragma once
 
+#include "wxl/abi/Common.h"
+#if !defined(WXL_ARCH_X86)
+#error "wxl/d3d9/WorldDepth.hpp is x86 only: it reaches the 32-bit client by address (wxl/offsets)"
+#else
 #include <wxl/offsets/CWorld.hpp>
 
 #include <cstdint>
@@ -56,3 +60,5 @@ namespace wxl::d3d9::world_depth
         return d < 0.99999f ? projA / (d - projB) : sky;
     }
 }
+
+#endif // WXL_ARCH_X86

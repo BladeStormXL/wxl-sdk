@@ -3,6 +3,10 @@
 
 #pragma once
 
+#include "wxl/abi/Common.h"
+#if !defined(WXL_ARCH_X86)
+#error "wxl/objects/Player.hpp is x86 only: it reads the client's objects by address; a 64-bit host has no bridge to them yet"
+#else
 #include <cstdint>
 
 #include "wxl/game/World.hpp"
@@ -35,3 +39,5 @@ namespace wxl
 
     inline Player Object::AsPlayer() const { return IsPlayer() ? Player(m_handle) : Player(); }
 }
+
+#endif // WXL_ARCH_X86

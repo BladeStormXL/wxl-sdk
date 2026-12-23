@@ -2,6 +2,10 @@
 
 #pragma once
 
+#include "wxl/abi/Common.h"
+#if !defined(WXL_ARCH_X86)
+#error "wxl/game/Xml.hpp is x86 only: it reaches the 32-bit client by address (wxl/offsets)"
+#else
 #include <cstdint>
 
 #include "wxl/game/Binding.hpp"
@@ -274,3 +278,5 @@ namespace wxl::game::xml
         slot[kScriptSlotTaint] = 0;
     }
 }
+
+#endif // WXL_ARCH_X86

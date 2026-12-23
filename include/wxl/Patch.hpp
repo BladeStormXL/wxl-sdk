@@ -3,6 +3,10 @@
 
 #pragma once
 
+#include "wxl/abi/Common.h"
+#if !defined(WXL_ARCH_X86)
+#error "wxl/Patch.hpp is x86 only: a 64-bit host has no hook system, it gives extension points instead"
+#else
 #include "wxl/Core.hpp"
 #include "wxl/Result.hpp"
 
@@ -41,3 +45,5 @@ namespace wxl
                      std::span<const uint8_t>(reinterpret_cast<const uint8_t*>(&value), sizeof(T)));
     }
 }
+
+#endif // WXL_ARCH_X86

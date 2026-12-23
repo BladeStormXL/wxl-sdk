@@ -2,6 +2,10 @@
 
 #pragma once
 
+#include "wxl/abi/Common.h"
+#if !defined(WXL_ARCH_X86)
+#error "wxl/game/Pick.hpp is x86 only: it reaches the 32-bit client by address (wxl/offsets)"
+#else
 #include <cstdint>
 
 #include "wxl/game/Binding.hpp"
@@ -107,3 +111,5 @@ namespace wxl::game::world
         return Pick(x, y, out);
     }
 }
+
+#endif // WXL_ARCH_X86

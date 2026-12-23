@@ -2,6 +2,10 @@
 
 #pragma once
 
+#include "wxl/abi/Common.h"
+#if !defined(WXL_ARCH_X86)
+#error "wxl/game/Adt.hpp is x86 only: it reaches the 32-bit client by address (wxl/offsets)"
+#else
 #include <cstdint>
 
 #include "wxl/game/Binding.hpp"
@@ -37,3 +41,5 @@ namespace wxl::game::adt
         return Read<void*>(off::CMap::m_areaTable + (tileSecond * kGridDim + tileFirst) * sizeof(void*));
     }
 }
+
+#endif // WXL_ARCH_X86

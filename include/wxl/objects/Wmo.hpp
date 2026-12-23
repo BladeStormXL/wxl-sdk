@@ -3,6 +3,10 @@
 
 #pragma once
 
+#include "wxl/abi/Common.h"
+#if !defined(WXL_ARCH_X86)
+#error "wxl/objects/Wmo.hpp is x86 only: it reads the client's objects by address; a 64-bit host has no bridge to them yet"
+#else
 #include <cstdint>
 
 #include "wxl/game/Wmo.hpp"
@@ -82,3 +86,5 @@ namespace wxl
         void* m_raw = nullptr;
     };
 }
+
+#endif // WXL_ARCH_X86

@@ -2,6 +2,10 @@
 
 #pragma once
 
+#include "wxl/abi/Common.h"
+#if !defined(WXL_ARCH_X86)
+#error "wxl/game/Shader.hpp is x86 only: it reaches the 32-bit client by address (wxl/offsets)"
+#else
 #include <cstdint>
 
 #include "wxl/game/Binding.hpp"
@@ -54,3 +58,5 @@ namespace wxl::game::shader
         return reinterpret_cast<const void* const*>(off::CMapObj::s_unifiedShaders)[index];
     }
 }
+
+#endif // WXL_ARCH_X86

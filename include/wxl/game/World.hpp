@@ -2,6 +2,10 @@
 
 #pragma once
 
+#include "wxl/abi/Common.h"
+#if !defined(WXL_ARCH_X86)
+#error "wxl/game/World.hpp is x86 only: it reaches the 32-bit client by address (wxl/offsets)"
+#else
 #include <cstdint>
 #include <cstddef>
 
@@ -157,3 +161,5 @@ namespace wxl::game::world
         });
     }
 }
+
+#endif // WXL_ARCH_X86

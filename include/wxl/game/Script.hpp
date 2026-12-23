@@ -3,6 +3,10 @@
 
 #pragma once
 
+#include "wxl/abi/Common.h"
+#if !defined(WXL_ARCH_X86)
+#error "wxl/game/Script.hpp is x86 only: it reaches the 32-bit client by address (wxl/offsets)"
+#else
 #include <cstddef>
 
 #include "wxl/Common.hpp"
@@ -209,3 +213,5 @@ namespace wxl::game::script
             chunkName, format, body, status);
     }
 }
+
+#endif // WXL_ARCH_X86

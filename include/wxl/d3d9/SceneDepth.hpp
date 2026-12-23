@@ -22,6 +22,10 @@
 
 #pragma once
 
+#include "wxl/abi/Common.h"
+#if !defined(WXL_ARCH_X86)
+#error "wxl/d3d9/SceneDepth.hpp is x86 only: it reaches the 32-bit client by address (wxl/offsets)"
+#else
 #include <wxl/Scene.hpp>
 #include <wxl/offsets/CGxDeviceD3d.hpp>
 
@@ -190,3 +194,5 @@ namespace wxl::d3d9
         return ForgetSamplerStates(states, sampler);
     }
 }
+
+#endif // WXL_ARCH_X86

@@ -2,6 +2,10 @@
 
 #pragma once
 
+#include "wxl/abi/Common.h"
+#if !defined(WXL_ARCH_X86)
+#error "wxl/game/Binding.hpp is x86 only: it reaches the 32-bit client by address (wxl/offsets)"
+#else
 #include <cstddef>
 #include <cstdint>
 
@@ -42,3 +46,5 @@ namespace wxl::game
         return reinterpret_cast<Fn>((*static_cast<void* const* const*>(object))[slot]);
     }
 }
+
+#endif // WXL_ARCH_X86

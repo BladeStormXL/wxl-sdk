@@ -2,6 +2,10 @@
 
 #pragma once
 
+#include "wxl/abi/Common.h"
+#if !defined(WXL_ARCH_X86)
+#error "wxl/game/Ui.hpp is x86 only: it reaches the 32-bit client by address (wxl/offsets)"
+#else
 #include <cstdint>
 
 #include "wxl/game/Binding.hpp"
@@ -23,3 +27,5 @@ namespace wxl::game::ui
     inline bool IsShown()      { int* f = Flag(); return f ? (*f != 0) : true; }
     inline void Show(bool on)  { int* f = Flag(); if (f) *f = on ? 1 : 0; }
 }
+
+#endif // WXL_ARCH_X86

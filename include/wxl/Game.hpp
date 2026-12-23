@@ -3,6 +3,10 @@
 
 #pragma once
 
+#include "wxl/abi/Common.h"
+#if !defined(WXL_ARCH_X86)
+#error "wxl/Game.hpp is x86 only: it reads the client's objects by address; a 64-bit host has no bridge to them yet"
+#else
 #include "wxl/Signal.hpp"
 #include "wxl/game/World.hpp"
 #include "wxl/objects/GameObject.hpp"
@@ -82,3 +86,5 @@ namespace wxl
     ///     if (auto me = Game().Player()) Log::Info("level {}", me->Level().ValueOr(0));
     inline GameFacade Game() { return {}; }
 }
+
+#endif // WXL_ARCH_X86
