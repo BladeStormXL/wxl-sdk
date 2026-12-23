@@ -18,12 +18,14 @@ else()
 endif()
 option(WXL_SDK_TESTS "Build the SDK's tests" ${wxl_sdk_top_level})
 
-if(NOT WIN32 OR NOT CMAKE_SIZEOF_VOID_P EQUAL 4)
-    message(FATAL_ERROR "wxl-sdk targets the 32-bit Windows client only: configure with "
-                        "an x86 Windows toolchain file (CMAKE_TOOLCHAIN_FILE).")
+# The target: x86 for the 32-bit client, x64 for a 64-bit host.
+wxl_target_arch(WXL_ARCH)
+if(NOT WXL_ARCH)
+    message(FATAL_ERROR "wxl-sdk targets x86 and x86-64 Windows: configure with one of the toolchain files of "
+                        "cmake/toolchain (CMAKE_TOOLCHAIN_FILE).")
 endif()
 
-# --- the targets: one include root; offsets and game name what an extension builds on ----------
+# --- the targets: one include root; offsets and game name what an extension builds on, x86 only ---
 add_library(wxl_sdk INTERFACE)
 target_include_directories(wxl_sdk INTERFACE "$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>")
 target_compile_features(wxl_sdk INTERFACE cxx_std_20)
@@ -33,13 +35,16 @@ wxl_link_options(WXL_LINK_OPTIONS)
 target_link_options(wxl_sdk INTERFACE ${WXL_LINK_OPTIONS})
 add_library(WarcraftXL::sdk ALIAS wxl_sdk)
 
-add_library(wxl_offsets INTERFACE)
-target_link_libraries(wxl_offsets INTERFACE wxl_sdk)
-add_library(WarcraftXL::offsets ALIAS wxl_offsets)
+# The client's addresses and the bindings on them are the 32-bit client's: an x64 build has neither target.
+if(WXL_ARCH STREQUAL "x86")
+    add_library(wxl_offsets INTERFACE)
+    target_link_libraries(wxl_offsets INTERFACE wxl_sdk)
+    add_library(WarcraftXL::offsets ALIAS wxl_offsets)
 
-add_library(wxl_game INTERFACE)
-target_link_libraries(wxl_game INTERFACE wxl_offsets)
-add_library(WarcraftXL::game ALIAS wxl_game)
+    add_library(wxl_game INTERFACE)
+    target_link_libraries(wxl_game INTERFACE wxl_offsets)
+    add_library(WarcraftXL::game ALIAS wxl_game)
+endif()
 
 # --- the package --------------------------------------------------------------------------------
 if(wxl_sdk_top_level)

@@ -70,6 +70,47 @@ local function records_of(dump)
   return records
 end
 
+-- The command line of the compiler over `source`, with the build's flags and include folders.
+local function compile_line(opts, mode, source)
+  local cmd = { quote(opts.compiler) }
+  for _, flag in ipairs(opts.flags) do cmd[#cmd + 1] = quote(flag) end
+  for _, dir in ipairs(opts.includes) do cmd[#cmd + 1] = quote("-I" .. dir) end
+  cmd[#cmd + 1] = mode .. " " .. quote(source) .. " 2>&1"
+  local line = table.concat(cmd, " ")
+  -- cmd.exe drops the first and the last quote of a line that starts with one: an outer pair keeps the others.
+  if package.config:sub(1, 1) == "\\" then line = '"' .. line .. '"' end
+  return line
+end
+
+-- Drops the #define names the target does not define: a header may define a name for one architecture only, and
+-- its text shows every branch.
+local function keep_defined(opts, defines)
+  local lines = {}
+  for _, h in ipairs(opts.headers) do lines[#lines + 1] = string.format('#include "%s"', h) end
+  local names = {}
+  for name in pairs(defines) do
+    if not name:find("::", 1, true) then names[#names + 1] = name end
+  end
+  table.sort(names)
+  for _, name in ipairs(names) do
+    lines[#lines + 1] = "#ifdef " .. name
+    lines[#lines + 1] = '"wxl_abi_defined:' .. name .. '"' -- in a string: the name is not expanded
+    lines[#lines + 1] = "#endif"
+  end
+  local source = opts.work .. "/abi_defines.cpp"
+  local f = assert(io.open(source, "wb"))
+  f:write(table.concat(lines, "\n") .. "\n")
+  f:close()
+  local pipe = assert(io.popen(compile_line(opts, "-E -P", source)))
+  local text = pipe:read("*a")
+  if not pipe:close() then error("abi_lock.lua: the defines probe does not preprocess:\n" .. text) end
+  local defined = {}
+  for name in text:gmatch('"wxl_abi_defined:([%w_]+)"') do defined[name] = true end
+  for _, name in ipairs(names) do
+    if not defined[name] then defines[name] = nil end
+  end
+end
+
 -- { defines = {name = value} (enumerators too), events = {rows}, structs = {name = {size, align, fields}} }
 function M.run(opts)
   local model = { defines = {}, events = {}, structs = {} }
@@ -91,14 +132,8 @@ function M.run(opts)
   local f = assert(io.open(source, "wb"))
   f:write(probe_source(opts.headers, names, opts.events))
   f:close()
-  local cmd = { quote(opts.compiler) }
-  for _, flag in ipairs(opts.flags) do cmd[#cmd + 1] = quote(flag) end
-  for _, dir in ipairs(opts.includes) do cmd[#cmd + 1] = quote("-I" .. dir) end
-  cmd[#cmd + 1] = "-fsyntax-only -Xclang -fdump-record-layouts " .. quote(source) .. " 2>&1"
-  local line = table.concat(cmd, " ")
-  -- cmd.exe drops the first and the last quote of a line that starts with one: an outer pair keeps the others.
-  if package.config:sub(1, 1) == "\\" then line = '"' .. line .. '"' end
-  local pipe = assert(io.popen(line))
+  keep_defined(opts, model.defines)
+  local pipe = assert(io.popen(compile_line(opts, "-fsyntax-only -Xclang -fdump-record-layouts", source)))
   local dump = pipe:read("*a")
   local ok = pipe:close()
   if not ok then error("abi_lock.lua: the probe does not compile:\n" .. dump) end

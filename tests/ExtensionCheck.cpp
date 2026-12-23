@@ -1,12 +1,14 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // wxl-extension-check.exe: Extension overrides, On, OnReady, Log, signals, Hook and Service on the fake core.
+// The object model and Hook are the 32-bit client's: an x86-64 build checks the rest.
 
 #include "FakeCore.hpp"
 
 #include "wxl/Extension.hpp"
-#include "wxl/Hook.hpp"
 #include "wxl/Service.hpp"
 #include "wxl/detail/Manifest.hpp"
+#if defined(WXL_ARCH_X86)
+#include "wxl/Hook.hpp"
 #include "wxl/objects/Camera.hpp"
 #include "wxl/objects/Doodad.hpp"
 #include "wxl/objects/GameObject.hpp"
@@ -15,6 +17,7 @@
 #include "wxl/objects/Model.hpp"
 #include "wxl/objects/Player.hpp"
 #include "wxl/objects/Wmo.hpp"
+#endif
 
 #include <cstdio>
 #include <cstring>
@@ -34,6 +37,7 @@ namespace
 
     uint32_t Live(events::Event e) { return fake::Live(uint32_t(e)); }
 
+#if defined(WXL_ARCH_X86)
     using ProbeFn    = int __cdecl(int);
     using ProbeFnPtr = int(__cdecl*)(int); // the shape every offsets/ alias has
     int __cdecl ChainEnd(int v) { return v + 1; }
@@ -59,6 +63,7 @@ namespace
     }
 
     int __cdecl Unhooked(int v) { return v - 1; }
+#endif
 
     struct FakeService { uint32_t structSize; int value; };
 
@@ -142,8 +147,10 @@ int main()
     std::setvbuf(stdout, nullptr, _IONBF, 0);
     static const WXL_Api api = [] {
         WXL_Api a          = fake::MakeApi();
+#if defined(WXL_ARCH_X86)
         a.HookAttachByName = &FakeHookAttachByName;
         a.HookAttach       = &FakeHookAttach;
+#endif
         return a;
     }();
     CHECK(Bind(&api, "check", "1.2.3"));
@@ -306,6 +313,7 @@ int main()
         CHECK(!detail::ManifestText("{}").Find("extension", "id", id, sizeof id));
     }
 
+#if defined(WXL_ARCH_X86)
     // The null handles of the object model, and the asset views without a client behind them.
     Object none;
     CHECK(none.IsNull() && !none && !none.IsUnit() && none.Guid().Code() == Error::NullHandle);
@@ -370,6 +378,7 @@ int main()
     CHECK(link == &Unhooked);
     CHECK(AttachLink("Probe.Address", kProbeAddress, &ChainEnd, link));
     CHECK(link == &ChainEnd && link(41) == 42);
+#endif
 
     std::printf("%d failure(s)\n", g_failures);
     ExitProcess(g_failures ? 1 : 0); // the SDK's statics still reach the fake core at exit

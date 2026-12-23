@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// A fake core for the checks and the fake host: the WXL_Api table, its bus, services, hooks and patches.
+// A fake core for the checks and the fake host: the WXL_Api table, its bus, services and, in x86, hooks and patches.
 
 #pragma once
 
@@ -147,6 +147,7 @@ namespace fake
         return n;
     }
 
+#if defined(WXL_ARCH_X86)
     /// What a recorded detour's next link points at: there is no client function behind it.
     inline void Unreachable()
     {
@@ -219,6 +220,7 @@ namespace fake
         g_patches.push_back(what);
         return WXL_OK;
     }
+#endif
 
     inline uint32_t __cdecl Self() { return 1; }
 
@@ -254,15 +256,17 @@ namespace fake
         api.Disconnect       = &Disconnect;
         api.Connected        = &Connected;
         api.Emit             = &Emit;
-        api.HookAttach       = &HookAttach;
-        api.HookAttachByName = &HookAttachByName;
-        api.InterceptAttach  = &InterceptAttach;
         api.Self             = &Self;
         api.Run              = &Run;
         api.PublishInterface = &Publish;
         api.GetInterface     = &GetInterface;
+#if defined(WXL_ARCH_X86)
+        api.HookAttach       = &HookAttach;
+        api.HookAttachByName = &HookAttachByName;
+        api.InterceptAttach  = &InterceptAttach;
         api.Patch            = &Patch;
         api.HookAttachEx     = &HookAttachEx;
+#endif
         return api;
     }
 }

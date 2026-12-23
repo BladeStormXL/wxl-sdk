@@ -17,6 +17,20 @@ else()
     set(_WXL_ABI_TOOL "${CMAKE_CURRENT_LIST_DIR}/../tools/abi/abi_lock.lua" CACHE INTERNAL "")
 endif()
 
+# wxl_target_arch(<out>): the architecture of the build, "x86" (the 32-bit client) or "x64" (a 64-bit host), as
+# wxl.json's extension.arch spells it; empty for a target the SDK does not have.
+function(wxl_target_arch out)
+    if(NOT WIN32)
+        set(${out} "" PARENT_SCOPE)
+    elseif(CMAKE_SIZEOF_VOID_P EQUAL 4)
+        set(${out} "x86" PARENT_SCOPE)
+    elseif(CMAKE_SIZEOF_VOID_P EQUAL 8)
+        set(${out} "x64" PARENT_SCOPE)
+    else()
+        set(${out} "" PARENT_SCOPE)
+    endif()
+endfunction()
+
 # The options of everything built on the SDK: SSE2 floats, whatever x87 precision the client sets for
 # Direct3D; with clang for mingw-w64, Microsoft's keywords (__declspec, conventions on pointers) and the
 # __asm blocks the headers use.
@@ -261,6 +275,7 @@ endfunction()
 # wxl_add_extension(<name> SOURCES <file>... [MANIFEST <wxl.json>] [VERSION <x.y.z>] [LINK <target>...]
 #                   [SETTINGS <header>...] [OUTPUT_DIRECTORY <dir>]): <dir>/<name>.dll and <dir>/wxl.json,
 # default <dir> <build>/Extensions/<name>; installed to Extensions/<name>/, copied to CLIENT_PATH when set.
+# The DLL is of the build's architecture, which the manifest says in extension.arch ("x86" or "x64").
 function(wxl_add_extension name)
     cmake_parse_arguments(PARSE_ARGV 1 arg "" "MANIFEST;VERSION;OUTPUT_DIRECTORY" "SOURCES;LINK;SETTINGS")
     if(arg_UNPARSED_ARGUMENTS)
@@ -269,9 +284,10 @@ function(wxl_add_extension name)
     if(NOT arg_SOURCES)
         message(FATAL_ERROR "wxl_add_extension(${name}): SOURCES is required")
     endif()
-    if(NOT WIN32 OR NOT CMAKE_SIZEOF_VOID_P EQUAL 4)
-        message(FATAL_ERROR "wxl_add_extension(${name}): extensions are Win32 (x86) DLLs, the client is a "
-                            "32-bit process. Configure with an x86 Windows toolchain file.")
+    wxl_target_arch(arch)
+    if(NOT arch)
+        message(FATAL_ERROR "wxl_add_extension(${name}): extensions are Windows DLLs, x86 for the 32-bit client or "
+                            "x64 for a 64-bit host. Configure with an x86 or x86-64 Windows toolchain file.")
     endif()
     if(NOT TARGET WarcraftXL::sdk)
         message(FATAL_ERROR "wxl_add_extension(${name}): WarcraftXL::sdk is missing; call "
@@ -299,7 +315,8 @@ function(wxl_add_extension name)
         wxl_target_settings(${name} ${arg_SETTINGS})
     endif()
 
-    # The manifest the core reads before loading the DLL: extension.abi is the SDK it builds against.
+    # The manifest the core reads before loading the DLL: extension.abi is the SDK it builds against, extension.arch
+    # the architecture of the DLL.
     if(arg_MANIFEST)
         get_filename_component(manifest "${arg_MANIFEST}" ABSOLUTE)
         set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${manifest}")
@@ -325,6 +342,7 @@ function(wxl_add_extension name)
         set(json "{ \"manifest\": 1, \"extension\": { \"id\": \"${name}\", \"version\": \"${version}\", \"entry\": \"${name}.dll\" } }")
     endif()
     string(JSON json SET "${json}" extension abi "\"${sdk_version}\"")
+    string(JSON json SET "${json}" extension arch "\"${arch}\"")
     file(GENERATE OUTPUT "${out}/wxl.json" CONTENT "${json}\n")
     set_property(TARGET ${name} PROPERTY WXL_MANIFEST "${out}/wxl.json")
 

@@ -4,12 +4,29 @@
 set(wxl_test_defs WXL_EXTENSION WIN32_LEAN_AND_MEAN NOMINMAX _CRT_SECURE_NO_WARNINGS)
 include_directories("${PROJECT_SOURCE_DIR}/tools/fake-host")
 
-# --- every public header compiles on its own ----------------------------------------------------
+# What the checks link: the game bindings in x86, the SDK alone in x64, which has no client address.
+if(WXL_ARCH STREQUAL "x86")
+    set(wxl_game wxl_game)
+else()
+    set(wxl_game wxl_sdk)
+endif()
+
+# --- every public header of the target compiles on its own; an x86-only one says so in its #error ---
 file(GLOB_RECURSE wxl_headers RELATIVE "${PROJECT_SOURCE_DIR}" CONFIGURE_DEPENDS
      "${PROJECT_SOURCE_DIR}/include/wxl/*.h" "${PROJECT_SOURCE_DIR}/include/wxl/*.hpp")
 set(wxl_header_tus "")
+set(wxl_x86_only_headers "")
 foreach(header IN LISTS wxl_headers)
     string(REGEX REPLACE "^.*include/" "" inc "${header}")
+    if(NOT WXL_ARCH STREQUAL "x86")
+        # Read again when the header changes: which list it joins is in its text.
+        set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${PROJECT_SOURCE_DIR}/${header}")
+        file(STRINGS "${PROJECT_SOURCE_DIR}/${header}" marker REGEX "^#error \".* is x86 only: " LIMIT_COUNT 1)
+        if(marker)
+            list(APPEND wxl_x86_only_headers "${inc}")
+            continue()
+        endif()
+    endif()
     string(MAKE_C_IDENTIFIER "${inc}" id)
     set(tu "${CMAKE_CURRENT_BINARY_DIR}/headers/${id}.cpp")
     file(CONFIGURE OUTPUT "${tu}" CONTENT "#include \"${inc}\"\n#include \"${inc}\"\n")
@@ -21,9 +38,23 @@ foreach(header IN LISTS wxl_headers)
     endif()
 endforeach()
 add_library(wxl-sdk-headers OBJECT ${wxl_header_tus})
-target_link_libraries(wxl-sdk-headers PRIVATE wxl_game)
+target_link_libraries(wxl-sdk-headers PRIVATE ${wxl_game})
 target_compile_definitions(wxl-sdk-headers PRIVATE ${wxl_test_defs})
 add_test(NAME headers COMMAND ${CMAKE_COMMAND} --build "${PROJECT_BINARY_DIR}" --target wxl-sdk-headers)
+
+# In a build that is not x86, each x86-only header stops the compiler with its own #error, and with nothing else.
+if(NOT WXL_ARCH STREQUAL "x86")
+    list(JOIN wxl_x86_only_headers "\n" wxl_x86_only_list)
+    file(CONFIGURE OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/x86-only/headers.txt" CONTENT "${wxl_x86_only_list}\n")
+    set(wxl_x86_only_target "")
+    if(CMAKE_CXX_COMPILER_TARGET)
+        set(wxl_x86_only_target "--target=${CMAKE_CXX_COMPILER_TARGET}")
+    endif()
+    add_test(NAME x86-only-headers
+             COMMAND ${CMAKE_COMMAND} "-DCOMPILER=${CMAKE_CXX_COMPILER}" "-DTARGET_FLAG=${wxl_x86_only_target}"
+                     "-DINCLUDE=${PROJECT_SOURCE_DIR}/include" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/x86-only"
+                     -P "${CMAKE_CURRENT_SOURCE_DIR}/X86OnlyHeaders.cmake")
+endif()
 
 # --- the checks: Windows executables against the fake core (tools/fake-host/FakeCore.hpp) -----------------
 function(wxl_add_check name source link)
@@ -35,20 +66,23 @@ endfunction()
 
 wxl_add_check(formats-check "FormatsCheck.cpp;FormatsCheckUnit.cpp;FormatsCheckModels.cpp" wxl_sdk)
 wxl_add_check(lod-blend-check LodBlendCheck.cpp wxl_sdk)
-wxl_add_check(extension-check ExtensionCheck.cpp wxl_game)
-wxl_add_check(export-fault-check ExportFaultCheck.cpp wxl_game)
-wxl_add_check(objects-check ObjectsCheck.cpp wxl_game)
-wxl_add_check(intercept-check InterceptCheck.cpp wxl_sdk)
-wxl_add_check(unload-order-check UnloadOrderCheck.cpp wxl_sdk)
-wxl_add_check(task-check TaskCheck.cpp wxl_game)
-wxl_add_check(task-unload-check TaskUnloadCheck.cpp wxl_game)
-wxl_add_check(hot-path-check HotPathCheck.cpp wxl_game)
+wxl_add_check(extension-check ExtensionCheck.cpp ${wxl_game})
+wxl_add_check(export-fault-check ExportFaultCheck.cpp ${wxl_game})
 wxl_add_check(seh-check SehCheck.cpp wxl_sdk)
-# A block that calls declares what the call loses. At -O2 whatever the build type: that is where the compiler keeps
-# values in registers over an inlined block.
-wxl_add_check(asm-call-check AsmCallCheck.cpp wxl_game)
-target_compile_options(wxl-asm-call-check PRIVATE -O2)
-wxl_add_check(settings-check SettingsCheck.cpp wxl_game)
+wxl_add_check(settings-check SettingsCheck.cpp ${wxl_game})
+# Hooks, interceptors, the object model, the coroutines that watch it and the client's own calls: x86 only.
+if(WXL_ARCH STREQUAL "x86")
+    wxl_add_check(objects-check ObjectsCheck.cpp wxl_game)
+    wxl_add_check(intercept-check InterceptCheck.cpp wxl_sdk)
+    wxl_add_check(unload-order-check UnloadOrderCheck.cpp wxl_sdk)
+    wxl_add_check(task-check TaskCheck.cpp wxl_game)
+    wxl_add_check(task-unload-check TaskUnloadCheck.cpp wxl_game)
+    wxl_add_check(hot-path-check HotPathCheck.cpp wxl_game)
+    # A block that calls declares what the call loses. At -O2 whatever the build type: that is where the compiler
+    # keeps values in registers over an inlined block.
+    wxl_add_check(asm-call-check AsmCallCheck.cpp wxl_game)
+    target_compile_options(wxl-asm-call-check PRIVATE -O2)
+endif()
 target_include_directories(wxl-settings-check PRIVATE "${PROJECT_SOURCE_DIR}/examples/settings/src")
 
 # The settings tool: the committed header is what it writes, for the host and for the build's target, and
@@ -117,7 +151,9 @@ endif()
 
 # --- the generated offsets: what the atlas gives, every address verified against Wow.exe ---------
 set(WXL_ATLAS_DIR "${PROJECT_SOURCE_DIR}/../atlas" CACHE PATH "The atlas checkout the offsets are generated from")
-if(WXL_LUAJIT AND EXISTS "${WXL_ATLAS_DIR}/lib/atlas/load.lua")
+if(NOT WXL_ARCH STREQUAL "x86")
+    # The offsets are the 32-bit client's: the x86 build checks them.
+elseif(WXL_LUAJIT AND EXISTS "${WXL_ATLAS_DIR}/lib/atlas/load.lua")
     add_test(NAME offsets-generated
              COMMAND ${WXL_LUAJIT} "${PROJECT_SOURCE_DIR}/tools/offsets/gen.lua" --atlas "${WXL_ATLAS_DIR}" --check)
     # Reads Wow.exe from $WXL_WOW_EXE; skipped without one.
@@ -136,12 +172,17 @@ if(WXL_PYTHON3)
                      "${PROJECT_SOURCE_DIR}" "${CMAKE_CURRENT_BINARY_DIR}/docs-site")
 endif()
 
-# --- the C ABI: struct layouts, status codes, versions, enumerators and event rows, held to abi.lock ---
+# --- the C ABI: struct layouts, status codes, versions, enumerators and event rows, held to the target's lock ---
+if(WXL_ARCH STREQUAL "x86")
+    set(wxl_abi_lock "${PROJECT_SOURCE_DIR}/abi.lock")
+else()
+    set(wxl_abi_lock "${PROJECT_SOURCE_DIR}/abi-${WXL_ARCH}.lock")
+endif()
 file(GLOB abi_headers RELATIVE "${PROJECT_SOURCE_DIR}/include" CONFIGURE_DEPENDS
      "${PROJECT_SOURCE_DIR}/include/wxl/abi/*.h" "${PROJECT_SOURCE_DIR}/include/wxl/db2/*.h"
      "${PROJECT_SOURCE_DIR}/include/wxl/events/*.hpp")
 wxl_add_abi_lock(abi-lock
-    LOCK "${PROJECT_SOURCE_DIR}/abi.lock"
+    LOCK "${wxl_abi_lock}"
     INCLUDE "${PROJECT_SOURCE_DIR}/include"
     HEADERS ${abi_headers}
     EVENTS "${PROJECT_SOURCE_DIR}/include/wxl/events/Events.def"
@@ -150,4 +191,7 @@ wxl_add_abi_lock(abi-lock
 if(WXL_LUAJIT)
     add_test(NAME abi-rules COMMAND "${WXL_LUAJIT}" "${CMAKE_CURRENT_SOURCE_DIR}/check_abi_rules.lua" "${PROJECT_SOURCE_DIR}")
 endif()
-add_subdirectory(native)
+# The stock image is the 32-bit client's.
+if(WXL_ARCH STREQUAL "x86")
+    add_subdirectory(native)
+endif()

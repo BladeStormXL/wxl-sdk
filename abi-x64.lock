@@ -1,0 +1,3410 @@
+# The C ABI these headers publish; checked by ctest. Do not edit: regenerate with cmake --build <tree> --target abi-lock-update.
+enum DamageKind::Environment 5
+enum DamageKind::Melee 0
+enum DamageKind::Periodic 2
+enum DamageKind::Shield 4
+enum DamageKind::Spell 1
+enum DamageKind::Split 3
+define WXL_API_VERSION 2
+define WXL_APPEARANCE_API_NAME "wxl.appearance"
+define WXL_APPEARANCE_API_VERSION 1
+define WXL_ARCH_X64 1
+define WXL_BONE_POSE_API_NAME "wxl.m2.bone-pose"
+define WXL_BONE_POSE_API_VERSION 1
+define WXL_CHARACTER_LOOK_API_NAME "wxl.character-look"
+define WXL_CHARACTER_LOOK_API_VERSION 1
+define WXL_CLIENT_BUILD 12340
+define WXL_COMPILER_CLANG 0
+define WXL_COMPILER_GCC 1
+define WXL_COMPILER_NAME "gcc"
+define WXL_CREATION_OUTFIT_API_NAME "wxl.creation-outfit"
+define WXL_CREATION_OUTFIT_API_VERSION 1
+define WXL_DB2_ANIMATION_DATA_API_VERSION 1
+define WXL_DB2_ANIM_KIT_BONE_SET_API_VERSION 1
+define WXL_DB2_ANIM_KIT_CONFIG_BONE_SET_API_VERSION 1
+define WXL_DB2_ANIM_KIT_PRIORITY_API_VERSION 1
+define WXL_DB2_ANIM_KIT_SEGMENT_API_VERSION 1
+define WXL_DB2_API_NAME "wxl.db2"
+define WXL_DB2_API_VERSION 1
+define WXL_DB2_AREA_TABLE_API_VERSION 1
+define WXL_DB2_BONE_WIND_MODIFIERS_API_VERSION 1
+define WXL_DB2_BONE_WIND_MODIFIER_MODEL_API_VERSION 1
+define WXL_DB2_CHARACTER_LOADOUT_API_VERSION 1
+define WXL_DB2_CHARACTER_LOADOUT_ITEM_API_VERSION 1
+define WXL_DB2_CHAR_BASE_INFO_API_VERSION 1
+define WXL_DB2_CHAR_COMPONENT_TEXTURE_LAYOUTS_API_VERSION 1
+define WXL_DB2_CHAR_COMPONENT_TEXTURE_SECTIONS_API_VERSION 1
+define WXL_DB2_CHAR_START_KIT_API_VERSION 1
+define WXL_DB2_CHR_CLASSES_API_VERSION 1
+define WXL_DB2_CHR_CREATE_CLASS_ANIM_TARGET_API_VERSION 1
+define WXL_DB2_CHR_CREATE_CLASS_ANIM_TARGET_INFO_API_VERSION 1
+define WXL_DB2_CHR_CUSTOMIZATION_BONE_SET_API_VERSION 1
+define WXL_DB2_CHR_CUSTOMIZATION_CATEGORY_API_VERSION 1
+define WXL_DB2_CHR_CUSTOMIZATION_CHOICE_API_VERSION 1
+define WXL_DB2_CHR_CUSTOMIZATION_COND_MODEL_API_VERSION 1
+define WXL_DB2_CHR_CUSTOMIZATION_CONVERSION_API_VERSION 1
+define WXL_DB2_CHR_CUSTOMIZATION_ELEMENT_API_VERSION 1
+define WXL_DB2_CHR_CUSTOMIZATION_GEOSET_API_VERSION 1
+define WXL_DB2_CHR_CUSTOMIZATION_MATERIAL_API_VERSION 1
+define WXL_DB2_CHR_CUSTOMIZATION_OPTION_API_VERSION 1
+define WXL_DB2_CHR_CUSTOMIZATION_REQ_API_VERSION 1
+define WXL_DB2_CHR_CUSTOMIZATION_REQ_CHOICE_API_VERSION 1
+define WXL_DB2_CHR_CUSTOMIZATION_SKINNED_MODEL_API_VERSION 1
+define WXL_DB2_CHR_CUST_ITEM_GEO_MODIFY_API_VERSION 1
+define WXL_DB2_CHR_MODEL_API_VERSION 1
+define WXL_DB2_CHR_MODEL_TEXTURE_LAYER_API_VERSION 1
+define WXL_DB2_CHR_RACES_API_VERSION 1
+define WXL_DB2_CHR_RACES_CREATE_SCREEN_ICON_API_VERSION 1
+define WXL_DB2_CHR_RACE_X_CHR_MODEL_API_VERSION 1
+define WXL_DB2_CHR_SPECIALIZATION_API_VERSION 1
+define WXL_DB2_COMPONENT_MODEL_FILE_DATA_API_VERSION 1
+define WXL_DB2_COMPONENT_TEXTURE_FILE_DATA_API_VERSION 1
+define WXL_DB2_CREATURE_DISPLAY_INFO_API_VERSION 1
+define WXL_DB2_CREATURE_DISPLAY_INFO_GEOSET_DATA_API_VERSION 1
+define WXL_DB2_CREATURE_DISPLAY_INFO_OPTION_API_VERSION 1
+define WXL_DB2_CREATURE_MODEL_DATA_API_VERSION 1
+define WXL_DB2_EMOTES_API_VERSION 1
+define WXL_DB2_GLOBAL_COLOR_API_VERSION 1
+define WXL_DB2_HELMET_GEOSET_DATA_API_VERSION 1
+define WXL_DB2_ITEM_API_VERSION 1
+define WXL_DB2_ITEM_APPEARANCE_API_VERSION 1
+define WXL_DB2_ITEM_DISPLAY_INFO_API_VERSION 1
+define WXL_DB2_ITEM_DISPLAY_INFO_MATERIAL_RES_API_VERSION 1
+define WXL_DB2_ITEM_DISPLAY_INFO_MODEL_MAT_RES_API_VERSION 1
+define WXL_DB2_ITEM_MODIFIED_APPEARANCE_API_VERSION 1
+define WXL_DB2_ITEM_VISUALS_API_VERSION 1
+define WXL_DB2_LIGHT_API_VERSION 1
+define WXL_DB2_LIGHT_DATA_API_VERSION 1
+define WXL_DB2_LIGHT_PARAMS_API_VERSION 1
+define WXL_DB2_LIGHT_SKYBOX_API_VERSION 1
+define WXL_DB2_LIQUID_OBJECT_API_VERSION 1
+define WXL_DB2_LIQUID_TYPE_API_VERSION 1
+define WXL_DB2_LOADING_SCREENS_API_VERSION 1
+define WXL_DB2_LOADING_SCREEN_SKIN_API_VERSION 1
+define WXL_DB2_MANIFEST_INTERFACE_DATA_API_VERSION 1
+define WXL_DB2_MODEL_FILE_DATA_API_VERSION 1
+define WXL_DB2_OVERRIDE_SPELL_DATA_API_VERSION 1
+define WXL_DB2_PARTICLE_COLOR_API_VERSION 1
+define WXL_DB2_POSITIONER_API_VERSION 1
+define WXL_DB2_POSITIONER_STATE_API_VERSION 1
+define WXL_DB2_POSITIONER_STATE_ENTRY_API_VERSION 1
+define WXL_DB2_SKILL_LINE_X_TRAIT_TREE_API_VERSION 1
+define WXL_DB2_SOUND_EMITTERS_API_VERSION 1
+define WXL_DB2_SOUND_EMITTER_PILL_POINTS_API_VERSION 1
+define WXL_DB2_SOUND_KIT_ADVANCED_API_VERSION 1
+define WXL_DB2_SOUND_KIT_API_VERSION 1
+define WXL_DB2_SOUND_KIT_ENTRY_API_VERSION 1
+define WXL_DB2_SPEC_SET_MEMBER_API_VERSION 1
+define WXL_DB2_SPELL_API_VERSION 1
+define WXL_DB2_SPELL_ITEM_ENCHANTMENT_API_VERSION 1
+define WXL_DB2_SPELL_MISC_API_VERSION 1
+define WXL_DB2_SPELL_NAME_API_VERSION 1
+define WXL_DB2_SPELL_PROCEDURAL_EFFECT_API_VERSION 1
+define WXL_DB2_SPELL_VISUAL_ANIM_API_VERSION 1
+define WXL_DB2_SPELL_VISUAL_API_VERSION 1
+define WXL_DB2_SPELL_VISUAL_EFFECT_NAME_API_VERSION 1
+define WXL_DB2_SPELL_VISUAL_EVENT_API_VERSION 1
+define WXL_DB2_SPELL_VISUAL_KIT_API_VERSION 1
+define WXL_DB2_SPELL_VISUAL_KIT_EFFECT_API_VERSION 1
+define WXL_DB2_SPELL_VISUAL_KIT_MODEL_ATTACH_API_VERSION 1
+define WXL_DB2_SPELL_VISUAL_MISSILE_API_VERSION 1
+define WXL_DB2_TERRAIN_TYPE_API_VERSION 1
+define WXL_DB2_TEXTURE_FILE_DATA_API_VERSION 1
+define WXL_DB2_TRAIT_COND_API_VERSION 1
+define WXL_DB2_TRAIT_COST_API_VERSION 1
+define WXL_DB2_TRAIT_CURRENCY_API_VERSION 1
+define WXL_DB2_TRAIT_CURRENCY_SOURCE_API_VERSION 1
+define WXL_DB2_TRAIT_DEFINITION_API_VERSION 1
+define WXL_DB2_TRAIT_DEFINITION_EFFECT_POINTS_API_VERSION 1
+define WXL_DB2_TRAIT_EDGE_API_VERSION 1
+define WXL_DB2_TRAIT_NODE_API_VERSION 1
+define WXL_DB2_TRAIT_NODE_ENTRY_API_VERSION 1
+define WXL_DB2_TRAIT_NODE_ENTRY_X_TRAIT_COND_API_VERSION 1
+define WXL_DB2_TRAIT_NODE_ENTRY_X_TRAIT_COST_API_VERSION 1
+define WXL_DB2_TRAIT_NODE_GROUP_API_VERSION 1
+define WXL_DB2_TRAIT_NODE_GROUP_X_TRAIT_COND_API_VERSION 1
+define WXL_DB2_TRAIT_NODE_GROUP_X_TRAIT_COST_API_VERSION 1
+define WXL_DB2_TRAIT_NODE_GROUP_X_TRAIT_NODE_API_VERSION 1
+define WXL_DB2_TRAIT_NODE_X_TRAIT_COND_API_VERSION 1
+define WXL_DB2_TRAIT_NODE_X_TRAIT_COST_API_VERSION 1
+define WXL_DB2_TRAIT_NODE_X_TRAIT_NODE_ENTRY_API_VERSION 1
+define WXL_DB2_TRAIT_SUB_TREE_API_VERSION 1
+define WXL_DB2_TRAIT_SYSTEM_API_VERSION 1
+define WXL_DB2_TRAIT_TREE_API_VERSION 1
+define WXL_DB2_TRAIT_TREE_LOADOUT_API_VERSION 1
+define WXL_DB2_TRAIT_TREE_LOADOUT_ENTRY_API_VERSION 1
+define WXL_DB2_TRAIT_TREE_X_TRAIT_COST_API_VERSION 1
+define WXL_DB2_TRAIT_TREE_X_TRAIT_CURRENCY_API_VERSION 1
+define WXL_DB2_TRANSFORM_MATRIX_API_VERSION 1
+define WXL_DB2_UI_CANVAS_API_VERSION 1
+define WXL_DB2_UI_MODEL_SCENE_ACTOR_API_VERSION 1
+define WXL_DB2_UI_MODEL_SCENE_ACTOR_DISPLAY_API_VERSION 1
+define WXL_DB2_UI_MODEL_SCENE_API_VERSION 1
+define WXL_DB2_UI_MODEL_SCENE_CAMERA_API_VERSION 1
+define WXL_DB2_UI_TEXTURE_ATLAS_API_VERSION 1
+define WXL_DB2_UI_TEXTURE_ATLAS_ELEMENT_API_VERSION 1
+define WXL_DB2_UI_TEXTURE_ATLAS_ELEMENT_SLICE_DATA_API_VERSION 1
+define WXL_DB2_UI_TEXTURE_ATLAS_MEMBER_API_VERSION 1
+define WXL_DB2_UI_TEXTURE_KIT_API_VERSION 1
+define WXL_DB2_UNIT_POWER_BAR_API_VERSION 1
+define WXL_DB2_WEATHER_API_VERSION 1
+define WXL_DB2_WIND_SETTINGS_API_VERSION 1
+define WXL_DB2_ZONE_LIGHT_API_VERSION 1
+define WXL_DB2_ZONE_LIGHT_POINT_API_VERSION 1
+define WXL_E_DENIED 10
+define WXL_E_EXPIRED 1
+define WXL_E_INVALID_ARGUMENT 7
+define WXL_E_MISMATCH 9
+define WXL_E_NOT_FOUND 6
+define WXL_E_NOT_IN_WORLD 5
+define WXL_E_NULL_HANDLE 2
+define WXL_E_TIMEOUT 8
+define WXL_E_UNSUPPORTED 3
+define WXL_E_WRONG_KIND 4
+define WXL_FDID_API_NAME "wxl.fdid"
+define WXL_FDID_API_VERSION 1
+define WXL_GRAPHICS_DEVICE_API_NAME "wxl.graphics.device"
+define WXL_GRAPHICS_DEVICE_API_VERSION 2
+define WXL_GX_NATIVE_API_MIN_VERSION 1
+define WXL_GX_NATIVE_API_NAME "wxl.gxnative"
+define WXL_GX_NATIVE_API_VERSION 4
+define WXL_GX_NATIVE_INPUT_SHARED_VOLUME 4u
+define WXL_GX_NATIVE_INPUT_VOLUME 3u
+define WXL_GX_NATIVE_MAX_INPUTS 8u
+define WXL_GX_NATIVE_MAX_STRING_BYTES 127u
+define WXL_GX_NATIVE_SAMPLER_LINEAR_CLAMP 0u
+define WXL_GX_NATIVE_SAMPLER_LINEAR_WRAP 2u
+define WXL_GX_NATIVE_SAMPLER_POINT_CLAMP 1u
+define WXL_GX_NATIVE_SAMPLER_POINT_WRAP 3u
+define WXL_GX_NATIVE_SAMPLER_STORAGE 4u
+define WXL_HOST_MESSAGE_FIRST 520
+define WXL_HOST_MESSAGE_LAST 1023
+define WXL_HOST_TERMINAL_API_NAME "wxl.host"
+define WXL_HOST_TERMINAL_API_VERSION 1
+define WXL_LIGHT_API_NAME "wxl.light"
+define WXL_LIGHT_API_VERSION 1
+define WXL_LOG_DEBUG 1
+define WXL_LOG_ERROR 4
+define WXL_LOG_INFO 2
+define WXL_LOG_TRACE 0
+define WXL_LOG_WARN 3
+define WXL_LOOK_MAX_CHOICES 64
+define WXL_LOOK_SUBJECT_CREATION 0ull
+define WXL_LUA_API_NAME "wxl.lua"
+define WXL_LUA_API_VERSION 1
+define WXL_MAP_LIGHT_API_NAME "wxl.maplight"
+define WXL_MAP_LIGHT_API_VERSION 1
+define WXL_MAP_LIGHT_SHARED_MAX 128u
+define WXL_MINGW 0
+define WXL_MODEL_DATA_API_NAME "wxl.modeldata"
+define WXL_MODEL_DATA_API_VERSION 1
+define WXL_NET_API_NAME "wxl.net"
+define WXL_NET_API_VERSION 1
+define WXL_NEW_CHAR_GEAR_PREVIEW 1
+define WXL_NEW_CHAR_GEAR_START 0
+define WXL_OBJECTS_API_NAME "wxl.objects"
+define WXL_OBJECTS_API_VERSION 1
+define WXL_OCCLUSION_CHANNELS 4u
+define WXL_OCCLUSION_DEMAND_FRAMES 8u
+define WXL_OCCLUSION_MAX_EXCLUDED 8192u
+define WXL_OK 0
+define WXL_PLATFORM_WINDOWS 1
+define WXL_PRIORITY_DEFAULT 0
+define WXL_PRIORITY_FIRST -1000
+define WXL_PRIORITY_LAST 1000
+define WXL_PROFILES_API_NAME "wxl.profiles"
+define WXL_PROFILES_API_VERSION 1
+define WXL_PROGRESS_ALLOW_CANCEL 1
+define WXL_PROGRESS_API_NAME "wxl.progress"
+define WXL_PROGRESS_API_VERSION 1
+define WXL_PROGRESS_INDETERMINATE 2
+define WXL_SCENE_API_NAME "wxl.scene"
+define WXL_SCENE_API_VERSION 1
+define WXL_SCENE_FOG_API_NAME "wxl.scene.fog"
+define WXL_SCENE_FOG_API_VERSION 1
+define WXL_SCENE_HORIZON_CLIENT_GROUPS 256u
+define WXL_SCENE_OCCLUSION_API_NAME "wxl.scene.occlusion"
+define WXL_SCENE_OCCLUSION_API_VERSION 1
+define WXL_SDK_VERSION_MAJOR 1
+define WXL_SDK_VERSION_MINOR 2
+define WXL_SETTINGS_API_NAME "wxl.settings"
+define WXL_SETTINGS_API_VERSION 1
+define WXL_SETTING_KIND_BOOL 0
+define WXL_SETTING_KIND_INTEGER 1
+define WXL_SETTING_KIND_NUMBER 2
+define WXL_SETTING_KIND_TEXT 3
+define WXL_SOUND_API_NAME "wxl.sound"
+define WXL_SOUND_API_VERSION 1
+define WXL_STORAGE_API_VERSION 1
+event 0 OnFrame FrameArgs
+event 1 OnEndScene EndSceneArgs
+event 2 OnDeviceLost DeviceResetArgs
+event 3 OnDeviceReset DeviceResetArgs
+event 4 OnUpdate UpdateArgs
+event 5 OnWorldRender WorldRenderArgs
+event 6 OnWorldRenderEnd WorldRenderEndArgs
+event 7 OnWorldSceneEnd WorldSceneEndArgs
+event 8 OnLiquidRender LiquidRenderArgs
+event 9 OnInput InputArgs
+event 10 OnWorldClick WorldClickArgs
+event 11 OnWmoRootLoad WmoRootLoadArgs
+event 12 OnWmoGroupLoad WmoGroupLoadArgs
+event 13 OnTextureUpload TextureUploadArgs
+event 14 OnBlpLoad BlpLoadArgs
+event 15 OnObjectUpdate ObjectUpdateArgs
+event 16 OnObjectDestroy ObjectDestroyArgs
+event 17 OnTargetChanged TargetChangedArgs
+event 18 OnSoundPlay SoundPlayArgs
+event 19 OnDoodadSpawn DoodadSpawnArgs
+event 20 OnItemSlotChange ItemSlotChangeArgs
+event 21 OnItemSlotClear ItemSlotClearArgs
+event 22 OnWorldEnter WorldEnterArgs
+event 23 OnWorldLeave WorldLeaveArgs
+event 24 OnSettingChanged SettingChangedArgs
+event 25 OnExtensionsLoaded ExtensionsLoadedArgs
+event 26 OnObjectAdded ObjectLifeArgs
+event 27 OnObjectRemoved ObjectLifeArgs
+event 28 OnUnitDamage UnitDamageArgs
+event 29 OnUnitDeath UnitDeathArgs
+event 30 OnUnitNameChanged UnitNameArgs
+event 31 OnChatMessage ChatMessageArgs
+struct WXL_Api size=80 align=8
+  0 | uint32_t structSize
+  4 | uint32_t apiVersion
+  8 | void (*)(int, const char *, const char *, ...) __attribute__((cdecl)) Log
+  16 | int (*)(uint32_t, WXL_Handle, int32_t, WXL_EventFn, void *, WXL_ReleaseFn, WXL_Connection *) __attribute__((cdecl)) Connect
+  24 | int (*)(WXL_Connection) __attribute__((cdecl)) Disconnect
+  32 | int (*)(WXL_Connection) __attribute__((cdecl)) Connected
+  40 | void (*)(uint32_t, const void *) __attribute__((cdecl)) Emit
+  48 | uint32_t (*)(void) __attribute__((cdecl)) Self
+  56 | int (*)(uint32_t, void (*)(void *) __attribute__((cdecl)), void *) __attribute__((cdecl)) Run
+  64 | void (*)(const char *, uint32_t, void *) __attribute__((cdecl)) PublishInterface
+  72 | void *(*)(const char *, uint32_t) __attribute__((cdecl)) GetInterface
+struct WXL_AppearanceApi size=240 align=8
+  0 | uint32_t structSize
+  4 | uint32_t apiVersion
+  8 | int (*)(uint32_t, uint32_t, const uint32_t *, uint32_t, WXL_Recipe *) __attribute__((cdecl)) BuildForCharacter
+  16 | int (*)(uint32_t, WXL_Recipe *) __attribute__((cdecl)) BuildForCreature
+  24 | uint32_t (*)(uint32_t, uint32_t) __attribute__((cdecl)) ChrModelForRace
+  32 | uint32_t (*)(uint32_t) __attribute__((cdecl)) OptionCount
+  40 | int (*)(uint32_t, uint32_t, WXL_ChrOption *) __attribute__((cdecl)) OptionAt
+  48 | uint32_t (*)(uint32_t) __attribute__((cdecl)) ChoiceCount
+  56 | int (*)(uint32_t, uint32_t, WXL_ChrChoice *) __attribute__((cdecl)) ChoiceAt
+  64 | uint32_t (*)(uint32_t) __attribute__((cdecl)) LayoutForModel
+  72 | int (*)(uint32_t, uint32_t *, uint32_t *) __attribute__((cdecl)) LayoutSize
+  80 | uint32_t (*)(uint32_t) __attribute__((cdecl)) SectionCount
+  88 | int (*)(uint32_t, uint32_t, WXL_TextureSection *) __attribute__((cdecl)) SectionAt
+  96 | const char *(*)(uint32_t) __attribute__((cdecl)) OptionName
+  104 | const char *(*)(uint32_t) __attribute__((cdecl)) ChoiceName
+  112 | uint32_t (*)(uint32_t, uint32_t *, uint32_t *) __attribute__((cdecl)) ChrModelForCreatureModel
+  120 | uint32_t (*)(uint32_t, uint32_t, uint32_t, const uint8_t *, const uint32_t *, uint32_t, uint32_t *, uint32_t) __attribute__((cdecl)) ResolveChoices
+  128 | uint32_t (*)(uint32_t, uint32_t, uint32_t, uint32_t, uint32_t *, uint32_t, uint32_t *) __attribute__((cdecl)) ResolveExtraChoices
+  136 | uint32_t (*)(uint32_t) __attribute__((cdecl)) DisplayForChrModel
+  144 | int (*)(uint32_t, uint32_t, const uint32_t *, uint32_t, WXL_LookExtras *, uint32_t) __attribute__((cdecl)) ExtrasForCharacter
+  152 | uint32_t (*)(uint32_t, uint32_t, uint32_t, uint32_t, uint8_t *, uint32_t) __attribute__((cdecl)) LegacyValues
+  160 | uint32_t (*)(uint32_t, uint32_t, uint32_t, const uint8_t *, WXL_GivenChoice *, uint32_t, uint32_t *, uint32_t) __attribute__((cdecl)) ResolveGivenChoices
+  168 | uint32_t (*)(uint32_t, uint32_t, uint32_t, uint32_t, WXL_RuleVerdict *) __attribute__((cdecl)) RuleForOption
+  176 | uint32_t (*)(uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, const WXL_RuledChoice *, uint32_t, WXL_RuleVerdict *) __attribute__((cdecl)) RuleForChoice
+  184 | uint32_t (*)(uint32_t, uint32_t, uint32_t, uint32_t, const WXL_RuledChoice *, uint32_t, uint32_t *, uint32_t) __attribute__((cdecl)) OfferedChoices
+  192 | uint32_t (*)(uint32_t, uint32_t, uint32_t, WXL_RuledChoice *, uint32_t) __attribute__((cdecl)) JudgeChoices
+  200 | uint32_t (*)(uint32_t, uint32_t, uint32_t, WXL_RuledChoice *, uint32_t) __attribute__((cdecl)) FilterChoices
+  208 | uint32_t (*)(uint32_t, uint32_t, uint32_t, const uint8_t *, WXL_RuledChoice *, uint32_t, WXL_RuledChoice *, uint32_t) __attribute__((cdecl)) CompleteChoices
+  216 | int (*)(uint32_t, uint32_t, uint32_t, const uint32_t *, uint32_t, WXL_LegacyLook *, uint32_t) __attribute__((cdecl)) LegacyBytesForChoices
+  224 | int (*)(uint32_t, WXL_ChrOptionInfo *, uint32_t) __attribute__((cdecl)) OptionInfo
+  232 | int (*)(uint32_t, WXL_ChrChoiceInfo *, uint32_t) __attribute__((cdecl)) ChoiceInfo
+struct WXL_AttachedModel size=8 align=4
+  0 | uint32_t fileDataId
+  4 | uint32_t geoset
+struct WXL_BonePoseApi size=16 align=8
+  0 | uint32_t structSize
+  4 | uint32_t apiVersion
+  8 | uint32_t (*)(WXL_BonePoseRequest *) __attribute__((cdecl)) Pose
+struct WXL_BonePoseEntry size=52 align=4
+  0 | uint16_t bone
+  2 | uint16_t flags
+  4 | float[9] m
+  40 | float[3] d
+struct WXL_BonePoseRequest size=40 align=8
+  0 | uint32_t structSize
+  4 | uint32_t boneCount
+  8 | const void * model
+  16 | uint32_t time
+  20 | uint32_t entrySize
+  24 | WXL_BonePoseEntry * entries
+  32 | uint32_t capacity
+  36 | uint32_t count
+struct WXL_BoneSet size=12 align=4
+  0 | uint32_t boneFileDataId
+  4 | uint32_t modelFileDataId
+  8 | uint32_t choiceId
+struct WXL_ByteSink size=16 align=8
+  0 | void * ctx
+  8 | void (*)(void *, const void *, unsigned int) __attribute__((cdecl)) Write
+struct WXL_CharacterLookApi size=72 align=8
+  0 | uint32_t structSize
+  4 | uint32_t apiVersion
+  8 | uint32_t (*)(uint64_t, const WXL_LookChoice *, uint32_t, const char *) __attribute__((cdecl)) Set
+  16 | uint32_t (*)(uint64_t, const char *) __attribute__((cdecl)) Clear
+  24 | uint32_t (*)(const char *) __attribute__((cdecl)) ClearAll
+  32 | uint32_t (*)(uint64_t, WXL_LookEntry *, uint32_t) __attribute__((cdecl)) GetSet
+  40 | uint32_t (*)(uint64_t, WXL_LookChoice *, uint32_t) __attribute__((cdecl)) GetShown
+  48 | int (*)(uint64_t, WXL_LookState *, uint32_t) __attribute__((cdecl)) GetState
+  56 | uint32_t (*)(WXL_LookShownFn, void *) __attribute__((cdecl)) Listen
+  64 | void (*)(uint32_t) __attribute__((cdecl)) Unlisten
+struct WXL_ChrChoice size=20 align=4
+  0 | uint32_t id
+  4 | uint32_t orderIndex
+  8 | uint32_t uiOrderIndex
+  12 | uint32_t flags
+  16 | uint32_t swatchColor
+struct WXL_ChrChoiceInfo size=44 align=4
+  0 | uint32_t id
+  4 | uint32_t optionId
+  8 | uint32_t requirementId
+  12 | uint32_t visRequirementId
+  16 | uint32_t orderIndex
+  20 | uint32_t uiOrderIndex
+  24 | uint32_t flags
+  28 | uint32_t addedInPatch
+  32 | uint32_t soundKitId
+  36 | uint32_t[2] swatchColor
+struct WXL_ChrOption size=16 align=4
+  0 | uint32_t id
+  4 | uint32_t optionType
+  8 | uint32_t orderIndex
+  12 | uint32_t flags
+struct WXL_ChrOptionInfo size=48 align=4
+  0 | uint32_t id
+  4 | uint32_t chrModelId
+  8 | uint32_t categoryId
+  12 | uint32_t optionType
+  16 | uint32_t orderIndex
+  20 | uint32_t flags
+  24 | uint32_t requirementId
+  28 | uint32_t secondaryId
+  32 | uint32_t secondaryOrderIndex
+  36 | uint32_t chrCustomizationId
+  40 | uint32_t addedInPatch
+  44 | uint32_t barberShopCostModifier
+struct WXL_CreationOutfitApi size=24 align=8
+  0 | uint32_t structSize
+  4 | uint32_t apiVersion
+  8 | int (*)(uint32_t) __attribute__((cdecl)) SetPreviewGearType
+  16 | uint32_t (*)(void) __attribute__((cdecl)) GetPreviewGearType
+struct WXL_Db2AnimKitBoneSetApi size=48 align=8
+  0 | uint32_t structSize
+  4 | uint32_t apiVersion
+  8 | int (*)(void) __attribute__((cdecl)) Status
+  16 | uint32_t (*)(void) __attribute__((cdecl)) Count
+  24 | int (*)(uint32_t, WXL_Db2AnimKitBoneSetRow *) __attribute__((cdecl)) At
+  32 | int (*)(uint32_t, WXL_Db2AnimKitBoneSetRow *) __attribute__((cdecl)) Find
+  40 | void (*)(void) __attribute__((cdecl)) Prefetch
+struct WXL_Db2AnimKitBoneSetRow size=24 align=4
+  0 | uint32_t structSize
+  4 | uint32_t id
+  8 | uint32_t boneDataId
+  12 | uint32_t parentAnimKitBoneSetId
+  16 | uint32_t altAnimKitBoneSetId
+  20 | uint32_t altBoneDataId
+struct WXL_Db2AnimKitConfigBoneSetApi size=64 align=8
+  0 | uint32_t structSize
+  4 | uint32_t apiVersion
+  8 | int (*)(void) __attribute__((cdecl)) Status
+  16 | uint32_t (*)(void) __attribute__((cdecl)) Count
+  24 | int (*)(uint32_t, WXL_Db2AnimKitConfigBoneSetRow *) __attribute__((cdecl)) At
+  32 | int (*)(uint32_t, WXL_Db2AnimKitConfigBoneSetRow *) __attribute__((cdecl)) Find
+  40 | void (*)(void) __attribute__((cdecl)) Prefetch
+  48 | uint32_t (*)(uint32_t) __attribute__((cdecl)) ChildCount
+  56 | int (*)(uint32_t, uint32_t, WXL_Db2AnimKitConfigBoneSetRow *) __attribute__((cdecl)) ChildAt
+struct WXL_Db2AnimKitConfigBoneSetRow size=20 align=4
+  0 | uint32_t structSize
+  4 | uint32_t id
+  8 | uint32_t parentAnimKitConfigId
+  12 | uint32_t animKitBoneSetId
+  16 | uint32_t animKitPriorityId
+struct WXL_Db2AnimKitPriorityApi size=48 align=8
+  0 | uint32_t structSize
+  4 | uint32_t apiVersion
+  8 | int (*)(void) __attribute__((cdecl)) Status
+  16 | uint32_t (*)(void) __attribute__((cdecl)) Count
+  24 | int (*)(uint32_t, WXL_Db2AnimKitPriorityRow *) __attribute__((cdecl)) At
+  32 | int (*)(uint32_t, WXL_Db2AnimKitPriorityRow *) __attribute__((cdecl)) Find
+  40 | void (*)(void) __attribute__((cdecl)) Prefetch
+struct WXL_Db2AnimKitPriorityRow size=12 align=4
+  0 | uint32_t structSize
+  4 | uint32_t id
+  8 | uint32_t priority
+struct WXL_Db2AnimKitSegmentApi size=64 align=8
+  0 | uint32_t structSize
+  4 | uint32_t apiVersion
+  8 | int (*)(void) __attribute__((cdecl)) Status
+  16 | uint32_t (*)(void) __attribute__((cdecl)) Count
+  24 | int (*)(uint32_t, WXL_Db2AnimKitSegmentRow *) __attribute__((cdecl)) At
+  32 | int (*)(uint32_t, WXL_Db2AnimKitSegmentRow *) __attribute__((cdecl)) Find
+  40 | void (*)(void) __attribute__((cdecl)) Prefetch
+  48 | uint32_t (*)(uint32_t) __attribute__((cdecl)) ChildCount
+  56 | int (*)(uint32_t, uint32_t, WXL_Db2AnimKitSegmentRow *) __attribute__((cdecl)) ChildAt
+struct WXL_Db2AnimKitSegmentRow size=64 align=4
+  0 | uint32_t structSize
+  4 | uint32_t id
+  8 | uint32_t parentAnimKitId
+  12 | uint32_t orderIndex
+  16 | uint32_t animId
+  20 | uint32_t animStartTime
+  24 | uint32_t animKitConfigId
+  28 | uint32_t startCondition
+  32 | uint32_t startConditionParam
+  36 | uint32_t startConditionDelay
+  40 | uint32_t endCondition
+  44 | uint32_t endConditionParam
+  48 | uint32_t endConditionDelay
+  52 | float speed
+  56 | uint32_t loopToSegmentIndex
+  60 | uint32_t blendInTimeMs
+struct WXL_Db2AnimationDataApi size=48 align=8
+  0 | uint32_t structSize
+  4 | uint32_t apiVersion
+  8 | int (*)(void) __attribute__((cdecl)) Status
+  16 | uint32_t (*)(void) __attribute__((cdecl)) Count
+  24 | int (*)(uint32_t, WXL_Db2AnimationDataRow *) __attribute__((cdecl)) At
+  32 | int (*)(uint32_t, WXL_Db2AnimationDataRow *) __attribute__((cdecl)) Find
+  40 | void (*)(void) __attribute__((cdecl)) Prefetch
+struct WXL_Db2AnimationDataRow size=12 align=4
+  0 | uint32_t structSize
+  4 | uint32_t id
+  8 | uint32_t fallback
+struct WXL_Db2Api size=136 align=8
+  0 | uint32_t structSize
+  4 | uint32_t apiVersion
+  8 | const void *(*)(uint32_t, uint32_t) __attribute__((cdecl)) Table
+  16 | void *(*)(const char *, char *, size_t) __attribute__((cdecl)) Open
+  24 | void (*)(void *) __attribute__((cdecl)) Release
+  32 | int (*)(const char *) __attribute__((cdecl)) Prefetch
+  40 | uint32_t (*)(void *) __attribute__((cdecl)) RowCount
+  48 | const void *(*)(void *, uint32_t) __attribute__((cdecl)) RowAt
+  56 | const void *(*)(void *, uint32_t) __attribute__((cdecl)) FindRow
+  64 | uint32_t (*)(const void *) __attribute__((cdecl)) RowId
+  72 | uint32_t (*)(const void *) __attribute__((cdecl)) RowParentId
+  80 | uint32_t (*)(void *, const void *, const char *, uint32_t) __attribute__((cdecl)) Value
+  88 | size_t (*)(void *, const char *) __attribute__((cdecl)) FieldIndex
+  96 | size_t (*)(void *, const char *) __attribute__((cdecl)) ElementCount
+  104 | uint32_t (*)(void *, const void *, const char *) __attribute__((cdecl)) RelationKey
+  112 | uint32_t (*)(void *) __attribute__((cdecl)) LayoutHash
+  120 | uint32_t (*)(void *) __attribute__((cdecl)) TableHash
+  128 | const char *(*)(void *, const void *, const char *, uint32_t) __attribute__((cdecl)) String
+struct WXL_Db2AreaTableApi size=48 align=8
+  0 | uint32_t structSize
+  4 | uint32_t apiVersion
+  8 | int (*)(void) __attribute__((cdecl)) Status
+  16 | uint32_t (*)(void) __attribute__((cdecl)) Count
+  24 | int (*)(uint32_t, WXL_Db2AreaTableRow *) __attribute__((cdecl)) At
+  32 | int (*)(uint32_t, WXL_Db2AreaTableRow *) __attribute__((cdecl)) Find
+  40 | void (*)(void) __attribute__((cdecl)) Prefetch
+struct WXL_Db2AreaTableRow size=16 align=4
+  0 | uint32_t structSize
+  4 | uint32_t id
+  8 | uint32_t parentAreaId
+  12 | uint32_t windSettingsId
+struct WXL_Db2BoneWindModifierModelApi size=64 align=8
+  0 | uint32_t structSize
+  4 | uint32_t apiVersion
+  8 | int (*)(void) __attribute__((cdecl)) Status
+  16 | uint32_t (*)(void) __attribute__((cdecl)) Count
+  24 | int (*)(uint32_t, WXL_Db2BoneWindModifierModelRow *) __attribute__((cdecl)) At
+  32 | int (*)(uint32_t, WXL_Db2BoneWindModifierModelRow *) __attribute__((cdecl)) Find
+  40 | void (*)(void) __attribute__((cdecl)) Prefetch
+  48 | int (*)(uint32_t, WXL_Db2BoneWindModifierModelRow *) __attribute__((cdecl)) FindByFileDataID
+  56 | uint32_t (*)(uint32_t, WXL_Db2BoneWindModifierModelRow *, uint32_t) __attribute__((cdecl)) FindAllByFileDataID
+struct WXL_Db2BoneWindModifierModelRow size=12 align=4
+  0 | uint32_t structSize
+  4 | uint32_t id
+  8 | uint32_t boneWindModifierId
+struct WXL_Db2BoneWindModifiersApi size=48 align=8
+  0 | uint32_t structSize
+  4 | uint32_t apiVersion
+  8 | int (*)(void) __attribute__((cdecl)) Status
+  16 | uint32_t (*)(void) __attribute__((cdecl)) Count
+  24 | int (*)(uint32_t, WXL_Db2BoneWindModifiersRow *) __attribute__((cdecl)) At
+  32 | int (*)(uint32_t, WXL_Db2BoneWindModifiersRow *) __attribute__((cdecl)) Find
+  40 | void (*)(void) __attribute__((cdecl)) Prefetch
+struct WXL_Db2BoneWindModifiersRow size=24 align=4
+  0 | uint32_t structSize
+  4 | uint32_t id
+  8 | float[3] multiplier
+  20 | float phaseMultiplier
+struct WXL_Db2CharBaseInfoApi size=48 align=8
+  0 | uint32_t structSize
+  4 | uint32_t apiVersion
+  8 | int (*)(void) __attribute__((cdecl)) Status
+  16 | uint32_t (*)(void) __attribute__((cdecl)) Count
+  24 | int (*)(uint32_t, WXL_Db2CharBaseInfoRow *) __attribute__((cdecl)) At
+  32 | int (*)(uint32_t, WXL_Db2CharBaseInfoRow *) __attribute__((cdecl)) Find
+  40 | void (*)(void) __attribute__((cdecl)) Prefetch
+struct WXL_Db2CharBaseInfoRow size=16 align=4
+  0 | uint32_t structSize
+  4 | uint32_t id
+  8 | uint32_t raceId
+  12 | uint32_t classId
+struct WXL_Db2CharComponentTextureLayoutsApi size=48 align=8
+  0 | uint32_t structSize
+  4 | uint32_t apiVersion
+  8 | int (*)(void) __attribute__((cdecl)) Status
+  16 | uint32_t (*)(void) __attribute__((cdecl)) Count
+  24 | int (*)(uint32_t, WXL_Db2CharComponentTextureLayoutsRow *) __attribute__((cdecl)) At
+  32 | int (*)(uint32_t, WXL_Db2CharComponentTextureLayoutsRow *) __attribute__((cdecl)) Find
+  40 | void (*)(void) __attribute__((cdecl)) Prefetch
+struct WXL_Db2CharComponentTextureLayoutsRow size=16 align=4
+  0 | uint32_t structSize
+  4 | uint32_t id
+  8 | uint32_t width
+  12 | uint32_t height
+struct WXL_Db2CharComponentTextureSectionsApi size=64 align=8
+  0 | uint32_t structSize
+  4 | uint32_t apiVersion
+  8 | int (*)(void) __attribute__((cdecl)) Status
+  16 | uint32_t (*)(void) __attribute__((cdecl)) Count
+  24 | int (*)(uint32_t, WXL_Db2CharComponentTextureSectionsRow *) __attribute__((cdecl)) At
+  32 | int (*)(uint32_t, WXL_Db2CharComponentTextureSectionsRow *) __attribute__((cdecl)) Find
+  40 | void (*)(void) __attribute__((cdecl)) Prefetch
+  48 | uint32_t (*)(uint32_t) __attribute__((cdecl)) ChildCount
+  56 | int (*)(uint32_t, uint32_t, WXL_Db2CharComponentTextureSectionsRow *) __attribute__((cdecl)) ChildAt
+struct WXL_Db2CharComponentTextureSectionsRow size=36 align=4
+  0 | uint32_t structSize
+  4 | uint32_t id
+  8 | uint32_t charComponentTextureLayoutId
+  12 | uint32_t sectionType
+  16 | uint32_t x
+  20 | uint32_t y
+  24 | uint32_t width
+  28 | uint32_t height
+  32 | uint32_t overlapSectionMask
+struct WXL_Db2CharStartKitApi size=64 align=8
+  0 | uint32_t structSize
+  4 | uint32_t apiVersion
+  8 | int (*)(void) __attribute__((cdecl)) Status
+  16 | uint32_t (*)(void) __attribute__((cdecl)) Count
+  24 | int (*)(uint32_t, WXL_Db2CharStartKitRow *) __attribute__((cdecl)) At
+  32 | int (*)(uint32_t, WXL_Db2CharStartKitRow *) __attribute__((cdecl)) Find
+  40 | void (*)(void) __attribute__((cdecl)) Prefetch
+  48 | uint32_t (*)(uint32_t) __attribute__((cdecl)) ChildCount
+  56 | int (*)(uint32_t, uint32_t, WXL_Db2CharStartKitRow *) __attribute__((cdecl)) ChildAt
+struct WXL_Db2CharStartKitRow size=44 align=4
+  0 | uint32_t structSize
+  4 | uint32_t id
+  8 | uint32_t chrRacesId
+  12 | uint32_t chrClassesId
+  16 | uint32_t maleCharacterCreationVisual
+  20 | uint32_t maleCharacterCreationIdleVisual
+  24 | uint32_t femaleCharacterCreationVisual
+  28 | uint32_t femaleCharacterCreationIdleVisual
+  32 | uint32_t characterCreationIdleGroundVisual
+  36 | uint32_t characterCreationGroundVisual
+  40 | uint32_t characterCreationAnimLoopWaitTimeMs
+struct WXL_Db2CharacterLoadoutApi size=48 align=8
+  0 | uint32_t structSize
+  4 | uint32_t apiVersion
+  8 | int (*)(void) __attribute__((cdecl)) Status
+  16 | uint32_t (*)(void) __attribute__((cdecl)) Count
+  24 | int (*)(uint32_t, WXL_Db2CharacterLoadoutRow *) __attribute__((cdecl)) At
+  32 | int (*)(uint32_t, WXL_Db2CharacterLoadoutRow *) __attribute__((cdecl)) Find
+  40 | void (*)(void) __attribute__((cdecl)) Prefetch
+struct WXL_Db2CharacterLoadoutItemApi size=64 align=8
+  0 | uint32_t structSize
+  4 | uint32_t apiVersion
+  8 | int (*)(void) __attribute__((cdecl)) Status
+  16 | uint32_t (*)(void) __attribute__((cdecl)) Count
+  24 | int (*)(uint32_t, WXL_Db2CharacterLoadoutItemRow *) __attribute__((cdecl)) At
+  32 | int (*)(uint32_t, WXL_Db2CharacterLoadoutItemRow *) __attribute__((cdecl)) Find
+  40 | void (*)(void) __attribute__((cdecl)) Prefetch
+  48 | uint32_t (*)(uint32_t) __attribute__((cdecl)) ChildCount
+  56 | int (*)(uint32_t, uint32_t, WXL_Db2CharacterLoadoutItemRow *) __attribute__((cdecl)) ChildAt
+struct WXL_Db2CharacterLoadoutItemRow size=16 align=4
+  0 | uint32_t structSize
+  4 | uint32_t id
+  8 | uint32_t characterLoadoutId
+  12 | uint32_t itemId
+struct WXL_Db2CharacterLoadoutRow size=24 align=4
+  0 | uint32_t structSize
+  4 | uint32_t id
+  8 | uint32_t chrClassId
+  12 | uint32_t purpose
+  16 | uint32_t[2] racemask
+struct WXL_Db2ChrClassesApi size=48 align=8
+  0 | uint32_t structSize
+  4 | uint32_t apiVersion
+  8 | int (*)(void) __attribute__((cdecl)) Status
+  16 | uint32_t (*)(void) __attribute__((cdecl)) Count
+  24 | int (*)(uint32_t, WXL_Db2ChrClassesRow *) __attribute__((cdecl)) At
+  32 | int (*)(uint32_t, WXL_Db2ChrClassesRow *) __attribute__((cdecl)) Find
+  40 | void (*)(void) __attribute__((cdecl)) Prefetch
+struct WXL_Db2ChrClassesRow size=40 align=4
+  0 | uint32_t structSize
+  4 | uint32_t id
+  8 | uint32_t createScreenFileDataId
+  12 | uint32_t maleCharacterCreationVisualFallback
+  16 | uint32_t maleCharacterCreationIdleVisualFallback
+  20 | uint32_t femaleCharacterCreationVisualFallback
+  24 | uint32_t femaleCharacterCreationIdleVisualFallback
+  28 | uint32_t characterCreationIdleGroundVisualFallback
+  32 | uint32_t characterCreationGroundVisualFallback
+  36 | uint32_t characterCreationAnimLoopWaitTimeMsFallback
+struct WXL_Db2ChrCreateClassAnimTargetApi size=64 align=8
+  0 | uint32_t structSize
+  4 | uint32_t apiVersion
+  8 | int (*)(void) __attribute__((cdecl)) Status
+  16 | uint32_t (*)(void) __attribute__((cdecl)) Count
+  24 | int (*)(uint32_t, WXL_Db2ChrCreateClassAnimTargetRow *) __attribute__((cdecl)) At
+  32 | int (*)(uint32_t, WXL_Db2ChrCreateClassAnimTargetRow *) __attribute__((cdecl)) Find
+  40 | void (*)(void) __attribute__((cdecl)) Prefetch
+  48 | uint32_t (*)(uint32_t) __attribute__((cdecl)) ChildCount
+  56 | int (*)(uint32_t, uint32_t, WXL_Db2ChrCreateClassAnimTargetRow *) __attribute__((cdecl)) ChildAt
+struct WXL_Db2ChrCreateClassAnimTargetInfoApi size=64 align=8
+  0 | uint32_t structSize
+  4 | uint32_t apiVersion
+  8 | int (*)(void) __attribute__((cdecl)) Status
+  16 | uint32_t (*)(void) __attribute__((cdecl)) Count
+  24 | int (*)(uint32_t, WXL_Db2ChrCreateClassAnimTargetInfoRow *) __attribute__((cdecl)) At
+  32 | int (*)(uint32_t, WXL_Db2ChrCreateClassAnimTargetInfoRow *) __attribute__((cdecl)) Find
+  40 | void (*)(void) __attribute__((cdecl)) Prefetch
+  48 | uint32_t (*)(uint32_t) __attribute__((cdecl)) ChildCount
+  56 | int (*)(uint32_t, uint32_t, WXL_Db2ChrCreateClassAnimTargetInfoRow *) __attribute__((cdecl)) ChildAt
+struct WXL_Db2ChrCreateClassAnimTargetInfoRow size=20 align=4
+  0 | uint32_t structSize
+  4 | uint32_t id
+  8 | uint32_t chrClassesId
+  12 | uint32_t chrRacesId
+  16 | uint32_t sex
+struct WXL_Db2ChrCreateClassAnimTargetRow size=32 align=4
+  0 | uint32_t structSize
+  4 | uint32_t id
+  8 | uint32_t chrCreateClassAnimTargetInfoId
+  12 | float targetPositionX
+  16 | float targetPositionY
+  20 | float targetPositionZ
+  24 | uint32_t timeStamp
+  28 | uint32_t blendMs
+struct WXL_Db2ChrCustItemGeoModifyApi size=48 align=8
+  0 | uint32_t structSize
+  4 | uint32_t apiVersion
+  8 | int (*)(void) __attribute__((cdecl)) Status
+  16 | uint32_t (*)(void) __attribute__((cdecl)) Count
+  24 | int (*)(uint32_t, WXL_Db2ChrCustItemGeoModifyRow *) __attribute__((cdecl)) At
+  32 | int (*)(uint32_t, WXL_Db2ChrCustItemGeoModifyRow *) __attribute__((cdecl)) Find
+  40 | void (*)(void) __attribute__((cdecl)) Prefetch
+struct WXL_Db2ChrCustItemGeoModifyRow size=20 align=4
+  0 | uint32_t structSize
+  4 | uint32_t id
+  8 | uint32_t geosetType
+  12 | uint32_t original
+  16 | uint32_t override
+struct WXL_Db2ChrCustomizationBoneSetApi size=48 align=8
+  0 | uint32_t structSize
+  4 | uint32_t apiVersion
+  8 | int (*)(void) __attribute__((cdecl)) Status
+  16 | uint32_t (*)(void) __attribute__((cdecl)) Count
+  24 | int (*)(uint32_t, WXL_Db2ChrCustomizationBoneSetRow *) __attribute__((cdecl)) At
+  32 | int (*)(uint32_t, WXL_Db2ChrCustomizationBoneSetRow *) __attribute__((cdecl)) Find
+  40 | void (*)(void) __attribute__((cdecl)) Prefetch
+struct WXL_Db2ChrCustomizationBoneSetRow size=16 align=4
+  0 | uint32_t structSize
+  4 | uint32_t id
+  8 | uint32_t boneFileDataId
+  12 | uint32_t modelFileDataId
+struct WXL_Db2ChrCustomizationCategoryApi size=48 align=8
+  0 | uint32_t structSize
+  4 | uint32_t apiVersion
+  8 | int (*)(void) __attribute__((cdecl)) Status
+  16 | uint32_t (*)(void) __attribute__((cdecl)) Count
+  24 | int (*)(uint32_t, WXL_Db2ChrCustomizationCategoryRow *) __attribute__((cdecl)) At
+  32 | int (*)(uint32_t, WXL_Db2ChrCustomizationCategoryRow *) __attribute__((cdecl)) Find
+  40 | void (*)(void) __attribute__((cdecl)) Prefetch
+struct WXL_Db2ChrCustomizationCategoryRow size=48 align=8
+  0 | uint32_t structSize
+  4 | uint32_t id
+  8 | const char * categoryName
+  16 | uint32_t customizeIcon
+  20 | uint32_t customizeIconSelected
+  24 | uint32_t orderIndex
+  28 | uint32_t cameraZoomLevel
+  32 | uint32_t flags
+  36 | uint32_t spellShapeshiftFormId
+  40 | float cameraDistanceOffset
+struct WXL_Db2ChrCustomizationChoiceApi size=64 align=8
+  0 | uint32_t structSize
+  4 | uint32_t apiVersion
+  8 | int (*)(void) __attribute__((cdecl)) Status
+  16 | uint32_t (*)(void) __attribute__((cdecl)) Count
+  24 | int (*)(uint32_t, WXL_Db2ChrCustomizationChoiceRow *) __attribute__((cdecl)) At
+  32 | int (*)(uint32_t, WXL_Db2ChrCustomizationChoiceRow *) __attribute__((cdecl)) Find
+  40 | void (*)(void) __attribute__((cdecl)) Prefetch
+  48 | uint32_t (*)(uint32_t) __attribute__((cdecl)) ChildCount
+  56 | int (*)(uint32_t, uint32_t, WXL_Db2ChrCustomizationChoiceRow *) __attribute__((cdecl)) ChildAt
+struct WXL_Db2ChrCustomizationChoiceRow size=64 align=8
+  0 | uint32_t structSize
+  4 | uint32_t id
+  8 | uint32_t chrCustomizationOptionId
+  16 | const char * name
+  24 | uint32_t chrCustomizationReqId
+  28 | uint32_t chrCustomizationVisReqId
+  32 | uint32_t orderIndex
+  36 | uint32_t uiOrderIndex
+  40 | uint32_t flags
+  44 | uint32_t addedInPatch
+  48 | uint32_t soundKitId
+  52 | uint32_t[2] swatchColor
+struct WXL_Db2ChrCustomizationCondModelApi size=48 align=8
+  0 | uint32_t structSize
+  4 | uint32_t apiVersion
+  8 | int (*)(void) __attribute__((cdecl)) Status
+  16 | uint32_t (*)(void) __attribute__((cdecl)) Count
+  24 | int (*)(uint32_t, WXL_Db2ChrCustomizationCondModelRow *) __attribute__((cdecl)) At
+  32 | int (*)(uint32_t, WXL_Db2ChrCustomizationCondModelRow *) __attribute__((cdecl)) Find
+  40 | void (*)(void) __attribute__((cdecl)) Prefetch
+struct WXL_Db2ChrCustomizationCondModelRow size=12 align=4
+  0 | uint32_t structSize
+  4 | uint32_t id
+  8 | uint32_t creatureModelDataId
+struct WXL_Db2ChrCustomizationConversionApi size=64 align=8
+  0 | uint32_t structSize
+  4 | uint32_t apiVersion
+  8 | int (*)(void) __attribute__((cdecl)) Status
+  16 | uint32_t (*)(void) __attribute__((cdecl)) Count
+  24 | int (*)(uint32_t, WXL_Db2ChrCustomizationConversionRow *) __attribute__((cdecl)) At
+  32 | int (*)(uint32_t, WXL_Db2ChrCustomizationConversionRow *) __attribute__((cdecl)) Find
+  40 | void (*)(void) __attribute__((cdecl)) Prefetch
+  48 | uint32_t (*)(uint32_t) __attribute__((cdecl)) ChildCount
+  56 | int (*)(uint32_t, uint32_t, WXL_Db2ChrCustomizationConversionRow *) __attribute__((cdecl)) ChildAt
+struct WXL_Db2ChrCustomizationConversionRow size=36 align=4
+  0 | uint32_t structSize
+  4 | uint32_t id
+  8 | uint32_t chrCustomizationChoiceId
+  12 | uint32_t chrRacesId
+  16 | uint32_t sex
+  20 | uint32_t optionId
+  24 | uint32_t data
+  28 | uint32_t dependentOptionId
+  32 | uint32_t dependentData
+struct WXL_Db2ChrCustomizationElementApi size=48 align=8
+  0 | uint32_t structSize
+  4 | uint32_t apiVersion
+  8 | int (*)(void) __attribute__((cdecl)) Status
+  16 | uint32_t (*)(void) __attribute__((cdecl)) Count
+  24 | int (*)(uint32_t, WXL_Db2ChrCustomizationElementRow *) __attribute__((cdecl)) At
+  32 | int (*)(uint32_t, WXL_Db2ChrCustomizationElementRow *) __attribute__((cdecl)) Find
+  40 | void (*)(void) __attribute__((cdecl)) Prefetch
+struct WXL_Db2ChrCustomizationElementRow size=40 align=4
+  0 | uint32_t structSize
+  4 | uint32_t id
+  8 | uint32_t chrCustomizationChoiceId
+  12 | uint32_t relatedChrCustomizationChoiceId
+  16 | uint32_t chrCustomizationGeosetId
+  20 | uint32_t chrCustomizationSkinnedModelId
+  24 | uint32_t chrCustomizationMaterialId
+  28 | uint32_t chrCustomizationBoneSetId
+  32 | uint32_t chrCustomizationCondModelId
+  36 | uint32_t chrCustItemGeoModifyId
+struct WXL_Db2ChrCustomizationGeosetApi size=48 align=8
+  0 | uint32_t structSize
+  4 | uint32_t apiVersion
+  8 | int (*)(void) __attribute__((cdecl)) Status
+  16 | uint32_t (*)(void) __attribute__((cdecl)) Count
+  24 | int (*)(uint32_t, WXL_Db2ChrCustomizationGeosetRow *) __attribute__((cdecl)) At
+  32 | int (*)(uint32_t, WXL_Db2ChrCustomizationGeosetRow *) __attribute__((cdecl)) Find
+  40 | void (*)(void) __attribute__((cdecl)) Prefetch
+struct WXL_Db2ChrCustomizationGeosetRow size=16 align=4
+  0 | uint32_t structSize
+  4 | uint32_t id
+  8 | uint32_t geosetType
+  12 | uint32_t geosetId
+struct WXL_Db2ChrCustomizationMaterialApi size=48 align=8
+  0 | uint32_t structSize
+  4 | uint32_t apiVersion
+  8 | int (*)(void) __attribute__((cdecl)) Status
+  16 | uint32_t (*)(void) __attribute__((cdecl)) Count
+  24 | int (*)(uint32_t, WXL_Db2ChrCustomizationMaterialRow *) __attribute__((cdecl)) At
+  32 | int (*)(uint32_t, WXL_Db2ChrCustomizationMaterialRow *) __attribute__((cdecl)) Find
+  40 | void (*)(void) __attribute__((cdecl)) Prefetch
+struct WXL_Db2ChrCustomizationMaterialRow size=16 align=4
+  0 | uint32_t structSize
+  4 | uint32_t id
+  8 | uint32_t chrModelTextureTargetId
+  12 | uint32_t materialResourcesId
+struct WXL_Db2ChrCustomizationOptionApi size=64 align=8
+  0 | uint32_t structSize
+  4 | uint32_t apiVersion
+  8 | int (*)(void) __attribute__((cdecl)) Status
+  16 | uint32_t (*)(void) __attribute__((cdecl)) Count
+  24 | int (*)(uint32_t, WXL_Db2ChrCustomizationOptionRow *) __attribute__((cdecl)) At
+  32 | int (*)(uint32_t, WXL_Db2ChrCustomizationOptionRow *) __attribute__((cdecl)) Find
+  40 | void (*)(void) __attribute__((cdecl)) Prefetch
+  48 | uint32_t (*)(uint32_t) __attribute__((cdecl)) ChildCount
+  56 | int (*)(uint32_t, uint32_t, WXL_Db2ChrCustomizationOptionRow *) __attribute__((cdecl)) ChildAt
+struct WXL_Db2ChrCustomizationOptionRow size=64 align=8
+  0 | uint32_t structSize
+  4 | uint32_t id
+  8 | uint32_t chrModelId
+  16 | const char * name
+  24 | uint32_t secondaryId
+  28 | uint32_t flags
+  32 | uint32_t orderIndex
+  36 | uint32_t chrCustomizationCategoryId
+  40 | uint32_t optionType
+  44 | float barberShopCostModifier
+  48 | uint32_t chrCustomizationId
+  52 | uint32_t requirement
+  56 | uint32_t secondaryOrderIndex
+  60 | uint32_t addedInPatch
+struct WXL_Db2ChrCustomizationReqApi size=48 align=8
+  0 | uint32_t structSize
+  4 | uint32_t apiVersion
+  8 | int (*)(void) __attribute__((cdecl)) Status
+  16 | uint32_t (*)(void) __attribute__((cdecl)) Count
+  24 | int (*)(uint32_t, WXL_Db2ChrCustomizationReqRow *) __attribute__((cdecl)) At
+  32 | int (*)(uint32_t, WXL_Db2ChrCustomizationReqRow *) __attribute__((cdecl)) Find
+  40 | void (*)(void) __attribute__((cdecl)) Prefetch
+struct WXL_Db2ChrCustomizationReqChoiceApi size=64 align=8
+  0 | uint32_t structSize
+  4 | uint32_t apiVersion
+  8 | int (*)(void) __attribute__((cdecl)) Status
+  16 | uint32_t (*)(void) __attribute__((cdecl)) Count
+  24 | int (*)(uint32_t, WXL_Db2ChrCustomizationReqChoiceRow *) __attribute__((cdecl)) At
+  32 | int (*)(uint32_t, WXL_Db2ChrCustomizationReqChoiceRow *) __attribute__((cdecl)) Find
+  40 | void (*)(void) __attribute__((cdecl)) Prefetch
+  48 | uint32_t (*)(uint32_t) __attribute__((cdecl)) ChildCount
+  56 | int (*)(uint32_t, uint32_t, WXL_Db2ChrCustomizationReqChoiceRow *) __attribute__((cdecl)) ChildAt
+struct WXL_Db2ChrCustomizationReqChoiceRow size=16 align=4
+  0 | uint32_t structSize
+  4 | uint32_t id
+  8 | uint32_t chrCustomizationReqId
+  12 | uint32_t chrCustomizationChoiceId
+struct WXL_Db2ChrCustomizationReqRow size=36 align=4
+  0 | uint32_t structSize
+  4 | uint32_t id
+  8 | uint32_t reqType
+  12 | uint32_t classMask
+  16 | uint32_t reqAchievementId
+  20 | uint32_t reqQuestId
+  24 | uint32_t reqItemModifiedAppearanceId
+  28 | uint32_t[2] raceMasks
+struct WXL_Db2ChrCustomizationSkinnedModelApi size=48 align=8
+  0 | uint32_t structSize
+  4 | uint32_t apiVersion
+  8 | int (*)(void) __attribute__((cdecl)) Status
+  16 | uint32_t (*)(void) __attribute__((cdecl)) Count
+  24 | int (*)(uint32_t, WXL_Db2ChrCustomizationSkinnedModelRow *) __attribute__((cdecl)) At
+  32 | int (*)(uint32_t, WXL_Db2ChrCustomizationSkinnedModelRow *) __attribute__((cdecl)) Find
+  40 | void (*)(void) __attribute__((cdecl)) Prefetch
+struct WXL_Db2ChrCustomizationSkinnedModelRow size=20 align=4
+  0 | uint32_t structSize
+  4 | uint32_t id
+  8 | uint32_t collectionsFileDataId
+  12 | uint32_t geosetType
+  16 | uint32_t geosetId
+struct WXL_Db2ChrModelApi size=64 align=8
+  0 | uint32_t structSize
+  4 | uint32_t apiVersion
+  8 | int (*)(void) __attribute__((cdecl)) Status
+  16 | uint32_t (*)(void) __attribute__((cdecl)) Count
+  24 | int (*)(uint32_t, WXL_Db2ChrModelRow *) __attribute__((cdecl)) At
+  32 | int (*)(uint32_t, WXL_Db2ChrModelRow *) __attribute__((cdecl)) Find
+  40 | void (*)(void) __attribute__((cdecl)) Prefetch
+  48 | uint32_t (*)(uint32_t) __attribute__((cdecl)) ChildCount
+  56 | int (*)(uint32_t, uint32_t, WXL_Db2ChrModelRow *) __attribute__((cdecl)) ChildAt
+struct WXL_Db2ChrModelRow size=56 align=4
+  0 | uint32_t structSize
+  4 | uint32_t id
+  8 | uint32_t displayId
+  12 | uint32_t charComponentTextureLayoutId
+  16 | uint32_t skeletonFileDataId
+  20 | float customizeScale
+  24 | float customizeFacing
+  28 | float cameraDistanceOffset
+  32 | float[3] faceCustomizationOffset
+  44 | float[3] customizeOffset
+struct WXL_Db2ChrModelTextureLayerApi size=64 align=8
+  0 | uint32_t structSize
+  4 | uint32_t apiVersion
+  8 | int (*)(void) __attribute__((cdecl)) Status
+  16 | uint32_t (*)(void) __attribute__((cdecl)) Count
+  24 | int (*)(uint32_t, WXL_Db2ChrModelTextureLayerRow *) __attribute__((cdecl)) At
+  32 | int (*)(uint32_t, WXL_Db2ChrModelTextureLayerRow *) __attribute__((cdecl)) Find
+  40 | void (*)(void) __attribute__((cdecl)) Prefetch
+  48 | uint32_t (*)(uint32_t) __attribute__((cdecl)) ChildCount
+  56 | int (*)(uint32_t, uint32_t, WXL_Db2ChrModelTextureLayerRow *) __attribute__((cdecl)) ChildAt
+struct WXL_Db2ChrModelTextureLayerRow size=36 align=4
+  0 | uint32_t structSize
+  4 | uint32_t id
+  8 | uint32_t charComponentTextureLayoutsId
+  12 | uint32_t textureType
+  16 | uint32_t layer
+  20 | uint32_t blendMode
+  24 | uint32_t textureSectionTypeBitMask
+  28 | uint32_t[2] chrModelTextureTargetId
+struct WXL_Db2ChrRaceXChrModelApi size=64 align=8
+  0 | uint32_t structSize
+  4 | uint32_t apiVersion
+  8 | int (*)(void) __attribute__((cdecl)) Status
+  16 | uint32_t (*)(void) __attribute__((cdecl)) Count
+  24 | int (*)(uint32_t, WXL_Db2ChrRaceXChrModelRow *) __attribute__((cdecl)) At
+  32 | int (*)(uint32_t, WXL_Db2ChrRaceXChrModelRow *) __attribute__((cdecl)) Find
+  40 | void (*)(void) __attribute__((cdecl)) Prefetch
+  48 | uint32_t (*)(uint32_t) __attribute__((cdecl)) ChildCount
+  56 | int (*)(uint32_t, uint32_t, WXL_Db2ChrRaceXChrModelRow *) __attribute__((cdecl)) ChildAt
+struct WXL_Db2ChrRaceXChrModelRow size=20 align=4
+  0 | uint32_t structSize
+  4 | uint32_t id
+  8 | uint32_t chrRacesId
+  12 | uint32_t chrModelId
+  16 | uint32_t sex
+struct WXL_Db2ChrRacesApi size=48 align=8
+  0 | uint32_t structSize
+  4 | uint32_t apiVersion
+  8 | int (*)(void) __attribute__((cdecl)) Status
+  16 | uint32_t (*)(void) __attribute__((cdecl)) Count
+  24 | int (*)(uint32_t, WXL_Db2ChrRacesRow *) __attribute__((cdecl)) At
+  32 | int (*)(uint32_t, WXL_Db2ChrRacesRow *) __attribute__((cdecl)) Find
+  40 | void (*)(void) __attribute__((cdecl)) Prefetch
+struct WXL_Db2ChrRacesCreateScreenIconApi size=64 align=8
+  0 | uint32_t structSize
+  4 | uint32_t apiVersion
+  8 | int (*)(void) __attribute__((cdecl)) Status
+  16 | uint32_t (*)(void) __attribute__((cdecl)) Count
+  24 | int (*)(uint32_t, WXL_Db2ChrRacesCreateScreenIconRow *) __attribute__((cdecl)) At
+  32 | int (*)(uint32_t, WXL_Db2ChrRacesCreateScreenIconRow *) __attribute__((cdecl)) Find
+  40 | void (*)(void) __attribute__((cdecl)) Prefetch
+  48 | uint32_t (*)(uint32_t) __attribute__((cdecl)) ChildCount
+  56 | int (*)(uint32_t, uint32_t, WXL_Db2ChrRacesCreateScreenIconRow *) __attribute__((cdecl)) ChildAt
+struct WXL_Db2ChrRacesCreateScreenIconRow size=20 align=4
+  0 | uint32_t structSize
+  4 | uint32_t id
+  8 | uint32_t chrRacesId
+  12 | uint32_t sex
+  16 | uint32_t raceIcon
+struct WXL_Db2ChrRacesRow size=168 align=8
+  0 | uint32_t structSize
+  4 | uint32_t id
+  8 | const char * clientPrefix
+  16 | const char * clientFileString
+  24 | const char * name
+  32 | const char * nameFemale
+  40 | uint32_t flags
+  44 | uint32_t factionId
+  48 | uint32_t cinematicSequenceId
+  52 | uint32_t resSicknessSpellId
+  56 | uint32_t splashSoundId
+  60 | uint32_t createScreenFileDataId
+  64 | uint32_t selectScreenFileDataId
+  68 | uint32_t lowResScreenFileDataId
+  72 | uint32_t[3] alteredFormStartVisualKitId
+  84 | uint32_t[3] alteredFormFinishVisualKitId
+  96 | uint32_t startingLevel
+  100 | uint32_t uiDisplayOrder
+  104 | uint32_t playableRaceBit
+  108 | uint32_t transmogrifyDisabledSlotMask
+  112 | float[3] alteredFormCustomizeOffsetFallback
+  124 | float alteredFormCustomizeRotationFallback
+  128 | uint32_t baseLanguage
+  132 | uint32_t creatureType
+  136 | uint32_t alliance
+  140 | uint32_t unalteredVisualRaceId
+  144 | uint32_t defaultClassId
+  148 | uint32_t neutralRaceId
+  152 | uint32_t maleModelFallbackRaceId
+  156 | uint32_t femaleModelFallbackRaceId
+  160 | uint32_t maleTextureFallbackRaceId
+  164 | uint32_t femaleTextureFallbackRaceId
+struct WXL_Db2ChrSpecializationApi size=64 align=8
+  0 | uint32_t structSize
+  4 | uint32_t apiVersion
+  8 | int (*)(void) __attribute__((cdecl)) Status
+  16 | uint32_t (*)(void) __attribute__((cdecl)) Count
+  24 | int (*)(uint32_t, WXL_Db2ChrSpecializationRow *) __attribute__((cdecl)) At
+  32 | int (*)(uint32_t, WXL_Db2ChrSpecializationRow *) __attribute__((cdecl)) Find
+  40 | void (*)(void) __attribute__((cdecl)) Prefetch
+  48 | uint32_t (*)(uint32_t) __attribute__((cdecl)) ChildCount
+  56 | int (*)(uint32_t, uint32_t, WXL_Db2ChrSpecializationRow *) __attribute__((cdecl)) ChildAt
+struct WXL_Db2ChrSpecializationRow size=80 align=8
+  0 | uint32_t structSize
+  4 | uint32_t id
+  8 | uint32_t classId
+  16 | const char * name
+  24 | const char * femaleName
+  32 | const char * description
+  40 | uint32_t orderIndex
+  44 | uint32_t petTalentType
+  48 | uint32_t role
+  52 | uint32_t flags
+  56 | uint32_t spellIconFileId
+  60 | uint32_t primaryStatPriority
+  64 | uint32_t animReplacements
+  68 | uint32_t[2] masterySpellId
+struct WXL_Db2ComponentModelFileDataApi size=48 align=8
+  0 | uint32_t structSize
+  4 | uint32_t apiVersion
+  8 | int (*)(void) __attribute__((cdecl)) Status
+  16 | uint32_t (*)(void) __attribute__((cdecl)) Count
+  24 | int (*)(uint32_t, WXL_Db2ComponentModelFileDataRow *) __attribute__((cdecl)) At
+  32 | int (*)(uint32_t, WXL_Db2ComponentModelFileDataRow *) __attribute__((cdecl)) Find
+  40 | void (*)(void) __attribute__((cdecl)) Prefetch
+struct WXL_Db2ComponentModelFileDataRow size=24 align=4
+  0 | uint32_t structSize
+  4 | uint32_t id
+  8 | uint32_t genderIndex
+  12 | uint32_t classId
+  16 | uint32_t raceId
+  20 | uint32_t positionIndex
+struct WXL_Db2ComponentTextureFileDataApi size=48 align=8
+  0 | uint32_t structSize
+  4 | uint32_t apiVersion
+  8 | int (*)(void) __attribute__((cdecl)) Status
+  16 | uint32_t (*)(void) __attribute__((cdecl)) Count
+  24 | int (*)(uint32_t, WXL_Db2ComponentTextureFileDataRow *) __attribute__((cdecl)) At
+  32 | int (*)(uint32_t, WXL_Db2ComponentTextureFileDataRow *) __attribute__((cdecl)) Find
+  40 | void (*)(void) __attribute__((cdecl)) Prefetch
+struct WXL_Db2ComponentTextureFileDataRow size=20 align=4
+  0 | uint32_t structSize
+  4 | uint32_t id
+  8 | uint32_t genderIndex
+  12 | uint32_t classId
+  16 | uint32_t raceId
+struct WXL_Db2CreatureDisplayInfoApi size=48 align=8
+  0 | uint32_t structSize
+  4 | uint32_t apiVersion
+  8 | int (*)(void) __attribute__((cdecl)) Status
+  16 | uint32_t (*)(void) __attribute__((cdecl)) Count
+  24 | int (*)(uint32_t, WXL_Db2CreatureDisplayInfoRow *) __attribute__((cdecl)) At
+  32 | int (*)(uint32_t, WXL_Db2CreatureDisplayInfoRow *) __attribute__((cdecl)) Find
+  40 | void (*)(void) __attribute__((cdecl)) Prefetch
+struct WXL_Db2CreatureDisplayInfoGeosetDataApi size=64 align=8
+  0 | uint32_t structSize
+  4 | uint32_t apiVersion
+  8 | int (*)(void) __attribute__((cdecl)) Status
+  16 | uint32_t (*)(void) __attribute__((cdecl)) Count
+  24 | int (*)(uint32_t, WXL_Db2CreatureDisplayInfoGeosetDataRow *) __attribute__((cdecl)) At
+  32 | int (*)(uint32_t, WXL_Db2CreatureDisplayInfoGeosetDataRow *) __attribute__((cdecl)) Find
+  40 | void (*)(void) __attribute__((cdecl)) Prefetch
+  48 | uint32_t (*)(uint32_t) __attribute__((cdecl)) ChildCount
+  56 | int (*)(uint32_t, uint32_t, WXL_Db2CreatureDisplayInfoGeosetDataRow *) __attribute__((cdecl)) ChildAt
+struct WXL_Db2CreatureDisplayInfoGeosetDataRow size=20 align=4
+  0 | uint32_t structSize
+  4 | uint32_t id
+  8 | uint32_t creatureDisplayInfoId
+  12 | uint32_t geosetIndex
+  16 | uint32_t geosetValue
+struct WXL_Db2CreatureDisplayInfoOptionApi size=64 align=8
+  0 | uint32_t structSize
+  4 | uint32_t apiVersion
+  8 | int (*)(void) __attribute__((cdecl)) Status
+  16 | uint32_t (*)(void) __attribute__((cdecl)) Count
+  24 | int (*)(uint32_t, WXL_Db2CreatureDisplayInfoOptionRow *) __attribute__((cdecl)) At
+  32 | int (*)(uint32_t, WXL_Db2CreatureDisplayInfoOptionRow *) __attribute__((cdecl)) Find
+  40 | void (*)(void) __attribute__((cdecl)) Prefetch
+  48 | uint32_t (*)(uint32_t) __attribute__((cdecl)) ChildCount
+  56 | int (*)(uint32_t, uint32_t, WXL_Db2CreatureDisplayInfoOptionRow *) __attribute__((cdecl)) ChildAt
+struct WXL_Db2CreatureDisplayInfoOptionRow size=16 align=4
+  0 | uint32_t structSize
+  4 | uint32_t id
+  8 | uint32_t creatureDisplayInfoExtraId
+  12 | uint32_t chrCustomizationChoiceId
+struct WXL_Db2CreatureDisplayInfoRow size=32 align=4
+  0 | uint32_t structSize
+  4 | uint32_t id
+  8 | uint32_t modelId
+  12 | float creatureModelScale
+  16 | uint32_t[4] textureVariationFileDataId
+struct WXL_Db2CreatureModelDataApi size=48 align=8
+  0 | uint32_t structSize
+  4 | uint32_t apiVersion
+  8 | int (*)(void) __attribute__((cdecl)) Status
+  16 | uint32_t (*)(void) __attribute__((cdecl)) Count
+  24 | int (*)(uint32_t, WXL_Db2CreatureModelDataRow *) __attribute__((cdecl)) At
+  32 | int (*)(uint32_t, WXL_Db2CreatureModelDataRow *) __attribute__((cdecl)) Find
+  40 | void (*)(void) __attribute__((cdecl)) Prefetch
+struct WXL_Db2CreatureModelDataRow size=20 align=4
+  0 | uint32_t structSize
+  4 | uint32_t id
+  8 | uint32_t fileDataId
+  12 | uint32_t creatureGeosetDataId
+  16 | float modelScale
+struct WXL_Db2EmotesApi size=48 align=8
+  0 | uint32_t structSize
+  4 | uint32_t apiVersion
+  8 | int (*)(void) __attribute__((cdecl)) Status
+  16 | uint32_t (*)(void) __attribute__((cdecl)) Count
+  24 | int (*)(uint32_t, WXL_Db2EmotesRow *) __attribute__((cdecl)) At
+  32 | int (*)(uint32_t, WXL_Db2EmotesRow *) __attribute__((cdecl)) Find
+  40 | void (*)(void) __attribute__((cdecl)) Prefetch
+struct WXL_Db2EmotesRow size=32 align=8
+  0 | uint32_t structSize
+  4 | uint32_t id
+  8 | const char * emoteSlashCommand
+  16 | uint32_t animId
+  20 | uint32_t emoteSpecProc
+  24 | uint32_t spellVisualKitId
+struct WXL_Db2GlobalColorApi size=48 align=8
+  0 | uint32_t structSize
+  4 | uint32_t apiVersion
+  8 | int (*)(void) __attribute__((cdecl)) Status
+  16 | uint32_t (*)(void) __attribute__((cdecl)) Count
+  24 | int (*)(uint32_t, WXL_Db2GlobalColorRow *) __attribute__((cdecl)) At
+  32 | int (*)(uint32_t, WXL_Db2GlobalColorRow *) __attribute__((cdecl)) Find
+  40 | void (*)(void) __attribute__((cdecl)) Prefetch
+struct WXL_Db2GlobalColorRow size=24 align=8
+  0 | uint32_t structSize
+  4 | uint32_t id
+  8 | const char * luaConstantName
+  16 | uint32_t color
+struct WXL_Db2HelmetGeosetDataApi size=64 align=8
+  0 | uint32_t structSize
+  4 | uint32_t apiVersion
+  8 | int (*)(void) __attribute__((cdecl)) Status
+  16 | uint32_t (*)(void) __attribute__((cdecl)) Count
+  24 | int (*)(uint32_t, WXL_Db2HelmetGeosetDataRow *) __attribute__((cdecl)) At
+  32 | int (*)(uint32_t, WXL_Db2HelmetGeosetDataRow *) __attribute__((cdecl)) Find
+  40 | void (*)(void) __attribute__((cdecl)) Prefetch
+  48 | uint32_t (*)(uint32_t) __attribute__((cdecl)) ChildCount
+  56 | int (*)(uint32_t, uint32_t, WXL_Db2HelmetGeosetDataRow *) __attribute__((cdecl)) ChildAt
+struct WXL_Db2HelmetGeosetDataRow size=20 align=4
+  0 | uint32_t structSize
+  4 | uint32_t id
+  8 | uint32_t helmetGeosetVisDataId
+  12 | uint32_t raceId
+  16 | uint32_t hideGeosetGroup
+struct WXL_Db2ItemApi size=48 align=8
+  0 | uint32_t structSize
+  4 | uint32_t apiVersion
+  8 | int (*)(void) __attribute__((cdecl)) Status
+  16 | uint32_t (*)(void) __attribute__((cdecl)) Count
+  24 | int (*)(uint32_t, WXL_Db2ItemRow *) __attribute__((cdecl)) At
+  32 | int (*)(uint32_t, WXL_Db2ItemRow *) __attribute__((cdecl)) Find
+  40 | void (*)(void) __attribute__((cdecl)) Prefetch
+struct WXL_Db2ItemAppearanceApi size=48 align=8
+  0 | uint32_t structSize
+  4 | uint32_t apiVersion
+  8 | int (*)(void) __attribute__((cdecl)) Status
+  16 | uint32_t (*)(void) __attribute__((cdecl)) Count
+  24 | int (*)(uint32_t, WXL_Db2ItemAppearanceRow *) __attribute__((cdecl)) At
+  32 | int (*)(uint32_t, WXL_Db2ItemAppearanceRow *) __attribute__((cdecl)) Find
+  40 | void (*)(void) __attribute__((cdecl)) Prefetch
+struct WXL_Db2ItemAppearanceRow size=16 align=4
+  0 | uint32_t structSize
+  4 | uint32_t id
+  8 | uint32_t displayType
+  12 | uint32_t itemDisplayInfoId
+struct WXL_Db2ItemDisplayInfoApi size=48 align=8
+  0 | uint32_t structSize
+  4 | uint32_t apiVersion
+  8 | int (*)(void) __attribute__((cdecl)) Status
+  16 | uint32_t (*)(void) __attribute__((cdecl)) Count
+  24 | int (*)(uint32_t, WXL_Db2ItemDisplayInfoRow *) __attribute__((cdecl)) At
+  32 | int (*)(uint32_t, WXL_Db2ItemDisplayInfoRow *) __attribute__((cdecl)) Find
+  40 | void (*)(void) __attribute__((cdecl)) Prefetch
+struct WXL_Db2ItemDisplayInfoMaterialResApi size=64 align=8
+  0 | uint32_t structSize
+  4 | uint32_t apiVersion
+  8 | int (*)(void) __attribute__((cdecl)) Status
+  16 | uint32_t (*)(void) __attribute__((cdecl)) Count
+  24 | int (*)(uint32_t, WXL_Db2ItemDisplayInfoMaterialResRow *) __attribute__((cdecl)) At
+  32 | int (*)(uint32_t, WXL_Db2ItemDisplayInfoMaterialResRow *) __attribute__((cdecl)) Find
+  40 | void (*)(void) __attribute__((cdecl)) Prefetch
+  48 | uint32_t (*)(uint32_t) __attribute__((cdecl)) ChildCount
+  56 | int (*)(uint32_t, uint32_t, WXL_Db2ItemDisplayInfoMaterialResRow *) __attribute__((cdecl)) ChildAt
+struct WXL_Db2ItemDisplayInfoMaterialResRow size=20 align=4
+  0 | uint32_t structSize
+  4 | uint32_t id
+  8 | uint32_t itemDisplayInfoId
+  12 | uint32_t componentSection
+  16 | uint32_t materialResourcesId
+struct WXL_Db2ItemDisplayInfoModelMatResApi size=64 align=8
+  0 | uint32_t structSize
+  4 | uint32_t apiVersion
+  8 | int (*)(void) __attribute__((cdecl)) Status
+  16 | uint32_t (*)(void) __attribute__((cdecl)) Count
+  24 | int (*)(uint32_t, WXL_Db2ItemDisplayInfoModelMatResRow *) __attribute__((cdecl)) At
+  32 | int (*)(uint32_t, WXL_Db2ItemDisplayInfoModelMatResRow *) __attribute__((cdecl)) Find
+  40 | void (*)(void) __attribute__((cdecl)) Prefetch
+  48 | uint32_t (*)(uint32_t) __attribute__((cdecl)) ChildCount
+  56 | int (*)(uint32_t, uint32_t, WXL_Db2ItemDisplayInfoModelMatResRow *) __attribute__((cdecl)) ChildAt
+struct WXL_Db2ItemDisplayInfoModelMatResRow size=24 align=4
+  0 | uint32_t structSize
+  4 | uint32_t id
+  8 | uint32_t itemDisplayInfoId
+  12 | uint32_t materialResourcesId
+  16 | uint32_t textureType
+  20 | uint32_t modelIndex
+struct WXL_Db2ItemDisplayInfoRow size=104 align=4
+  0 | uint32_t structSize
+  4 | uint32_t id
+  8 | uint32_t geosetGroupOverride
+  12 | uint32_t itemVisual
+  16 | uint32_t particleColorId
+  20 | uint32_t flags
+  24 | uint32_t[2] modelResourcesId
+  32 | uint32_t[2] modelMaterialResourcesId
+  40 | uint32_t[2] modelType
+  48 | uint32_t[6] geosetGroup
+  72 | uint32_t[6] attachmentGeosetGroup
+  96 | uint32_t[2] helmetGeosetVis
+struct WXL_Db2ItemModifiedAppearanceApi size=64 align=8
+  0 | uint32_t structSize
+  4 | uint32_t apiVersion
+  8 | int (*)(void) __attribute__((cdecl)) Status
+  16 | uint32_t (*)(void) __attribute__((cdecl)) Count
+  24 | int (*)(uint32_t, WXL_Db2ItemModifiedAppearanceRow *) __attribute__((cdecl)) At
+  32 | int (*)(uint32_t, WXL_Db2ItemModifiedAppearanceRow *) __attribute__((cdecl)) Find
+  40 | void (*)(void) __attribute__((cdecl)) Prefetch
+  48 | uint32_t (*)(uint32_t) __attribute__((cdecl)) ChildCount
+  56 | int (*)(uint32_t, uint32_t, WXL_Db2ItemModifiedAppearanceRow *) __attribute__((cdecl)) ChildAt
+struct WXL_Db2ItemModifiedAppearanceRow size=24 align=4
+  0 | uint32_t structSize
+  4 | uint32_t id
+  8 | uint32_t itemId
+  12 | uint32_t itemAppearanceModifierId
+  16 | uint32_t itemAppearanceId
+  20 | uint32_t orderIndex
+struct WXL_Db2ItemRow size=20 align=4
+  0 | uint32_t structSize
+  4 | uint32_t id
+  8 | uint32_t classId
+  12 | uint32_t subclassId
+  16 | uint32_t inventoryType
+struct WXL_Db2ItemVisualsApi size=48 align=8
+  0 | uint32_t structSize
+  4 | uint32_t apiVersion
+  8 | int (*)(void) __attribute__((cdecl)) Status
+  16 | uint32_t (*)(void) __attribute__((cdecl)) Count
+  24 | int (*)(uint32_t, WXL_Db2ItemVisualsRow *) __attribute__((cdecl)) At
+  32 | int (*)(uint32_t, WXL_Db2ItemVisualsRow *) __attribute__((cdecl)) Find
+  40 | void (*)(void) __attribute__((cdecl)) Prefetch
+struct WXL_Db2ItemVisualsRow size=28 align=4
+  0 | uint32_t structSize
+  4 | uint32_t id
+  8 | uint32_t[5] modelFileId
+struct WXL_Db2LightApi size=48 align=8
+  0 | uint32_t structSize
+  4 | uint32_t apiVersion
+  8 | int (*)(void) __attribute__((cdecl)) Status
+  16 | uint32_t (*)(void) __attribute__((cdecl)) Count
+  24 | int (*)(uint32_t, WXL_Db2LightRow *) __attribute__((cdecl)) At
+  32 | int (*)(uint32_t, WXL_Db2LightRow *) __attribute__((cdecl)) Find
+  40 | void (*)(void) __attribute__((cdecl)) Prefetch
+struct WXL_Db2LightDataApi size=64 align=8
+  0 | uint32_t structSize
+  4 | uint32_t apiVersion
+  8 | int (*)(void) __attribute__((cdecl)) Status
+  16 | uint32_t (*)(void) __attribute__((cdecl)) Count
+  24 | int (*)(uint32_t, WXL_Db2LightDataRow *) __attribute__((cdecl)) At
+  32 | int (*)(uint32_t, WXL_Db2LightDataRow *) __attribute__((cdecl)) Find
+  40 | void (*)(void) __attribute__((cdecl)) Prefetch
+  48 | uint32_t (*)(uint32_t) __attribute__((cdecl)) ChildCount
+  56 | int (*)(uint32_t, uint32_t, WXL_Db2LightDataRow *) __attribute__((cdecl)) ChildAt
+struct WXL_Db2LightDataRow size=224 align=4
+  0 | uint32_t structSize
+  4 | uint32_t id
+  8 | uint32_t lightParamId
+  12 | uint32_t time
+  16 | uint32_t directColor
+  20 | uint32_t ambientColor
+  24 | uint32_t skyTopColor
+  28 | uint32_t skyMiddleColor
+  32 | uint32_t skyBand1Color
+  36 | uint32_t skyBand2Color
+  40 | uint32_t skySmogColor
+  44 | uint32_t skyFogColor
+  48 | uint32_t sunColor
+  52 | uint32_t cloudSunColor
+  56 | uint32_t cloudEmissiveColor
+  60 | uint32_t cloudLayer1AmbientColor
+  64 | uint32_t cloudLayer2AmbientColor
+  68 | uint32_t oceanCloseColor
+  72 | uint32_t oceanFarColor
+  76 | uint32_t riverCloseColor
+  80 | uint32_t riverFarColor
+  84 | uint32_t shadowOpacity
+  88 | float fogEnd
+  92 | float fogScaler
+  96 | float fogDensity
+  100 | float fogHeight
+  104 | float fogHeightScaler
+  108 | float fogHeightDensity
+  112 | float fogZScalar
+  116 | float mainFogStartDist
+  120 | float mainFogEndDist
+  124 | float sunFogAngle
+  128 | float cloudDensity
+  132 | uint32_t colorGradingFileDataId
+  136 | uint32_t darkerColorGradingFileDataId
+  140 | uint32_t horizonAmbientColor
+  144 | uint32_t groundAmbientColor
+  148 | uint32_t endFogColor
+  152 | float endFogColorDistance
+  156 | float fogStartOffset
+  160 | uint32_t sunFogColor
+  164 | float sunFogStrength
+  168 | uint32_t fogHeightColor
+  172 | uint32_t endFogHeightColor
+  176 | float[4] fogHeightCoefficients
+  192 | float[4] mainFogCoefficients
+  208 | float[4] heightDensityFogCoeff
+struct WXL_Db2LightParamsApi size=48 align=8
+  0 | uint32_t structSize
+  4 | uint32_t apiVersion
+  8 | int (*)(void) __attribute__((cdecl)) Status
+  16 | uint32_t (*)(void) __attribute__((cdecl)) Count
+  24 | int (*)(uint32_t, WXL_Db2LightParamsRow *) __attribute__((cdecl)) At
+  32 | int (*)(uint32_t, WXL_Db2LightParamsRow *) __attribute__((cdecl)) Find
+  40 | void (*)(void) __attribute__((cdecl)) Prefetch
+struct WXL_Db2LightParamsRow size=84 align=4
+  0 | uint32_t structSize
+  4 | uint32_t id
+  8 | float[3] overrideCelestialSphere
+  20 | float[3] overrideSunPosition
+  32 | uint32_t highlightSky
+  36 | uint32_t lightSkyboxId
+  40 | uint32_t cloudTypeId
+  44 | float glow
+  48 | float waterShallowAlpha
+  52 | float waterDeepAlpha
+  56 | float oceanShallowAlpha
+  60 | float oceanDeepAlpha
+  64 | uint32_t flags
+  68 | float sunPolar
+  72 | float sunAzimuth
+  76 | float sunAttenuationStart
+  80 | float sunAttenuationEnd
+struct WXL_Db2LightRow size=64 align=4
+  0 | uint32_t structSize
+  4 | uint32_t id
+  8 | float[3] gameCoords
+  20 | float gameFalloffStart
+  24 | float gameFalloffEnd
+  28 | uint32_t continentId
+  32 | uint32_t[8] lightParamsId
+struct WXL_Db2LightSkyboxApi size=48 align=8
+  0 | uint32_t structSize
+  4 | uint32_t apiVersion
+  8 | int (*)(void) __attribute__((cdecl)) Status
+  16 | uint32_t (*)(void) __attribute__((cdecl)) Count
+  24 | int (*)(uint32_t, WXL_Db2LightSkyboxRow *) __attribute__((cdecl)) At
+  32 | int (*)(uint32_t, WXL_Db2LightSkyboxRow *) __attribute__((cdecl)) Find
+  40 | void (*)(void) __attribute__((cdecl)) Prefetch
+struct WXL_Db2LightSkyboxRow size=32 align=8
+  0 | uint32_t structSize
+  4 | uint32_t id
+  8 | const char * name
+  16 | uint32_t flags
+  20 | uint32_t skyboxFileDataId
+  24 | uint32_t celestialSkyboxFileDataId
+struct WXL_Db2LiquidObjectApi size=48 align=8
+  0 | uint32_t structSize
+  4 | uint32_t apiVersion
+  8 | int (*)(void) __attribute__((cdecl)) Status
+  16 | uint32_t (*)(void) __attribute__((cdecl)) Count
+  24 | int (*)(uint32_t, WXL_Db2LiquidObjectRow *) __attribute__((cdecl)) At
+  32 | int (*)(uint32_t, WXL_Db2LiquidObjectRow *) __attribute__((cdecl)) Find
+  40 | void (*)(void) __attribute__((cdecl)) Prefetch
+struct WXL_Db2LiquidObjectRow size=16 align=4
+  0 | uint32_t structSize
+  4 | uint32_t id
+  8 | float flowDirection
+  12 | float flowSpeed
+struct WXL_Db2LiquidTypeApi size=48 align=8
+  0 | uint32_t structSize
+  4 | uint32_t apiVersion
+  8 | int (*)(void) __attribute__((cdecl)) Status
+  16 | uint32_t (*)(void) __attribute__((cdecl)) Count
+  24 | int (*)(uint32_t, WXL_Db2LiquidTypeRow *) __attribute__((cdecl)) At
+  32 | int (*)(uint32_t, WXL_Db2LiquidTypeRow *) __attribute__((cdecl)) Find
+  40 | void (*)(void) __attribute__((cdecl)) Prefetch
+struct WXL_Db2LiquidTypeRow size=240 align=8
+  0 | uint32_t structSize
+  4 | uint32_t id
+  8 | const char *[6] texture
+  56 | uint32_t[3] color
+  68 | float[38] floats
+  220 | float[4] coefficient
+struct WXL_Db2LoadingScreenSkinApi size=48 align=8
+  0 | uint32_t structSize
+  4 | uint32_t apiVersion
+  8 | int (*)(void) __attribute__((cdecl)) Status
+  16 | uint32_t (*)(void) __attribute__((cdecl)) Count
+  24 | int (*)(uint32_t, WXL_Db2LoadingScreenSkinRow *) __attribute__((cdecl)) At
+  32 | int (*)(uint32_t, WXL_Db2LoadingScreenSkinRow *) __attribute__((cdecl)) Find
+  40 | void (*)(void) __attribute__((cdecl)) Prefetch
+struct WXL_Db2LoadingScreenSkinRow size=48 align=4
+  0 | uint32_t structSize
+  4 | uint32_t id
+  8 | uint32_t[10] fileDataId
+struct WXL_Db2LoadingScreensApi size=48 align=8
+  0 | uint32_t structSize
+  4 | uint32_t apiVersion
+  8 | int (*)(void) __attribute__((cdecl)) Status
+  16 | uint32_t (*)(void) __attribute__((cdecl)) Count
+  24 | int (*)(uint32_t, WXL_Db2LoadingScreensRow *) __attribute__((cdecl)) At
+  32 | int (*)(uint32_t, WXL_Db2LoadingScreensRow *) __attribute__((cdecl)) Find
+  40 | void (*)(void) __attribute__((cdecl)) Prefetch
+struct WXL_Db2LoadingScreensRow size=36 align=4
+  0 | uint32_t structSize
+  4 | uint32_t id
+  8 | uint32_t loadingScreenSkinId
+  12 | uint32_t mainImageFileDataId
+  16 | uint32_t logoFileDataId
+  20 | float logoLeft
+  24 | float logoTop
+  28 | float logoRight
+  32 | float logoBottom
+struct WXL_Db2ManifestInterfaceDataApi size=48 align=8
+  0 | uint32_t structSize
+  4 | uint32_t apiVersion
+  8 | int (*)(void) __attribute__((cdecl)) Status
+  16 | uint32_t (*)(void) __attribute__((cdecl)) Count
+  24 | int (*)(uint32_t, WXL_Db2ManifestInterfaceDataRow *) __attribute__((cdecl)) At
+  32 | int (*)(uint32_t, WXL_Db2ManifestInterfaceDataRow *) __attribute__((cdecl)) Find
+  40 | void (*)(void) __attribute__((cdecl)) Prefetch
+struct WXL_Db2ManifestInterfaceDataRow size=24 align=8
+  0 | uint32_t structSize
+  4 | uint32_t id
+  8 | const char * filePath
+  16 | const char * fileName
+struct WXL_Db2ModelFileDataApi size=64 align=8
+  0 | uint32_t structSize
+  4 | uint32_t apiVersion
+  8 | int (*)(void) __attribute__((cdecl)) Status
+  16 | uint32_t (*)(void) __attribute__((cdecl)) Count
+  24 | int (*)(uint32_t, WXL_Db2ModelFileDataRow *) __attribute__((cdecl)) At
+  32 | int (*)(uint32_t, WXL_Db2ModelFileDataRow *) __attribute__((cdecl)) Find
+  40 | void (*)(void) __attribute__((cdecl)) Prefetch
+  48 | uint32_t (*)(uint32_t) __attribute__((cdecl)) ChildCount
+  56 | int (*)(uint32_t, uint32_t, WXL_Db2ModelFileDataRow *) __attribute__((cdecl)) ChildAt
+struct WXL_Db2ModelFileDataRow size=44 align=4
+  0 | uint32_t structSize
+  4 | uint32_t id
+  8 | uint32_t modelResourcesId
+  12 | float[6] geoBox
+  36 | uint32_t flags
+  40 | uint32_t lodCount
+struct WXL_Db2OverrideSpellDataApi size=48 align=8
+  0 | uint32_t structSize
+  4 | uint32_t apiVersion
+  8 | int (*)(void) __attribute__((cdecl)) Status
+  16 | uint32_t (*)(void) __attribute__((cdecl)) Count
+  24 | int (*)(uint32_t, WXL_Db2OverrideSpellDataRow *) __attribute__((cdecl)) At
+  32 | int (*)(uint32_t, WXL_Db2OverrideSpellDataRow *) __attribute__((cdecl)) Find
+  40 | void (*)(void) __attribute__((cdecl)) Prefetch
+struct WXL_Db2OverrideSpellDataRow size=12 align=4
+  0 | uint32_t structSize
+  4 | uint32_t id
+  8 | uint32_t playerActionbarFileDataId
+struct WXL_Db2ParticleColorApi size=48 align=8
+  0 | uint32_t structSize
+  4 | uint32_t apiVersion
+  8 | int (*)(void) __attribute__((cdecl)) Status
+  16 | uint32_t (*)(void) __attribute__((cdecl)) Count
+  24 | int (*)(uint32_t, WXL_Db2ParticleColorRow *) __attribute__((cdecl)) At
+  32 | int (*)(uint32_t, WXL_Db2ParticleColorRow *) __attribute__((cdecl)) Find
+  40 | void (*)(void) __attribute__((cdecl)) Prefetch
+struct WXL_Db2ParticleColorRow size=44 align=4
+  0 | uint32_t structSize
+  4 | uint32_t id
+  8 | uint32_t[3] start
+  20 | uint32_t[3] mid
+  32 | uint32_t[3] end
+struct WXL_Db2PositionerApi size=48 align=8
+  0 | uint32_t structSize
+  4 | uint32_t apiVersion
+  8 | int (*)(void) __attribute__((cdecl)) Status
+  16 | uint32_t (*)(void) __attribute__((cdecl)) Count
+  24 | int (*)(uint32_t, WXL_Db2PositionerRow *) __attribute__((cdecl)) At
+  32 | int (*)(uint32_t, WXL_Db2PositionerRow *) __attribute__((cdecl)) Find
+  40 | void (*)(void) __attribute__((cdecl)) Prefetch
+struct WXL_Db2PositionerRow size=16 align=4
+  0 | uint32_t structSize
+  4 | uint32_t id
+  8 | uint32_t firstStateId
+  12 | uint32_t flags
+struct WXL_Db2PositionerStateApi size=48 align=8
+  0 | uint32_t structSize
+  4 | uint32_t apiVersion
+  8 | int (*)(void) __attribute__((cdecl)) Status
+  16 | uint32_t (*)(void) __attribute__((cdecl)) Count
+  24 | int (*)(uint32_t, WXL_Db2PositionerStateRow *) __attribute__((cdecl)) At
+  32 | int (*)(uint32_t, WXL_Db2PositionerStateRow *) __attribute__((cdecl)) Find
+  40 | void (*)(void) __attribute__((cdecl)) Prefetch
+struct WXL_Db2PositionerStateEntryApi size=48 align=8
+  0 | uint32_t structSize
+  4 | uint32_t apiVersion
+  8 | int (*)(void) __attribute__((cdecl)) Status
+  16 | uint32_t (*)(void) __attribute__((cdecl)) Count
+  24 | int (*)(uint32_t, WXL_Db2PositionerStateEntryRow *) __attribute__((cdecl)) At
+  32 | int (*)(uint32_t, WXL_Db2PositionerStateEntryRow *) __attribute__((cdecl)) Find
+  40 | void (*)(void) __attribute__((cdecl)) Prefetch
+struct WXL_Db2PositionerStateEntryRow size=48 align=4
+  0 | uint32_t structSize
+  4 | uint32_t id
+  8 | uint32_t srcValType
+  12 | uint32_t srcVal
+  16 | uint32_t srcType
+  20 | float paramA
+  24 | float paramB
+  28 | uint32_t dstValType
+  32 | uint32_t dstVal
+  36 | uint32_t entryType
+  40 | uint32_t style
+  44 | uint32_t dstType
+struct WXL_Db2PositionerStateRow size=36 align=4
+  0 | uint32_t structSize
+  4 | uint32_t id
+  8 | uint32_t transformMatrixId
+  12 | uint32_t posEntryId
+  16 | uint32_t nextStateId
+  20 | uint32_t rotEntryId
+  24 | uint32_t scaleEntryId
+  28 | uint32_t flags
+  32 | float endLife
+struct WXL_Db2SkillLineXTraitTreeApi size=80 align=8
+  0 | uint32_t structSize
+  4 | uint32_t apiVersion
+  8 | int (*)(void) __attribute__((cdecl)) Status
+  16 | uint32_t (*)(void) __attribute__((cdecl)) Count
+  24 | int (*)(uint32_t, WXL_Db2SkillLineXTraitTreeRow *) __attribute__((cdecl)) At
+  32 | int (*)(uint32_t, WXL_Db2SkillLineXTraitTreeRow *) __attribute__((cdecl)) Find
+  40 | void (*)(void) __attribute__((cdecl)) Prefetch
+  48 | uint32_t (*)(uint32_t) __attribute__((cdecl)) ChildCount
+  56 | int (*)(uint32_t, uint32_t, WXL_Db2SkillLineXTraitTreeRow *) __attribute__((cdecl)) ChildAt
+  64 | int (*)(uint32_t, WXL_Db2SkillLineXTraitTreeRow *) __attribute__((cdecl)) FindByTraitTreeID
+  72 | uint32_t (*)(uint32_t, WXL_Db2SkillLineXTraitTreeRow *, uint32_t) __attribute__((cdecl)) FindAllByTraitTreeID
+struct WXL_Db2SkillLineXTraitTreeRow size=20 align=4
+  0 | uint32_t structSize
+  4 | uint32_t id
+  8 | uint32_t skillLineId
+  12 | uint32_t traitTreeId
+  16 | uint32_t variant
+struct WXL_Db2SoundEmitterPillPointsApi size=64 align=8
+  0 | uint32_t structSize
+  4 | uint32_t apiVersion
+  8 | int (*)(void) __attribute__((cdecl)) Status
+  16 | uint32_t (*)(void) __attribute__((cdecl)) Count
+  24 | int (*)(uint32_t, WXL_Db2SoundEmitterPillPointsRow *) __attribute__((cdecl)) At
+  32 | int (*)(uint32_t, WXL_Db2SoundEmitterPillPointsRow *) __attribute__((cdecl)) Find
+  40 | void (*)(void) __attribute__((cdecl)) Prefetch
+  48 | uint32_t (*)(uint32_t) __attribute__((cdecl)) ChildCount
+  56 | int (*)(uint32_t, uint32_t, WXL_Db2SoundEmitterPillPointsRow *) __attribute__((cdecl)) ChildAt
+struct WXL_Db2SoundEmitterPillPointsRow size=28 align=4
+  0 | uint32_t structSize
+  4 | uint32_t id
+  8 | uint32_t soundEmittersId
+  12 | float[3] position
+  24 | uint32_t pointIndex
+struct WXL_Db2SoundEmittersApi size=64 align=8
+  0 | uint32_t structSize
+  4 | uint32_t apiVersion
+  8 | int (*)(void) __attribute__((cdecl)) Status
+  16 | uint32_t (*)(void) __attribute__((cdecl)) Count
+  24 | int (*)(uint32_t, WXL_Db2SoundEmittersRow *) __attribute__((cdecl)) At
+  32 | int (*)(uint32_t, WXL_Db2SoundEmittersRow *) __attribute__((cdecl)) Find
+  40 | void (*)(void) __attribute__((cdecl)) Prefetch
+  48 | uint32_t (*)(uint32_t) __attribute__((cdecl)) ChildCount
+  56 | int (*)(uint32_t, uint32_t, WXL_Db2SoundEmittersRow *) __attribute__((cdecl)) ChildAt
+struct WXL_Db2SoundEmittersRow size=64 align=4
+  0 | uint32_t structSize
+  4 | uint32_t id
+  8 | uint32_t mapId
+  12 | float[3] position
+  24 | float[3] direction
+  36 | uint32_t soundEntriesId
+  40 | uint32_t worldStateExpressionId
+  44 | uint32_t emitterType
+  48 | uint32_t phaseId
+  52 | uint32_t phaseGroupId
+  56 | uint32_t phaseUseFlags
+  60 | uint32_t flags
+struct WXL_Db2SoundKitAdvancedApi size=48 align=8
+  0 | uint32_t structSize
+  4 | uint32_t apiVersion
+  8 | int (*)(void) __attribute__((cdecl)) Status
+  16 | uint32_t (*)(void) __attribute__((cdecl)) Count
+  24 | int (*)(uint32_t, WXL_Db2SoundKitAdvancedRow *) __attribute__((cdecl)) At
+  32 | int (*)(uint32_t, WXL_Db2SoundKitAdvancedRow *) __attribute__((cdecl)) Find
+  40 | void (*)(void) __attribute__((cdecl)) Prefetch
+struct WXL_Db2SoundKitAdvancedRow size=16 align=4
+  0 | uint32_t structSize
+  4 | uint32_t id
+  8 | uint32_t delayMin
+  12 | uint32_t delayMax
+struct WXL_Db2SoundKitApi size=48 align=8
+  0 | uint32_t structSize
+  4 | uint32_t apiVersion
+  8 | int (*)(void) __attribute__((cdecl)) Status
+  16 | uint32_t (*)(void) __attribute__((cdecl)) Count
+  24 | int (*)(uint32_t, WXL_Db2SoundKitRow *) __attribute__((cdecl)) At
+  32 | int (*)(uint32_t, WXL_Db2SoundKitRow *) __attribute__((cdecl)) Find
+  40 | void (*)(void) __attribute__((cdecl)) Prefetch
+struct WXL_Db2SoundKitEntryApi size=64 align=8
+  0 | uint32_t structSize
+  4 | uint32_t apiVersion
+  8 | int (*)(void) __attribute__((cdecl)) Status
+  16 | uint32_t (*)(void) __attribute__((cdecl)) Count
+  24 | int (*)(uint32_t, WXL_Db2SoundKitEntryRow *) __attribute__((cdecl)) At
+  32 | int (*)(uint32_t, WXL_Db2SoundKitEntryRow *) __attribute__((cdecl)) Find
+  40 | void (*)(void) __attribute__((cdecl)) Prefetch
+  48 | uint32_t (*)(uint32_t) __attribute__((cdecl)) ChildCount
+  56 | int (*)(uint32_t, uint32_t, WXL_Db2SoundKitEntryRow *) __attribute__((cdecl)) ChildAt
+struct WXL_Db2SoundKitEntryRow size=28 align=4
+  0 | uint32_t structSize
+  4 | uint32_t id
+  8 | uint32_t soundKitId
+  12 | uint32_t fileDataId
+  16 | uint32_t frequency
+  20 | float volume
+  24 | uint32_t playerConditionId
+struct WXL_Db2SoundKitRow size=72 align=4
+  0 | uint32_t structSize
+  4 | uint32_t id
+  8 | uint32_t soundType
+  12 | float volume
+  16 | uint32_t flags
+  20 | float minDistance
+  24 | float distanceCutoff
+  28 | uint32_t eaxDef
+  32 | uint32_t soundKitAdvancedId
+  36 | float volumeVariationPlus
+  40 | float volumeVariationMinus
+  44 | float pitchVariationPlus
+  48 | float pitchVariationMinus
+  52 | uint32_t dialogType
+  56 | float pitchAdjust
+  60 | uint32_t busOverwriteId
+  64 | uint32_t maxInstances
+  68 | uint32_t soundMixGroupId
+struct WXL_Db2SpecSetMemberApi size=64 align=8
+  0 | uint32_t structSize
+  4 | uint32_t apiVersion
+  8 | int (*)(void) __attribute__((cdecl)) Status
+  16 | uint32_t (*)(void) __attribute__((cdecl)) Count
+  24 | int (*)(uint32_t, WXL_Db2SpecSetMemberRow *) __attribute__((cdecl)) At
+  32 | int (*)(uint32_t, WXL_Db2SpecSetMemberRow *) __attribute__((cdecl)) Find
+  40 | void (*)(void) __attribute__((cdecl)) Prefetch
+  48 | uint32_t (*)(uint32_t) __attribute__((cdecl)) ChildCount
+  56 | int (*)(uint32_t, uint32_t, WXL_Db2SpecSetMemberRow *) __attribute__((cdecl)) ChildAt
+struct WXL_Db2SpecSetMemberRow size=16 align=4
+  0 | uint32_t structSize
+  4 | uint32_t id
+  8 | uint32_t specSet
+  12 | uint32_t chrSpecializationId
+struct WXL_Db2SpellApi size=48 align=8
+  0 | uint32_t structSize
+  4 | uint32_t apiVersion
+  8 | int (*)(void) __attribute__((cdecl)) Status
+  16 | uint32_t (*)(void) __attribute__((cdecl)) Count
+  24 | int (*)(uint32_t, WXL_Db2SpellRow *) __attribute__((cdecl)) At
+  32 | int (*)(uint32_t, WXL_Db2SpellRow *) __attribute__((cdecl)) Find
+  40 | void (*)(void) __attribute__((cdecl)) Prefetch
+struct WXL_Db2SpellItemEnchantmentApi size=48 align=8
+  0 | uint32_t structSize
+  4 | uint32_t apiVersion
+  8 | int (*)(void) __attribute__((cdecl)) Status
+  16 | uint32_t (*)(void) __attribute__((cdecl)) Count
+  24 | int (*)(uint32_t, WXL_Db2SpellItemEnchantmentRow *) __attribute__((cdecl)) At
+  32 | int (*)(uint32_t, WXL_Db2SpellItemEnchantmentRow *) __attribute__((cdecl)) Find
+  40 | void (*)(void) __attribute__((cdecl)) Prefetch
+struct WXL_Db2SpellItemEnchantmentRow size=24 align=8
+  0 | uint32_t structSize
+  4 | uint32_t id
+  8 | const char * name
+  16 | uint32_t itemVisual
+struct WXL_Db2SpellMiscApi size=64 align=8
+  0 | uint32_t structSize
+  4 | uint32_t apiVersion
+  8 | int (*)(void) __attribute__((cdecl)) Status
+  16 | uint32_t (*)(void) __attribute__((cdecl)) Count
+  24 | int (*)(uint32_t, WXL_Db2SpellMiscRow *) __attribute__((cdecl)) At
+  32 | int (*)(uint32_t, WXL_Db2SpellMiscRow *) __attribute__((cdecl)) Find
+  40 | void (*)(void) __attribute__((cdecl)) Prefetch
+  48 | uint32_t (*)(uint32_t) __attribute__((cdecl)) ChildCount
+  56 | int (*)(uint32_t, uint32_t, WXL_Db2SpellMiscRow *) __attribute__((cdecl)) ChildAt
+struct WXL_Db2SpellMiscRow size=140 align=4
+  0 | uint32_t structSize
+  4 | uint32_t id
+  8 | uint32_t spellId
+  12 | uint32_t[17] attributes
+  80 | uint32_t difficultyId
+  84 | uint32_t castingTimeIndex
+  88 | uint32_t durationIndex
+  92 | uint32_t pvpDurationIndex
+  96 | uint32_t rangeIndex
+  100 | uint32_t schoolMask
+  104 | float speed
+  108 | float launchDelay
+  112 | float minDuration
+  116 | uint32_t spellIconFileDataId
+  120 | uint32_t activeIconFileDataId
+  124 | uint32_t contentTuningId
+  128 | uint32_t showFutureSpellPlayerConditionId
+  132 | uint32_t spellVisualScript
+  136 | uint32_t activeSpellVisualScript
+struct WXL_Db2SpellNameApi size=48 align=8
+  0 | uint32_t structSize
+  4 | uint32_t apiVersion
+  8 | int (*)(void) __attribute__((cdecl)) Status
+  16 | uint32_t (*)(void) __attribute__((cdecl)) Count
+  24 | int (*)(uint32_t, WXL_Db2SpellNameRow *) __attribute__((cdecl)) At
+  32 | int (*)(uint32_t, WXL_Db2SpellNameRow *) __attribute__((cdecl)) Find
+  40 | void (*)(void) __attribute__((cdecl)) Prefetch
+struct WXL_Db2SpellNameRow size=16 align=8
+  0 | uint32_t structSize
+  4 | uint32_t id
+  8 | const char * name
+struct WXL_Db2SpellProceduralEffectApi size=48 align=8
+  0 | uint32_t structSize
+  4 | uint32_t apiVersion
+  8 | int (*)(void) __attribute__((cdecl)) Status
+  16 | uint32_t (*)(void) __attribute__((cdecl)) Count
+  24 | int (*)(uint32_t, WXL_Db2SpellProceduralEffectRow *) __attribute__((cdecl)) At
+  32 | int (*)(uint32_t, WXL_Db2SpellProceduralEffectRow *) __attribute__((cdecl)) Find
+  40 | void (*)(void) __attribute__((cdecl)) Prefetch
+struct WXL_Db2SpellProceduralEffectRow size=28 align=4
+  0 | uint32_t structSize
+  4 | uint32_t id
+  8 | uint32_t type
+  12 | float[4] value
+struct WXL_Db2SpellRow size=32 align=8
+  0 | uint32_t structSize
+  4 | uint32_t id
+  8 | const char * nameSubtext
+  16 | const char * description
+  24 | const char * auraDescription
+struct WXL_Db2SpellVisualAnimApi size=48 align=8
+  0 | uint32_t structSize
+  4 | uint32_t apiVersion
+  8 | int (*)(void) __attribute__((cdecl)) Status
+  16 | uint32_t (*)(void) __attribute__((cdecl)) Count
+  24 | int (*)(uint32_t, WXL_Db2SpellVisualAnimRow *) __attribute__((cdecl)) At
+  32 | int (*)(uint32_t, WXL_Db2SpellVisualAnimRow *) __attribute__((cdecl)) Find
+  40 | void (*)(void) __attribute__((cdecl)) Prefetch
+struct WXL_Db2SpellVisualAnimRow size=20 align=4
+  0 | uint32_t structSize
+  4 | uint32_t id
+  8 | uint32_t initialAnimId
+  12 | uint32_t loopAnimId
+  16 | uint32_t animKitId
+struct WXL_Db2SpellVisualApi size=48 align=8
+  0 | uint32_t structSize
+  4 | uint32_t apiVersion
+  8 | int (*)(void) __attribute__((cdecl)) Status
+  16 | uint32_t (*)(void) __attribute__((cdecl)) Count
+  24 | int (*)(uint32_t, WXL_Db2SpellVisualRow *) __attribute__((cdecl)) At
+  32 | int (*)(uint32_t, WXL_Db2SpellVisualRow *) __attribute__((cdecl)) Find
+  40 | void (*)(void) __attribute__((cdecl)) Prefetch
+struct WXL_Db2SpellVisualEffectNameApi size=48 align=8
+  0 | uint32_t structSize
+  4 | uint32_t apiVersion
+  8 | int (*)(void) __attribute__((cdecl)) Status
+  16 | uint32_t (*)(void) __attribute__((cdecl)) Count
+  24 | int (*)(uint32_t, WXL_Db2SpellVisualEffectNameRow *) __attribute__((cdecl)) At
+  32 | int (*)(uint32_t, WXL_Db2SpellVisualEffectNameRow *) __attribute__((cdecl)) Find
+  40 | void (*)(void) __attribute__((cdecl)) Prefetch
+struct WXL_Db2SpellVisualEffectNameRow size=40 align=4
+  0 | uint32_t structSize
+  4 | uint32_t id
+  8 | uint32_t modelFileDataId
+  12 | float scale
+  16 | float minAllowedScale
+  20 | float maxAllowedScale
+  24 | float effectRadius
+  28 | uint32_t type
+  32 | uint32_t textureFileDataId
+  36 | uint32_t genericId
+struct WXL_Db2SpellVisualEventApi size=64 align=8
+  0 | uint32_t structSize
+  4 | uint32_t apiVersion
+  8 | int (*)(void) __attribute__((cdecl)) Status
+  16 | uint32_t (*)(void) __attribute__((cdecl)) Count
+  24 | int (*)(uint32_t, WXL_Db2SpellVisualEventRow *) __attribute__((cdecl)) At
+  32 | int (*)(uint32_t, WXL_Db2SpellVisualEventRow *) __attribute__((cdecl)) Find
+  40 | void (*)(void) __attribute__((cdecl)) Prefetch
+  48 | uint32_t (*)(uint32_t) __attribute__((cdecl)) ChildCount
+  56 | int (*)(uint32_t, uint32_t, WXL_Db2SpellVisualEventRow *) __attribute__((cdecl)) ChildAt
+struct WXL_Db2SpellVisualEventRow size=24 align=4
+  0 | uint32_t structSize
+  4 | uint32_t id
+  8 | uint32_t spellVisualId
+  12 | uint32_t startEvent
+  16 | uint32_t targetType
+  20 | uint32_t spellVisualKitId
+struct WXL_Db2SpellVisualKitApi size=48 align=8
+  0 | uint32_t structSize
+  4 | uint32_t apiVersion
+  8 | int (*)(void) __attribute__((cdecl)) Status
+  16 | uint32_t (*)(void) __attribute__((cdecl)) Count
+  24 | int (*)(uint32_t, WXL_Db2SpellVisualKitRow *) __attribute__((cdecl)) At
+  32 | int (*)(uint32_t, WXL_Db2SpellVisualKitRow *) __attribute__((cdecl)) Find
+  40 | void (*)(void) __attribute__((cdecl)) Prefetch
+struct WXL_Db2SpellVisualKitEffectApi size=64 align=8
+  0 | uint32_t structSize
+  4 | uint32_t apiVersion
+  8 | int (*)(void) __attribute__((cdecl)) Status
+  16 | uint32_t (*)(void) __attribute__((cdecl)) Count
+  24 | int (*)(uint32_t, WXL_Db2SpellVisualKitEffectRow *) __attribute__((cdecl)) At
+  32 | int (*)(uint32_t, WXL_Db2SpellVisualKitEffectRow *) __attribute__((cdecl)) Find
+  40 | void (*)(void) __attribute__((cdecl)) Prefetch
+  48 | uint32_t (*)(uint32_t) __attribute__((cdecl)) ChildCount
+  56 | int (*)(uint32_t, uint32_t, WXL_Db2SpellVisualKitEffectRow *) __attribute__((cdecl)) ChildAt
+struct WXL_Db2SpellVisualKitEffectRow size=20 align=4
+  0 | uint32_t structSize
+  4 | uint32_t id
+  8 | uint32_t parentSpellVisualKitId
+  12 | uint32_t effectType
+  16 | uint32_t effect
+struct WXL_Db2SpellVisualKitModelAttachApi size=48 align=8
+  0 | uint32_t structSize
+  4 | uint32_t apiVersion
+  8 | int (*)(void) __attribute__((cdecl)) Status
+  16 | uint32_t (*)(void) __attribute__((cdecl)) Count
+  24 | int (*)(uint32_t, WXL_Db2SpellVisualKitModelAttachRow *) __attribute__((cdecl)) At
+  32 | int (*)(uint32_t, WXL_Db2SpellVisualKitModelAttachRow *) __attribute__((cdecl)) Find
+  40 | void (*)(void) __attribute__((cdecl)) Prefetch
+struct WXL_Db2SpellVisualKitModelAttachRow size=68 align=4
+  0 | uint32_t structSize
+  4 | uint32_t id
+  8 | float[3] offset
+  20 | uint32_t spellVisualEffectNameId
+  24 | uint32_t attachmentId
+  28 | uint32_t positionerId
+  32 | float yaw
+  36 | float pitch
+  40 | float roll
+  44 | float scale
+  48 | float startDelay
+  52 | uint32_t startAnimId
+  56 | uint32_t animId
+  60 | uint32_t endAnimId
+  64 | uint32_t animKitId
+struct WXL_Db2SpellVisualKitRow size=8 align=4
+  0 | uint32_t structSize
+  4 | uint32_t id
+struct WXL_Db2SpellVisualMissileApi size=64 align=8
+  0 | uint32_t structSize
+  4 | uint32_t apiVersion
+  8 | int (*)(void) __attribute__((cdecl)) Status
+  16 | uint32_t (*)(void) __attribute__((cdecl)) Count
+  24 | int (*)(uint32_t, WXL_Db2SpellVisualMissileRow *) __attribute__((cdecl)) At
+  32 | int (*)(uint32_t, WXL_Db2SpellVisualMissileRow *) __attribute__((cdecl)) Find
+  40 | void (*)(void) __attribute__((cdecl)) Prefetch
+  48 | uint32_t (*)(uint32_t) __attribute__((cdecl)) ChildCount
+  56 | int (*)(uint32_t, uint32_t, WXL_Db2SpellVisualMissileRow *) __attribute__((cdecl)) ChildAt
+struct WXL_Db2SpellVisualMissileRow size=48 align=4
+  0 | uint32_t structSize
+  4 | uint32_t id
+  8 | uint32_t spellVisualMissileSetId
+  12 | uint32_t spellVisualEffectNameId
+  16 | uint32_t soundEntriesId
+  20 | uint32_t castPositionerId
+  24 | uint32_t impactPositionerId
+  28 | uint32_t followGroundHeight
+  32 | uint32_t followGroundDropSpeed
+  36 | uint32_t followGroundApproach
+  40 | uint32_t flags
+  44 | uint32_t spellMissileMotionId
+struct WXL_Db2SpellVisualRow size=68 align=4
+  0 | uint32_t structSize
+  4 | uint32_t id
+  8 | float[3] missileCastOffset
+  20 | float[3] missileImpactOffset
+  32 | uint32_t stateKit
+  36 | uint32_t animEventSoundId
+  40 | uint32_t flags
+  44 | uint32_t missileAttachment
+  48 | uint32_t missileDestinationAttachment
+  52 | uint32_t missileCastPositionerId
+  56 | uint32_t missileImpactPositionerId
+  60 | uint32_t missileTargetingKit
+  64 | uint32_t spellVisualMissileSetId
+struct WXL_Db2TerrainTypeApi size=48 align=8
+  0 | uint32_t structSize
+  4 | uint32_t apiVersion
+  8 | int (*)(void) __attribute__((cdecl)) Status
+  16 | uint32_t (*)(void) __attribute__((cdecl)) Count
+  24 | int (*)(uint32_t, WXL_Db2TerrainTypeRow *) __attribute__((cdecl)) At
+  32 | int (*)(uint32_t, WXL_Db2TerrainTypeRow *) __attribute__((cdecl)) Find
+  40 | void (*)(void) __attribute__((cdecl)) Prefetch
+struct WXL_Db2TerrainTypeRow size=20 align=4
+  0 | uint32_t structSize
+  4 | uint32_t id
+  8 | uint32_t footstepSprayRun
+  12 | uint32_t footstepSprayWalk
+  16 | uint32_t flags
+struct WXL_Db2TextureFileDataApi size=64 align=8
+  0 | uint32_t structSize
+  4 | uint32_t apiVersion
+  8 | int (*)(void) __attribute__((cdecl)) Status
+  16 | uint32_t (*)(void) __attribute__((cdecl)) Count
+  24 | int (*)(uint32_t, WXL_Db2TextureFileDataRow *) __attribute__((cdecl)) At
+  32 | int (*)(uint32_t, WXL_Db2TextureFileDataRow *) __attribute__((cdecl)) Find
+  40 | void (*)(void) __attribute__((cdecl)) Prefetch
+  48 | uint32_t (*)(uint32_t) __attribute__((cdecl)) ChildCount
+  56 | int (*)(uint32_t, uint32_t, WXL_Db2TextureFileDataRow *) __attribute__((cdecl)) ChildAt
+struct WXL_Db2TextureFileDataRow size=16 align=4
+  0 | uint32_t structSize
+  4 | uint32_t id
+  8 | uint32_t materialResourcesId
+  12 | uint32_t usageType
+struct WXL_Db2TraitCondApi size=48 align=8
+  0 | uint32_t structSize
+  4 | uint32_t apiVersion
+  8 | int (*)(void) __attribute__((cdecl)) Status
+  16 | uint32_t (*)(void) __attribute__((cdecl)) Count
+  24 | int (*)(uint32_t, WXL_Db2TraitCondRow *) __attribute__((cdecl)) At
+  32 | int (*)(uint32_t, WXL_Db2TraitCondRow *) __attribute__((cdecl)) Find
+  40 | void (*)(void) __attribute__((cdecl)) Prefetch
+struct WXL_Db2TraitCondRow size=72 align=4
+  0 | uint32_t structSize
+  4 | uint32_t id
+  8 | uint32_t condType
+  12 | uint32_t traitTreeId
+  16 | uint32_t grantedRanks
+  20 | uint32_t questId
+  24 | uint32_t achievementId
+  28 | uint32_t specSetId
+  32 | uint32_t traitNodeGroupId
+  36 | uint32_t traitNodeId
+  40 | uint32_t traitNodeEntryId
+  44 | uint32_t traitCurrencyId
+  48 | uint32_t spentAmountRequired
+  52 | uint32_t flags
+  56 | uint32_t requiredLevel
+  60 | uint32_t freeSharedStringId
+  64 | uint32_t spendMoreSharedStringId
+  68 | uint32_t traitCondAccountElementId
+struct WXL_Db2TraitCostApi size=48 align=8
+  0 | uint32_t structSize
+  4 | uint32_t apiVersion
+  8 | int (*)(void) __attribute__((cdecl)) Status
+  16 | uint32_t (*)(void) __attribute__((cdecl)) Count
+  24 | int (*)(uint32_t, WXL_Db2TraitCostRow *) __attribute__((cdecl)) At
+  32 | int (*)(uint32_t, WXL_Db2TraitCostRow *) __attribute__((cdecl)) Find
+  40 | void (*)(void) __attribute__((cdecl)) Prefetch
+struct WXL_Db2TraitCostRow size=32 align=8
+  0 | uint32_t structSize
+  4 | uint32_t id
+  8 | const char * internalName
+  16 | uint32_t amount
+  20 | uint32_t traitCurrencyId
+  24 | uint32_t curveId
+struct WXL_Db2TraitCurrencyApi size=48 align=8
+  0 | uint32_t structSize
+  4 | uint32_t apiVersion
+  8 | int (*)(void) __attribute__((cdecl)) Status
+  16 | uint32_t (*)(void) __attribute__((cdecl)) Count
+  24 | int (*)(uint32_t, WXL_Db2TraitCurrencyRow *) __attribute__((cdecl)) At
+  32 | int (*)(uint32_t, WXL_Db2TraitCurrencyRow *) __attribute__((cdecl)) Find
+  40 | void (*)(void) __attribute__((cdecl)) Prefetch
+struct WXL_Db2TraitCurrencyRow size=36 align=4
+  0 | uint32_t structSize
+  4 | uint32_t id
+  8 | uint32_t type
+  12 | uint32_t currencyTypesId
+  16 | uint32_t flags
+  20 | uint32_t icon
+  24 | uint32_t playerDataElementAccountId
+  28 | uint32_t playerDataElementCharacterId
+  32 | uint32_t sourcedMax
+struct WXL_Db2TraitCurrencySourceApi size=64 align=8
+  0 | uint32_t structSize
+  4 | uint32_t apiVersion
+  8 | int (*)(void) __attribute__((cdecl)) Status
+  16 | uint32_t (*)(void) __attribute__((cdecl)) Count
+  24 | int (*)(uint32_t, WXL_Db2TraitCurrencySourceRow *) __attribute__((cdecl)) At
+  32 | int (*)(uint32_t, WXL_Db2TraitCurrencySourceRow *) __attribute__((cdecl)) Find
+  40 | void (*)(void) __attribute__((cdecl)) Prefetch
+  48 | uint32_t (*)(uint32_t) __attribute__((cdecl)) ChildCount
+  56 | int (*)(uint32_t, uint32_t, WXL_Db2TraitCurrencySourceRow *) __attribute__((cdecl)) ChildAt
+struct WXL_Db2TraitCurrencySourceRow size=56 align=8
+  0 | uint32_t structSize
+  4 | uint32_t id
+  8 | uint32_t traitCurrencyId
+  16 | const char * requirement
+  24 | uint32_t amount
+  28 | uint32_t questId
+  32 | uint32_t achievementId
+  36 | uint32_t playerLevel
+  40 | uint32_t traitNodeEntryId
+  44 | uint32_t superDistrictSetId
+  48 | uint32_t orderIndex
+struct WXL_Db2TraitDefinitionApi size=48 align=8
+  0 | uint32_t structSize
+  4 | uint32_t apiVersion
+  8 | int (*)(void) __attribute__((cdecl)) Status
+  16 | uint32_t (*)(void) __attribute__((cdecl)) Count
+  24 | int (*)(uint32_t, WXL_Db2TraitDefinitionRow *) __attribute__((cdecl)) At
+  32 | int (*)(uint32_t, WXL_Db2TraitDefinitionRow *) __attribute__((cdecl)) Find
+  40 | void (*)(void) __attribute__((cdecl)) Prefetch
+struct WXL_Db2TraitDefinitionEffectPointsApi size=48 align=8
+  0 | uint32_t structSize
+  4 | uint32_t apiVersion
+  8 | int (*)(void) __attribute__((cdecl)) Status
+  16 | uint32_t (*)(void) __attribute__((cdecl)) Count
+  24 | int (*)(uint32_t, WXL_Db2TraitDefinitionEffectPointsRow *) __attribute__((cdecl)) At
+  32 | int (*)(uint32_t, WXL_Db2TraitDefinitionEffectPointsRow *) __attribute__((cdecl)) Find
+  40 | void (*)(void) __attribute__((cdecl)) Prefetch
+struct WXL_Db2TraitDefinitionEffectPointsRow size=24 align=4
+  0 | uint32_t structSize
+  4 | uint32_t id
+  8 | uint32_t traitDefinitionId
+  12 | uint32_t effectIndex
+  16 | uint32_t operationType
+  20 | uint32_t curveId
+struct WXL_Db2TraitDefinitionRow size=48 align=8
+  0 | uint32_t structSize
+  4 | uint32_t id
+  8 | const char * overrideName
+  16 | const char * overrideSubtext
+  24 | const char * overrideDescription
+  32 | uint32_t spellId
+  36 | uint32_t overrideIcon
+  40 | uint32_t overridesSpellId
+  44 | uint32_t visibleSpellId
+struct WXL_Db2TraitEdgeApi size=64 align=8
+  0 | uint32_t structSize
+  4 | uint32_t apiVersion
+  8 | int (*)(void) __attribute__((cdecl)) Status
+  16 | uint32_t (*)(void) __attribute__((cdecl)) Count
+  24 | int (*)(uint32_t, WXL_Db2TraitEdgeRow *) __attribute__((cdecl)) At
+  32 | int (*)(uint32_t, WXL_Db2TraitEdgeRow *) __attribute__((cdecl)) Find
+  40 | void (*)(void) __attribute__((cdecl)) Prefetch
+  48 | uint32_t (*)(uint32_t) __attribute__((cdecl)) ChildCount
+  56 | int (*)(uint32_t, uint32_t, WXL_Db2TraitEdgeRow *) __attribute__((cdecl)) ChildAt
+struct WXL_Db2TraitEdgeRow size=24 align=4
+  0 | uint32_t structSize
+  4 | uint32_t id
+  8 | uint32_t leftTraitNodeId
+  12 | uint32_t visualStyle
+  16 | uint32_t rightTraitNodeId
+  20 | uint32_t type
+struct WXL_Db2TraitNodeApi size=64 align=8
+  0 | uint32_t structSize
+  4 | uint32_t apiVersion
+  8 | int (*)(void) __attribute__((cdecl)) Status
+  16 | uint32_t (*)(void) __attribute__((cdecl)) Count
+  24 | int (*)(uint32_t, WXL_Db2TraitNodeRow *) __attribute__((cdecl)) At
+  32 | int (*)(uint32_t, WXL_Db2TraitNodeRow *) __attribute__((cdecl)) Find
+  40 | void (*)(void) __attribute__((cdecl)) Prefetch
+  48 | uint32_t (*)(uint32_t) __attribute__((cdecl)) ChildCount
+  56 | int (*)(uint32_t, uint32_t, WXL_Db2TraitNodeRow *) __attribute__((cdecl)) ChildAt
+struct WXL_Db2TraitNodeEntryApi size=48 align=8
+  0 | uint32_t structSize
+  4 | uint32_t apiVersion
+  8 | int (*)(void) __attribute__((cdecl)) Status
+  16 | uint32_t (*)(void) __attribute__((cdecl)) Count
+  24 | int (*)(uint32_t, WXL_Db2TraitNodeEntryRow *) __attribute__((cdecl)) At
+  32 | int (*)(uint32_t, WXL_Db2TraitNodeEntryRow *) __attribute__((cdecl)) Find
+  40 | void (*)(void) __attribute__((cdecl)) Prefetch
+struct WXL_Db2TraitNodeEntryRow size=24 align=4
+  0 | uint32_t structSize
+  4 | uint32_t id
+  8 | uint32_t traitDefinitionId
+  12 | uint32_t maxRanks
+  16 | uint32_t nodeEntryType
+  20 | uint32_t traitSubTreeId
+struct WXL_Db2TraitNodeEntryXTraitCondApi size=64 align=8
+  0 | uint32_t structSize
+  4 | uint32_t apiVersion
+  8 | int (*)(void) __attribute__((cdecl)) Status
+  16 | uint32_t (*)(void) __attribute__((cdecl)) Count
+  24 | int (*)(uint32_t, WXL_Db2TraitNodeEntryXTraitCondRow *) __attribute__((cdecl)) At
+  32 | int (*)(uint32_t, WXL_Db2TraitNodeEntryXTraitCondRow *) __attribute__((cdecl)) Find
+  40 | void (*)(void) __attribute__((cdecl)) Prefetch
+  48 | uint32_t (*)(uint32_t) __attribute__((cdecl)) ChildCount
+  56 | int (*)(uint32_t, uint32_t, WXL_Db2TraitNodeEntryXTraitCondRow *) __attribute__((cdecl)) ChildAt
+struct WXL_Db2TraitNodeEntryXTraitCondRow size=16 align=4
+  0 | uint32_t structSize
+  4 | uint32_t id
+  8 | uint32_t traitNodeEntryId
+  12 | uint32_t traitCondId
+struct WXL_Db2TraitNodeEntryXTraitCostApi size=64 align=8
+  0 | uint32_t structSize
+  4 | uint32_t apiVersion
+  8 | int (*)(void) __attribute__((cdecl)) Status
+  16 | uint32_t (*)(void) __attribute__((cdecl)) Count
+  24 | int (*)(uint32_t, WXL_Db2TraitNodeEntryXTraitCostRow *) __attribute__((cdecl)) At
+  32 | int (*)(uint32_t, WXL_Db2TraitNodeEntryXTraitCostRow *) __attribute__((cdecl)) Find
+  40 | void (*)(void) __attribute__((cdecl)) Prefetch
+  48 | uint32_t (*)(uint32_t) __attribute__((cdecl)) ChildCount
+  56 | int (*)(uint32_t, uint32_t, WXL_Db2TraitNodeEntryXTraitCostRow *) __attribute__((cdecl)) ChildAt
+struct WXL_Db2TraitNodeEntryXTraitCostRow size=16 align=4
+  0 | uint32_t structSize
+  4 | uint32_t id
+  8 | uint32_t traitNodeEntryId
+  12 | uint32_t traitCostId
+struct WXL_Db2TraitNodeGroupApi size=48 align=8
+  0 | uint32_t structSize
+  4 | uint32_t apiVersion
+  8 | int (*)(void) __attribute__((cdecl)) Status
+  16 | uint32_t (*)(void) __attribute__((cdecl)) Count
+  24 | int (*)(uint32_t, WXL_Db2TraitNodeGroupRow *) __attribute__((cdecl)) At
+  32 | int (*)(uint32_t, WXL_Db2TraitNodeGroupRow *) __attribute__((cdecl)) Find
+  40 | void (*)(void) __attribute__((cdecl)) Prefetch
+struct WXL_Db2TraitNodeGroupRow size=16 align=4
+  0 | uint32_t structSize
+  4 | uint32_t id
+  8 | uint32_t traitTreeId
+  12 | uint32_t flags
+struct WXL_Db2TraitNodeGroupXTraitCondApi size=64 align=8
+  0 | uint32_t structSize
+  4 | uint32_t apiVersion
+  8 | int (*)(void) __attribute__((cdecl)) Status
+  16 | uint32_t (*)(void) __attribute__((cdecl)) Count
+  24 | int (*)(uint32_t, WXL_Db2TraitNodeGroupXTraitCondRow *) __attribute__((cdecl)) At
+  32 | int (*)(uint32_t, WXL_Db2TraitNodeGroupXTraitCondRow *) __attribute__((cdecl)) Find
+  40 | void (*)(void) __attribute__((cdecl)) Prefetch
+  48 | uint32_t (*)(uint32_t) __attribute__((cdecl)) ChildCount
+  56 | int (*)(uint32_t, uint32_t, WXL_Db2TraitNodeGroupXTraitCondRow *) __attribute__((cdecl)) ChildAt
+struct WXL_Db2TraitNodeGroupXTraitCondRow size=16 align=4
+  0 | uint32_t structSize
+  4 | uint32_t id
+  8 | uint32_t traitNodeGroupId
+  12 | uint32_t traitCondId
+struct WXL_Db2TraitNodeGroupXTraitCostApi size=64 align=8
+  0 | uint32_t structSize
+  4 | uint32_t apiVersion
+  8 | int (*)(void) __attribute__((cdecl)) Status
+  16 | uint32_t (*)(void) __attribute__((cdecl)) Count
+  24 | int (*)(uint32_t, WXL_Db2TraitNodeGroupXTraitCostRow *) __attribute__((cdecl)) At
+  32 | int (*)(uint32_t, WXL_Db2TraitNodeGroupXTraitCostRow *) __attribute__((cdecl)) Find
+  40 | void (*)(void) __attribute__((cdecl)) Prefetch
+  48 | uint32_t (*)(uint32_t) __attribute__((cdecl)) ChildCount
+  56 | int (*)(uint32_t, uint32_t, WXL_Db2TraitNodeGroupXTraitCostRow *) __attribute__((cdecl)) ChildAt
+struct WXL_Db2TraitNodeGroupXTraitCostRow size=16 align=4
+  0 | uint32_t structSize
+  4 | uint32_t id
+  8 | uint32_t traitNodeGroupId
+  12 | uint32_t traitCostId
+struct WXL_Db2TraitNodeGroupXTraitNodeApi size=80 align=8
+  0 | uint32_t structSize
+  4 | uint32_t apiVersion
+  8 | int (*)(void) __attribute__((cdecl)) Status
+  16 | uint32_t (*)(void) __attribute__((cdecl)) Count
+  24 | int (*)(uint32_t, WXL_Db2TraitNodeGroupXTraitNodeRow *) __attribute__((cdecl)) At
+  32 | int (*)(uint32_t, WXL_Db2TraitNodeGroupXTraitNodeRow *) __attribute__((cdecl)) Find
+  40 | void (*)(void) __attribute__((cdecl)) Prefetch
+  48 | uint32_t (*)(uint32_t) __attribute__((cdecl)) ChildCount
+  56 | int (*)(uint32_t, uint32_t, WXL_Db2TraitNodeGroupXTraitNodeRow *) __attribute__((cdecl)) ChildAt
+  64 | int (*)(uint32_t, WXL_Db2TraitNodeGroupXTraitNodeRow *) __attribute__((cdecl)) FindByTraitNodeID
+  72 | uint32_t (*)(uint32_t, WXL_Db2TraitNodeGroupXTraitNodeRow *, uint32_t) __attribute__((cdecl)) FindAllByTraitNodeID
+struct WXL_Db2TraitNodeGroupXTraitNodeRow size=20 align=4
+  0 | uint32_t structSize
+  4 | uint32_t id
+  8 | uint32_t traitNodeGroupId
+  12 | uint32_t traitNodeId
+  16 | uint32_t index
+struct WXL_Db2TraitNodeRow size=32 align=4
+  0 | uint32_t structSize
+  4 | uint32_t id
+  8 | uint32_t traitTreeId
+  12 | uint32_t posX
+  16 | uint32_t posY
+  20 | uint32_t type
+  24 | uint32_t flags
+  28 | uint32_t traitSubTreeId
+struct WXL_Db2TraitNodeXTraitCondApi size=64 align=8
+  0 | uint32_t structSize
+  4 | uint32_t apiVersion
+  8 | int (*)(void) __attribute__((cdecl)) Status
+  16 | uint32_t (*)(void) __attribute__((cdecl)) Count
+  24 | int (*)(uint32_t, WXL_Db2TraitNodeXTraitCondRow *) __attribute__((cdecl)) At
+  32 | int (*)(uint32_t, WXL_Db2TraitNodeXTraitCondRow *) __attribute__((cdecl)) Find
+  40 | void (*)(void) __attribute__((cdecl)) Prefetch
+  48 | uint32_t (*)(uint32_t) __attribute__((cdecl)) ChildCount
+  56 | int (*)(uint32_t, uint32_t, WXL_Db2TraitNodeXTraitCondRow *) __attribute__((cdecl)) ChildAt
+struct WXL_Db2TraitNodeXTraitCondRow size=16 align=4
+  0 | uint32_t structSize
+  4 | uint32_t id
+  8 | uint32_t traitNodeId
+  12 | uint32_t traitCondId
+struct WXL_Db2TraitNodeXTraitCostApi size=64 align=8
+  0 | uint32_t structSize
+  4 | uint32_t apiVersion
+  8 | int (*)(void) __attribute__((cdecl)) Status
+  16 | uint32_t (*)(void) __attribute__((cdecl)) Count
+  24 | int (*)(uint32_t, WXL_Db2TraitNodeXTraitCostRow *) __attribute__((cdecl)) At
+  32 | int (*)(uint32_t, WXL_Db2TraitNodeXTraitCostRow *) __attribute__((cdecl)) Find
+  40 | void (*)(void) __attribute__((cdecl)) Prefetch
+  48 | uint32_t (*)(uint32_t) __attribute__((cdecl)) ChildCount
+  56 | int (*)(uint32_t, uint32_t, WXL_Db2TraitNodeXTraitCostRow *) __attribute__((cdecl)) ChildAt
+struct WXL_Db2TraitNodeXTraitCostRow size=16 align=4
+  0 | uint32_t structSize
+  4 | uint32_t id
+  8 | uint32_t traitNodeId
+  12 | uint32_t traitCostId
+struct WXL_Db2TraitNodeXTraitNodeEntryApi size=80 align=8
+  0 | uint32_t structSize
+  4 | uint32_t apiVersion
+  8 | int (*)(void) __attribute__((cdecl)) Status
+  16 | uint32_t (*)(void) __attribute__((cdecl)) Count
+  24 | int (*)(uint32_t, WXL_Db2TraitNodeXTraitNodeEntryRow *) __attribute__((cdecl)) At
+  32 | int (*)(uint32_t, WXL_Db2TraitNodeXTraitNodeEntryRow *) __attribute__((cdecl)) Find
+  40 | void (*)(void) __attribute__((cdecl)) Prefetch
+  48 | uint32_t (*)(uint32_t) __attribute__((cdecl)) ChildCount
+  56 | int (*)(uint32_t, uint32_t, WXL_Db2TraitNodeXTraitNodeEntryRow *) __attribute__((cdecl)) ChildAt
+  64 | int (*)(uint32_t, WXL_Db2TraitNodeXTraitNodeEntryRow *) __attribute__((cdecl)) FindByTraitNodeEntryID
+  72 | uint32_t (*)(uint32_t, WXL_Db2TraitNodeXTraitNodeEntryRow *, uint32_t) __attribute__((cdecl)) FindAllByTraitNodeEntryID
+struct WXL_Db2TraitNodeXTraitNodeEntryRow size=20 align=4
+  0 | uint32_t structSize
+  4 | uint32_t id
+  8 | uint32_t traitNodeId
+  12 | uint32_t traitNodeEntryId
+  16 | uint32_t index
+struct WXL_Db2TraitSubTreeApi size=64 align=8
+  0 | uint32_t structSize
+  4 | uint32_t apiVersion
+  8 | int (*)(void) __attribute__((cdecl)) Status
+  16 | uint32_t (*)(void) __attribute__((cdecl)) Count
+  24 | int (*)(uint32_t, WXL_Db2TraitSubTreeRow *) __attribute__((cdecl)) At
+  32 | int (*)(uint32_t, WXL_Db2TraitSubTreeRow *) __attribute__((cdecl)) Find
+  40 | void (*)(void) __attribute__((cdecl)) Prefetch
+  48 | uint32_t (*)(uint32_t) __attribute__((cdecl)) ChildCount
+  56 | int (*)(uint32_t, uint32_t, WXL_Db2TraitSubTreeRow *) __attribute__((cdecl)) ChildAt
+struct WXL_Db2TraitSubTreeRow size=40 align=8
+  0 | uint32_t structSize
+  4 | uint32_t id
+  8 | uint32_t traitTreeId
+  16 | const char * name
+  24 | const char * description
+  32 | uint32_t uiTextureAtlasElementId
+struct WXL_Db2TraitSystemApi size=48 align=8
+  0 | uint32_t structSize
+  4 | uint32_t apiVersion
+  8 | int (*)(void) __attribute__((cdecl)) Status
+  16 | uint32_t (*)(void) __attribute__((cdecl)) Count
+  24 | int (*)(uint32_t, WXL_Db2TraitSystemRow *) __attribute__((cdecl)) At
+  32 | int (*)(uint32_t, WXL_Db2TraitSystemRow *) __attribute__((cdecl)) Find
+  40 | void (*)(void) __attribute__((cdecl)) Prefetch
+struct WXL_Db2TraitSystemRow size=32 align=4
+  0 | uint32_t structSize
+  4 | uint32_t id
+  8 | uint32_t flags
+  12 | uint32_t widgetSetId
+  16 | uint32_t traitChangeSpell
+  20 | uint32_t itemId
+  24 | uint32_t variationType
+  28 | uint32_t specializationId
+struct WXL_Db2TraitTreeApi size=64 align=8
+  0 | uint32_t structSize
+  4 | uint32_t apiVersion
+  8 | int (*)(void) __attribute__((cdecl)) Status
+  16 | uint32_t (*)(void) __attribute__((cdecl)) Count
+  24 | int (*)(uint32_t, WXL_Db2TraitTreeRow *) __attribute__((cdecl)) At
+  32 | int (*)(uint32_t, WXL_Db2TraitTreeRow *) __attribute__((cdecl)) Find
+  40 | void (*)(void) __attribute__((cdecl)) Prefetch
+  48 | uint32_t (*)(uint32_t) __attribute__((cdecl)) ChildCount
+  56 | int (*)(uint32_t, uint32_t, WXL_Db2TraitTreeRow *) __attribute__((cdecl)) ChildAt
+struct WXL_Db2TraitTreeLoadoutApi size=64 align=8
+  0 | uint32_t structSize
+  4 | uint32_t apiVersion
+  8 | int (*)(void) __attribute__((cdecl)) Status
+  16 | uint32_t (*)(void) __attribute__((cdecl)) Count
+  24 | int (*)(uint32_t, WXL_Db2TraitTreeLoadoutRow *) __attribute__((cdecl)) At
+  32 | int (*)(uint32_t, WXL_Db2TraitTreeLoadoutRow *) __attribute__((cdecl)) Find
+  40 | void (*)(void) __attribute__((cdecl)) Prefetch
+  48 | int (*)(uint32_t, WXL_Db2TraitTreeLoadoutRow *) __attribute__((cdecl)) FindByChrSpecializationID
+  56 | uint32_t (*)(uint32_t, WXL_Db2TraitTreeLoadoutRow *, uint32_t) __attribute__((cdecl)) FindAllByChrSpecializationID
+struct WXL_Db2TraitTreeLoadoutEntryApi size=64 align=8
+  0 | uint32_t structSize
+  4 | uint32_t apiVersion
+  8 | int (*)(void) __attribute__((cdecl)) Status
+  16 | uint32_t (*)(void) __attribute__((cdecl)) Count
+  24 | int (*)(uint32_t, WXL_Db2TraitTreeLoadoutEntryRow *) __attribute__((cdecl)) At
+  32 | int (*)(uint32_t, WXL_Db2TraitTreeLoadoutEntryRow *) __attribute__((cdecl)) Find
+  40 | void (*)(void) __attribute__((cdecl)) Prefetch
+  48 | uint32_t (*)(uint32_t) __attribute__((cdecl)) ChildCount
+  56 | int (*)(uint32_t, uint32_t, WXL_Db2TraitTreeLoadoutEntryRow *) __attribute__((cdecl)) ChildAt
+struct WXL_Db2TraitTreeLoadoutEntryRow size=28 align=4
+  0 | uint32_t structSize
+  4 | uint32_t id
+  8 | uint32_t traitTreeLoadoutId
+  12 | uint32_t selectedTraitNodeId
+  16 | uint32_t selectedTraitNodeEntryId
+  20 | uint32_t numPoints
+  24 | uint32_t orderIndex
+struct WXL_Db2TraitTreeLoadoutRow size=16 align=4
+  0 | uint32_t structSize
+  4 | uint32_t id
+  8 | uint32_t traitTreeId
+  12 | uint32_t chrSpecializationId
+struct WXL_Db2TraitTreeRow size=56 align=8
+  0 | uint32_t structSize
+  4 | uint32_t id
+  8 | uint32_t traitSystemId
+  16 | const char * titleText
+  24 | uint32_t traitTreeId
+  28 | uint32_t firstTraitNodeId
+  32 | uint32_t playerConditionId
+  36 | uint32_t flags
+  40 | float minZoom
+  44 | float maxZoom
+  48 | uint32_t uiTextureKitId
+struct WXL_Db2TraitTreeXTraitCostApi size=64 align=8
+  0 | uint32_t structSize
+  4 | uint32_t apiVersion
+  8 | int (*)(void) __attribute__((cdecl)) Status
+  16 | uint32_t (*)(void) __attribute__((cdecl)) Count
+  24 | int (*)(uint32_t, WXL_Db2TraitTreeXTraitCostRow *) __attribute__((cdecl)) At
+  32 | int (*)(uint32_t, WXL_Db2TraitTreeXTraitCostRow *) __attribute__((cdecl)) Find
+  40 | void (*)(void) __attribute__((cdecl)) Prefetch
+  48 | uint32_t (*)(uint32_t) __attribute__((cdecl)) ChildCount
+  56 | int (*)(uint32_t, uint32_t, WXL_Db2TraitTreeXTraitCostRow *) __attribute__((cdecl)) ChildAt
+struct WXL_Db2TraitTreeXTraitCostRow size=16 align=4
+  0 | uint32_t structSize
+  4 | uint32_t id
+  8 | uint32_t traitTreeId
+  12 | uint32_t traitCostId
+struct WXL_Db2TraitTreeXTraitCurrencyApi size=64 align=8
+  0 | uint32_t structSize
+  4 | uint32_t apiVersion
+  8 | int (*)(void) __attribute__((cdecl)) Status
+  16 | uint32_t (*)(void) __attribute__((cdecl)) Count
+  24 | int (*)(uint32_t, WXL_Db2TraitTreeXTraitCurrencyRow *) __attribute__((cdecl)) At
+  32 | int (*)(uint32_t, WXL_Db2TraitTreeXTraitCurrencyRow *) __attribute__((cdecl)) Find
+  40 | void (*)(void) __attribute__((cdecl)) Prefetch
+  48 | uint32_t (*)(uint32_t) __attribute__((cdecl)) ChildCount
+  56 | int (*)(uint32_t, uint32_t, WXL_Db2TraitTreeXTraitCurrencyRow *) __attribute__((cdecl)) ChildAt
+struct WXL_Db2TraitTreeXTraitCurrencyRow size=20 align=4
+  0 | uint32_t structSize
+  4 | uint32_t id
+  8 | uint32_t traitTreeId
+  12 | uint32_t index
+  16 | uint32_t traitCurrencyId
+struct WXL_Db2TransformMatrixApi size=48 align=8
+  0 | uint32_t structSize
+  4 | uint32_t apiVersion
+  8 | int (*)(void) __attribute__((cdecl)) Status
+  16 | uint32_t (*)(void) __attribute__((cdecl)) Count
+  24 | int (*)(uint32_t, WXL_Db2TransformMatrixRow *) __attribute__((cdecl)) At
+  32 | int (*)(uint32_t, WXL_Db2TransformMatrixRow *) __attribute__((cdecl)) Find
+  40 | void (*)(void) __attribute__((cdecl)) Prefetch
+struct WXL_Db2TransformMatrixRow size=36 align=4
+  0 | uint32_t structSize
+  4 | uint32_t id
+  8 | float[3] pos
+  20 | float yaw
+  24 | float pitch
+  28 | float roll
+  32 | float scale
+struct WXL_Db2UiCanvasApi size=48 align=8
+  0 | uint32_t structSize
+  4 | uint32_t apiVersion
+  8 | int (*)(void) __attribute__((cdecl)) Status
+  16 | uint32_t (*)(void) __attribute__((cdecl)) Count
+  24 | int (*)(uint32_t, WXL_Db2UiCanvasRow *) __attribute__((cdecl)) At
+  32 | int (*)(uint32_t, WXL_Db2UiCanvasRow *) __attribute__((cdecl)) Find
+  40 | void (*)(void) __attribute__((cdecl)) Prefetch
+struct WXL_Db2UiCanvasRow size=16 align=4
+  0 | uint32_t structSize
+  4 | uint32_t id
+  8 | uint32_t width
+  12 | uint32_t height
+struct WXL_Db2UiModelSceneActorApi size=64 align=8
+  0 | uint32_t structSize
+  4 | uint32_t apiVersion
+  8 | int (*)(void) __attribute__((cdecl)) Status
+  16 | uint32_t (*)(void) __attribute__((cdecl)) Count
+  24 | int (*)(uint32_t, WXL_Db2UiModelSceneActorRow *) __attribute__((cdecl)) At
+  32 | int (*)(uint32_t, WXL_Db2UiModelSceneActorRow *) __attribute__((cdecl)) Find
+  40 | void (*)(void) __attribute__((cdecl)) Prefetch
+  48 | uint32_t (*)(uint32_t) __attribute__((cdecl)) ChildCount
+  56 | int (*)(uint32_t, uint32_t, WXL_Db2UiModelSceneActorRow *) __attribute__((cdecl)) ChildAt
+struct WXL_Db2UiModelSceneActorDisplayApi size=48 align=8
+  0 | uint32_t structSize
+  4 | uint32_t apiVersion
+  8 | int (*)(void) __attribute__((cdecl)) Status
+  16 | uint32_t (*)(void) __attribute__((cdecl)) Count
+  24 | int (*)(uint32_t, WXL_Db2UiModelSceneActorDisplayRow *) __attribute__((cdecl)) At
+  32 | int (*)(uint32_t, WXL_Db2UiModelSceneActorDisplayRow *) __attribute__((cdecl)) Find
+  40 | void (*)(void) __attribute__((cdecl)) Prefetch
+struct WXL_Db2UiModelSceneActorDisplayRow size=36 align=4
+  0 | uint32_t structSize
+  4 | uint32_t id
+  8 | uint32_t animationId
+  12 | uint32_t sequenceVariation
+  16 | uint32_t animKitId
+  20 | uint32_t spellVisualKitId
+  24 | float alpha
+  28 | float scale
+  32 | float animSpeed
+struct WXL_Db2UiModelSceneActorRow size=64 align=8
+  0 | uint32_t structSize
+  4 | uint32_t id
+  8 | uint32_t uiModelSceneId
+  16 | const char * scriptTag
+  24 | float[3] position
+  36 | uint32_t flags
+  40 | uint32_t uiModelSceneActorDisplayId
+  44 | float orientationYaw
+  48 | float orientationPitch
+  52 | float orientationRoll
+  56 | float normalizedScale
+  60 | float field010
+struct WXL_Db2UiModelSceneApi size=48 align=8
+  0 | uint32_t structSize
+  4 | uint32_t apiVersion
+  8 | int (*)(void) __attribute__((cdecl)) Status
+  16 | uint32_t (*)(void) __attribute__((cdecl)) Count
+  24 | int (*)(uint32_t, WXL_Db2UiModelSceneRow *) __attribute__((cdecl)) At
+  32 | int (*)(uint32_t, WXL_Db2UiModelSceneRow *) __attribute__((cdecl)) Find
+  40 | void (*)(void) __attribute__((cdecl)) Prefetch
+struct WXL_Db2UiModelSceneCameraApi size=64 align=8
+  0 | uint32_t structSize
+  4 | uint32_t apiVersion
+  8 | int (*)(void) __attribute__((cdecl)) Status
+  16 | uint32_t (*)(void) __attribute__((cdecl)) Count
+  24 | int (*)(uint32_t, WXL_Db2UiModelSceneCameraRow *) __attribute__((cdecl)) At
+  32 | int (*)(uint32_t, WXL_Db2UiModelSceneCameraRow *) __attribute__((cdecl)) Find
+  40 | void (*)(void) __attribute__((cdecl)) Prefetch
+  48 | uint32_t (*)(uint32_t) __attribute__((cdecl)) ChildCount
+  56 | int (*)(uint32_t, uint32_t, WXL_Db2UiModelSceneCameraRow *) __attribute__((cdecl)) ChildAt
+struct WXL_Db2UiModelSceneCameraRow size=96 align=8
+  0 | uint32_t structSize
+  4 | uint32_t id
+  8 | uint32_t uiModelSceneId
+  16 | const char * scriptTag
+  24 | float[3] target
+  36 | float[3] zoomedTargetOffset
+  48 | uint32_t flags
+  52 | uint32_t cameraType
+  56 | float yaw
+  60 | float pitch
+  64 | float roll
+  68 | float zoomedYawOffset
+  72 | float zoomedPitchOffset
+  76 | float zoomedRollOffset
+  80 | float zoomDistance
+  84 | float minZoomDistance
+  88 | float maxZoomDistance
+struct WXL_Db2UiModelSceneRow size=20 align=4
+  0 | uint32_t structSize
+  4 | uint32_t id
+  8 | uint32_t uiSystemType
+  12 | uint32_t flags
+  16 | uint32_t context
+struct WXL_Db2UiTextureAtlasApi size=48 align=8
+  0 | uint32_t structSize
+  4 | uint32_t apiVersion
+  8 | int (*)(void) __attribute__((cdecl)) Status
+  16 | uint32_t (*)(void) __attribute__((cdecl)) Count
+  24 | int (*)(uint32_t, WXL_Db2UiTextureAtlasRow *) __attribute__((cdecl)) At
+  32 | int (*)(uint32_t, WXL_Db2UiTextureAtlasRow *) __attribute__((cdecl)) Find
+  40 | void (*)(void) __attribute__((cdecl)) Prefetch
+struct WXL_Db2UiTextureAtlasElementApi size=48 align=8
+  0 | uint32_t structSize
+  4 | uint32_t apiVersion
+  8 | int (*)(void) __attribute__((cdecl)) Status
+  16 | uint32_t (*)(void) __attribute__((cdecl)) Count
+  24 | int (*)(uint32_t, WXL_Db2UiTextureAtlasElementRow *) __attribute__((cdecl)) At
+  32 | int (*)(uint32_t, WXL_Db2UiTextureAtlasElementRow *) __attribute__((cdecl)) Find
+  40 | void (*)(void) __attribute__((cdecl)) Prefetch
+struct WXL_Db2UiTextureAtlasElementRow size=16 align=8
+  0 | uint32_t structSize
+  4 | uint32_t id
+  8 | const char * name
+struct WXL_Db2UiTextureAtlasElementSliceDataApi size=64 align=8
+  0 | uint32_t structSize
+  4 | uint32_t apiVersion
+  8 | int (*)(void) __attribute__((cdecl)) Status
+  16 | uint32_t (*)(void) __attribute__((cdecl)) Count
+  24 | int (*)(uint32_t, WXL_Db2UiTextureAtlasElementSliceDataRow *) __attribute__((cdecl)) At
+  32 | int (*)(uint32_t, WXL_Db2UiTextureAtlasElementSliceDataRow *) __attribute__((cdecl)) Find
+  40 | void (*)(void) __attribute__((cdecl)) Prefetch
+  48 | int (*)(uint32_t, WXL_Db2UiTextureAtlasElementSliceDataRow *) __attribute__((cdecl)) FindByUiTextureAtlasElementID
+  56 | uint32_t (*)(uint32_t, WXL_Db2UiTextureAtlasElementSliceDataRow *, uint32_t) __attribute__((cdecl)) FindAllByUiTextureAtlasElementID
+struct WXL_Db2UiTextureAtlasElementSliceDataRow size=28 align=4
+  0 | uint32_t structSize
+  4 | uint32_t id
+  8 | uint32_t left
+  12 | uint32_t top
+  16 | uint32_t right
+  20 | uint32_t bottom
+  24 | uint32_t sliceMode
+struct WXL_Db2UiTextureAtlasMemberApi size=64 align=8
+  0 | uint32_t structSize
+  4 | uint32_t apiVersion
+  8 | int (*)(void) __attribute__((cdecl)) Status
+  16 | uint32_t (*)(void) __attribute__((cdecl)) Count
+  24 | int (*)(uint32_t, WXL_Db2UiTextureAtlasMemberRow *) __attribute__((cdecl)) At
+  32 | int (*)(uint32_t, WXL_Db2UiTextureAtlasMemberRow *) __attribute__((cdecl)) Find
+  40 | void (*)(void) __attribute__((cdecl)) Prefetch
+  48 | uint32_t (*)(uint32_t) __attribute__((cdecl)) ChildCount
+  56 | int (*)(uint32_t, uint32_t, WXL_Db2UiTextureAtlasMemberRow *) __attribute__((cdecl)) ChildAt
+struct WXL_Db2UiTextureAtlasMemberRow size=64 align=8
+  0 | uint32_t structSize
+  4 | uint32_t id
+  8 | uint32_t uiTextureAtlasElementId
+  16 | const char * committedName
+  24 | uint32_t uiTextureAtlasId
+  28 | uint32_t committedLeft
+  32 | uint32_t committedRight
+  36 | uint32_t committedTop
+  40 | uint32_t committedBottom
+  44 | uint32_t overrideWidth
+  48 | uint32_t overrideHeight
+  52 | uint32_t committedFlags
+  56 | uint32_t uiCanvasId
+struct WXL_Db2UiTextureAtlasRow size=24 align=4
+  0 | uint32_t structSize
+  4 | uint32_t id
+  8 | uint32_t fileDataId
+  12 | uint32_t atlasWidth
+  16 | uint32_t atlasHeight
+  20 | uint32_t uiCanvasId
+struct WXL_Db2UiTextureKitApi size=48 align=8
+  0 | uint32_t structSize
+  4 | uint32_t apiVersion
+  8 | int (*)(void) __attribute__((cdecl)) Status
+  16 | uint32_t (*)(void) __attribute__((cdecl)) Count
+  24 | int (*)(uint32_t, WXL_Db2UiTextureKitRow *) __attribute__((cdecl)) At
+  32 | int (*)(uint32_t, WXL_Db2UiTextureKitRow *) __attribute__((cdecl)) Find
+  40 | void (*)(void) __attribute__((cdecl)) Prefetch
+struct WXL_Db2UiTextureKitRow size=16 align=8
+  0 | uint32_t structSize
+  4 | uint32_t id
+  8 | const char * kitPrefix
+struct WXL_Db2UnitPowerBarApi size=48 align=8
+  0 | uint32_t structSize
+  4 | uint32_t apiVersion
+  8 | int (*)(void) __attribute__((cdecl)) Status
+  16 | uint32_t (*)(void) __attribute__((cdecl)) Count
+  24 | int (*)(uint32_t, WXL_Db2UnitPowerBarRow *) __attribute__((cdecl)) At
+  32 | int (*)(uint32_t, WXL_Db2UnitPowerBarRow *) __attribute__((cdecl)) Find
+  40 | void (*)(void) __attribute__((cdecl)) Prefetch
+struct WXL_Db2UnitPowerBarRow size=120 align=8
+  0 | uint32_t structSize
+  4 | uint32_t id
+  8 | const char * name
+  16 | const char * cost
+  24 | const char * outOfError
+  32 | const char * toolTip
+  40 | uint32_t minPower
+  44 | uint32_t maxPower
+  48 | uint32_t startPower
+  52 | uint32_t centerPower
+  56 | uint32_t barType
+  60 | uint32_t flags
+  64 | float startInset
+  68 | float endInset
+  72 | uint32_t[6] fileDataId
+  96 | uint32_t[6] color
+struct WXL_Db2WeatherApi size=48 align=8
+  0 | uint32_t structSize
+  4 | uint32_t apiVersion
+  8 | int (*)(void) __attribute__((cdecl)) Status
+  16 | uint32_t (*)(void) __attribute__((cdecl)) Count
+  24 | int (*)(uint32_t, WXL_Db2WeatherRow *) __attribute__((cdecl)) At
+  32 | int (*)(uint32_t, WXL_Db2WeatherRow *) __attribute__((cdecl)) Find
+  40 | void (*)(void) __attribute__((cdecl)) Prefetch
+struct WXL_Db2WeatherRow size=12 align=4
+  0 | uint32_t structSize
+  4 | uint32_t id
+  8 | uint32_t windSettingsId
+struct WXL_Db2WindSettingsApi size=48 align=8
+  0 | uint32_t structSize
+  4 | uint32_t apiVersion
+  8 | int (*)(void) __attribute__((cdecl)) Status
+  16 | uint32_t (*)(void) __attribute__((cdecl)) Count
+  24 | int (*)(uint32_t, WXL_Db2WindSettingsRow *) __attribute__((cdecl)) At
+  32 | int (*)(uint32_t, WXL_Db2WindSettingsRow *) __attribute__((cdecl)) Find
+  40 | void (*)(void) __attribute__((cdecl)) Prefetch
+struct WXL_Db2WindSettingsRow size=72 align=4
+  0 | uint32_t structSize
+  4 | uint32_t id
+  8 | float[3] baseDir
+  20 | float[3] varianceDir
+  32 | float[3] maxStepDir
+  44 | float baseMag
+  48 | float varianceMagOver
+  52 | float varianceMagUnder
+  56 | float maxStepMag
+  60 | float frequency
+  64 | float duration
+  68 | uint32_t flags
+struct WXL_Db2ZoneLightApi size=48 align=8
+  0 | uint32_t structSize
+  4 | uint32_t apiVersion
+  8 | int (*)(void) __attribute__((cdecl)) Status
+  16 | uint32_t (*)(void) __attribute__((cdecl)) Count
+  24 | int (*)(uint32_t, WXL_Db2ZoneLightRow *) __attribute__((cdecl)) At
+  32 | int (*)(uint32_t, WXL_Db2ZoneLightRow *) __attribute__((cdecl)) Find
+  40 | void (*)(void) __attribute__((cdecl)) Prefetch
+struct WXL_Db2ZoneLightPointApi size=64 align=8
+  0 | uint32_t structSize
+  4 | uint32_t apiVersion
+  8 | int (*)(void) __attribute__((cdecl)) Status
+  16 | uint32_t (*)(void) __attribute__((cdecl)) Count
+  24 | int (*)(uint32_t, WXL_Db2ZoneLightPointRow *) __attribute__((cdecl)) At
+  32 | int (*)(uint32_t, WXL_Db2ZoneLightPointRow *) __attribute__((cdecl)) Find
+  40 | void (*)(void) __attribute__((cdecl)) Prefetch
+  48 | uint32_t (*)(uint32_t) __attribute__((cdecl)) ChildCount
+  56 | int (*)(uint32_t, uint32_t, WXL_Db2ZoneLightPointRow *) __attribute__((cdecl)) ChildAt
+struct WXL_Db2ZoneLightPointRow size=24 align=4
+  0 | uint32_t structSize
+  4 | uint32_t id
+  8 | uint32_t zoneLightId
+  12 | float[2] pos
+  20 | uint32_t pointOrder
+struct WXL_Db2ZoneLightRow size=24 align=4
+  0 | uint32_t structSize
+  4 | uint32_t id
+  8 | uint32_t mapId
+  12 | uint32_t lightId
+  16 | float zmin
+  20 | float zmax
+struct WXL_FdidApi size=32 align=8
+  0 | uint32_t structSize
+  4 | uint32_t apiVersion
+  8 | const char *(*)(uint32_t, uint32_t) __attribute__((cdecl)) ResolveMaterialTexture
+  16 | const char *(*)(uint32_t) __attribute__((cdecl)) Name
+  24 | int (*)(uint32_t, const char *, char *, uint32_t) __attribute__((cdecl)) NameOr
+struct WXL_GivenChoice size=16 align=4
+  0 | uint32_t optionId
+  4 | uint32_t choiceId
+  8 | uint32_t fate
+  12 | uint32_t shownChoice
+struct WXL_GraphicsDeviceApi size=40 align=8
+  0 | uint32_t structSize
+  4 | uint32_t apiVersion
+  8 | int (*)(WXL_DeviceCreateFn, const char *) __attribute__((cdecl)) RegisterFactory
+  16 | void (*)(WXL_DeviceCreateFn) __attribute__((cdecl)) UnregisterFactory
+  24 | void (*)(void *) __attribute__((cdecl)) InitBaseDevice
+  32 | const void *const *(*)(void) __attribute__((cdecl)) GetBaseVTable
+struct WXL_GxNativeApi size=56 align=8
+  0 | uint32_t structSize
+  4 | uint32_t apiVersion
+  8 | uint32_t (*)(void) __attribute__((cdecl)) Available
+  16 | uint32_t (*)(const WXL_GxNativePass *) __attribute__((cdecl)) Pass
+  24 | uint32_t (*)(WXL_GxNativeFrame *) __attribute__((cdecl)) GetFrame
+  32 | const char *(*)(void) __attribute__((cdecl)) LastError
+  40 | uint32_t (*)(WXL_GxNativeScene *) __attribute__((cdecl)) GetScene
+  48 | uint32_t (*)(const WXL_GxNativeLight *, uint32_t) __attribute__((cdecl)) SetSceneLights
+struct WXL_GxNativeFrame size=32 align=4
+  0 | uint32_t structSize
+  4 | uint32_t available
+  8 | uint32_t inFrame
+  12 | uint32_t width
+  16 | uint32_t height
+  20 | uint32_t frame
+  24 | uint32_t passes
+  28 | uint32_t abi
+struct WXL_GxNativeInput size=24 align=8
+  0 | uint32_t kind
+  4 | uint32_t sampler
+  8 | const void * texture
+  16 | uint32_t reserved
+struct WXL_GxNativeLight size=48 align=4
+  0 | float[3] position
+  12 | float radius
+  16 | float[3] color
+  28 | float intensity
+  32 | uint32_t flags
+  36 | uint32_t[3] pad
+struct WXL_GxNativePass size=64 align=8
+  0 | uint32_t structSize
+  4 | uint32_t flags
+  8 | const char * name
+  16 | const void * params
+  24 | uint32_t paramBytes
+  28 | uint32_t inputCount
+  32 | const WXL_GxNativeInput * inputs
+  40 | int32_t[4] rect
+  56 | const void * target
+struct WXL_GxNativeScene size=208 align=8
+  0 | uint32_t structSize
+  4 | uint32_t world
+  8 | uint32_t clientFrame
+  12 | uint32_t worldsBegun
+  16 | double seconds
+  24 | float deltaSeconds
+  28 | float nearPlane
+  32 | float[16] view
+  96 | float[16] projection
+  160 | float[6] viewport
+  184 | float[3] camera
+  196 | float reserved0
+  200 | uint32_t width
+  204 | uint32_t height
+struct WXL_Handle size=8 align=4
+  0 | uint32_t index
+  4 | uint32_t generation
+struct WXL_HostSharedChannel size=48 align=8
+  0 | uint32_t structSize
+  4 | uint32_t created
+  8 | uint64_t bytes
+  16 | void * base
+  24 | void * eventForX64
+  32 | void * eventForX86
+  40 | void * internal
+struct WXL_HostTerminalApi size=96 align=8
+  0 | uint32_t structSize
+  4 | uint32_t apiVersion
+  8 | int (*)(void) __attribute__((cdecl)) IsReady
+  16 | int (*)(void) __attribute__((cdecl)) EnsureReady
+  24 | uint32_t (*)(void) __attribute__((cdecl)) GetEnginePid
+  32 | const char *(*)(void) __attribute__((cdecl)) GetHostDir
+  40 | int (*)(uint16_t, const void *, uint32_t) __attribute__((cdecl)) Post
+  48 | uint32_t (*)(uint16_t, const void *, uint32_t, void *, uint32_t, uint32_t *, void *, uint32_t, uint32_t *, uint32_t) __attribute__((cdecl)) CallCopy
+  56 | int (*)(uint16_t, WXL_HostTerminalMessageFn, void *) __attribute__((cdecl)) OnMessage
+  64 | int (*)(const char *, const char *, uint32_t, char *, uint32_t) __attribute__((cdecl)) LoadPlugin
+  72 | int (*)(const char *, const char *) __attribute__((cdecl)) UpdatePluginSettings
+  80 | int (*)(const char *, const char *, uint64_t, WXL_HostSharedChannel *) __attribute__((cdecl)) OpenSharedChannel
+  88 | void (*)(WXL_HostSharedChannel *) __attribute__((cdecl)) CloseSharedChannel
+struct WXL_ItemGeoModify size=12 align=4
+  0 | uint32_t geosetType
+  4 | uint32_t original
+  8 | uint32_t replacement
+struct WXL_LegacyLook size=20 align=4
+  0 | uint8_t[5] bytes
+  5 | uint8_t[5] exact
+  10 | uint8_t[2] padding
+  12 | uint32_t namedOptions
+  16 | uint32_t matchedOptions
+struct WXL_LightApi size=144 align=8
+  0 | uint32_t structSize
+  4 | uint32_t apiVersion
+  8 | int (*)(void) __attribute__((cdecl)) StatusLoaded
+  16 | int (*)(void) __attribute__((cdecl)) StatusFailed
+  24 | const char *(*)(void) __attribute__((cdecl)) StatusError
+  32 | void (*)(uint32_t *, uint32_t *, uint32_t *, uint32_t *) __attribute__((cdecl)) StatusCounts
+  40 | int (*)(int, const float *, float, WXL_LightState *) __attribute__((cdecl)) Evaluate
+  48 | int (*)(WXL_LightState *) __attribute__((cdecl)) Current
+  56 | void (*)(int) __attribute__((cdecl)) SetMapOverride
+  64 | int (*)(void) __attribute__((cdecl)) MapOverride
+  72 | void (*)(float) __attribute__((cdecl)) SetTimeOverride
+  80 | float (*)(void) __attribute__((cdecl)) TimeOverride
+  88 | float (*)(void) __attribute__((cdecl)) WorldTimeHalfMinutes
+  96 | int (*)(uint32_t, float, WXL_LightState *) __attribute__((cdecl)) EvaluateParams
+  104 | uint32_t (*)(int, const float *, float, WXL_ZoneLightHit *, uint32_t) __attribute__((cdecl)) ZoneLightsAt
+  112 | uint32_t (*)(int, uint32_t *, uint32_t) __attribute__((cdecl)) ZoneLightIds
+  120 | uint32_t (*)(WXL_LightRow *, uint32_t) __attribute__((cdecl)) LightRows
+  128 | uint32_t (*)(WXL_LightParamsRow *, uint32_t) __attribute__((cdecl)) ParamsRows
+  136 | uint32_t (*)(WXL_LightSkyboxRow *, uint32_t) __attribute__((cdecl)) SkyboxRows
+struct WXL_LightParamsRow size=40 align=4
+  0 | uint32_t id
+  4 | uint32_t highlightSky
+  8 | uint32_t lightSkyboxId
+  12 | uint32_t cloudTypeId
+  16 | uint32_t flags
+  20 | float glow
+  24 | float waterShallowAlpha
+  28 | float waterDeepAlpha
+  32 | float oceanShallowAlpha
+  36 | float oceanDeepAlpha
+struct WXL_LightRgb size=12 align=4
+  0 | float r
+  4 | float g
+  8 | float b
+struct WXL_LightRow size=60 align=4
+  0 | uint32_t id
+  4 | int32_t continentId
+  8 | float[3] gameCoords
+  20 | float falloffStart
+  24 | float falloffEnd
+  28 | uint32_t[8] paramsIds
+struct WXL_LightSkyboxRow size=32 align=8
+  0 | uint32_t id
+  8 | const char * name
+  16 | uint32_t flags
+  20 | uint32_t skyboxFdid
+  24 | uint32_t celestialSkyboxFdid
+struct WXL_LightState size=492 align=4
+  0 | int valid
+  4 | uint32_t lightId
+  8 | uint32_t paramsId
+  12 | struct WXL_LightRgb direct
+  12 |   float r
+  16 |   float g
+  20 |   float b
+  24 | struct WXL_LightRgb ambient
+  24 |   float r
+  28 |   float g
+  32 |   float b
+  36 | struct WXL_LightRgb skyTop
+  36 |   float r
+  40 |   float g
+  44 |   float b
+  48 | struct WXL_LightRgb skyMiddle
+  48 |   float r
+  52 |   float g
+  56 |   float b
+  60 | struct WXL_LightRgb skyBand1
+  60 |   float r
+  64 |   float g
+  68 |   float b
+  72 | struct WXL_LightRgb skyBand2
+  72 |   float r
+  76 |   float g
+  80 |   float b
+  84 | struct WXL_LightRgb skySmog
+  84 |   float r
+  88 |   float g
+  92 |   float b
+  96 | struct WXL_LightRgb skyFog
+  96 |   float r
+  100 |   float g
+  104 |   float b
+  108 | struct WXL_LightRgb sunColor
+  108 |   float r
+  112 |   float g
+  116 |   float b
+  120 | struct WXL_LightRgb cloudSunColor
+  120 |   float r
+  124 |   float g
+  128 |   float b
+  132 | struct WXL_LightRgb cloudEmissive
+  132 |   float r
+  136 |   float g
+  140 |   float b
+  144 | struct WXL_LightRgb cloudLayer1Ambient
+  144 |   float r
+  148 |   float g
+  152 |   float b
+  156 | struct WXL_LightRgb cloudLayer2Ambient
+  156 |   float r
+  160 |   float g
+  164 |   float b
+  168 | struct WXL_LightRgb oceanClose
+  168 |   float r
+  172 |   float g
+  176 |   float b
+  180 | struct WXL_LightRgb oceanFar
+  180 |   float r
+  184 |   float g
+  188 |   float b
+  192 | struct WXL_LightRgb riverClose
+  192 |   float r
+  196 |   float g
+  200 |   float b
+  204 | struct WXL_LightRgb riverFar
+  204 |   float r
+  208 |   float g
+  212 |   float b
+  216 | struct WXL_LightRgb horizonAmbient
+  216 |   float r
+  220 |   float g
+  224 |   float b
+  228 | struct WXL_LightRgb groundAmbient
+  228 |   float r
+  232 |   float g
+  236 |   float b
+  240 | struct WXL_LightRgb endFogColor
+  240 |   float r
+  244 |   float g
+  248 |   float b
+  252 | struct WXL_LightRgb sunFogColor
+  252 |   float r
+  256 |   float g
+  260 |   float b
+  264 | struct WXL_LightRgb fogHeightColor
+  264 |   float r
+  268 |   float g
+  272 |   float b
+  276 | struct WXL_LightRgb endFogHeightColor
+  276 |   float r
+  280 |   float g
+  284 |   float b
+  288 | float shadowOpacity
+  292 | float fogEnd
+  296 | float fogScaler
+  300 | float fogDensity
+  304 | float fogHeight
+  308 | float fogHeightScaler
+  312 | float fogHeightDensity
+  316 | float fogZScalar
+  320 | float mainFogStartDist
+  324 | float mainFogEndDist
+  328 | float sunFogAngle
+  332 | float sunFogStrength
+  336 | float cloudDensity
+  340 | float endFogColorDistance
+  344 | float fogStartOffset
+  348 | float[4] fogHeightCoefficients
+  364 | float[4] mainFogCoefficients
+  380 | float[4] heightDensityFogCoeff
+  396 | uint32_t colorGradingFdid
+  400 | uint32_t darkerColorGradingFdid
+  404 | uint32_t lightSkyboxId
+  408 | uint32_t cloudTypeId
+  412 | uint32_t paramsFlags
+  416 | float glow
+  420 | float highlightSky
+  424 | float waterShallowAlpha
+  428 | float waterDeepAlpha
+  432 | float oceanShallowAlpha
+  436 | float oceanDeepAlpha
+  440 | float sunPolar
+  444 | float sunAzimuth
+  448 | float sunAttenuationStart
+  452 | float sunAttenuationEnd
+  456 | float[3] overrideSunPosition
+  468 | float[3] overrideCelestialSphere
+  480 | uint32_t skyboxFdid
+  484 | uint32_t celestialSkyboxFdid
+  488 | uint32_t skyboxFlags
+struct WXL_LookChoice size=8 align=4
+  0 | uint32_t optionId
+  4 | uint32_t choiceId
+struct WXL_LookEntry size=16 align=4
+  0 | uint32_t optionId
+  4 | uint32_t choiceId
+  8 | uint32_t fate
+  12 | uint32_t shownChoice
+struct WXL_LookExtras size=88 align=8
+  0 | uint32_t[11] elements
+  44 | uint32_t missingRows
+  48 | const WXL_BoneSet * boneSets
+  56 | uint32_t boneSetCount
+  64 | const WXL_ItemGeoModify * itemGeoModifies
+  72 | uint32_t itemGeoModifyCount
+  76 | uint32_t condModelCreatureModelDataId
+  80 | uint32_t condModelFileDataId
+struct WXL_LookState size=36 align=4
+  0 | uint32_t revision
+  4 | uint32_t shownRevision
+  8 | uint32_t flags
+  12 | uint32_t setCount
+  16 | uint32_t keptCount
+  20 | uint32_t chrModel
+  24 | uint32_t race
+  28 | uint32_t sex
+  32 | uint32_t classId
+struct WXL_LuaApi size=136 align=8
+  0 | uint32_t structSize
+  4 | uint32_t apiVersion
+  8 | int (*)(const char *, WXL_LuaFunction) __attribute__((cdecl)) RegisterFunction
+  16 | int (*)(const WXL_SettingsSet *) __attribute__((cdecl)) RegisterSettings
+  24 | int (*)(void *) __attribute__((cdecl)) ArgCount
+  32 | int (*)(void *, int) __attribute__((cdecl)) Type
+  40 | double (*)(void *, int) __attribute__((cdecl)) ToNumber
+  48 | const char *(*)(void *, int) __attribute__((cdecl)) ToString
+  56 | int (*)(void *, int) __attribute__((cdecl)) ToBoolean
+  64 | void (*)(void *) __attribute__((cdecl)) PushNil
+  72 | void (*)(void *, double) __attribute__((cdecl)) PushNumber
+  80 | void (*)(void *, const char *) __attribute__((cdecl)) PushString
+  88 | void (*)(void *, int) __attribute__((cdecl)) PushBoolean
+  96 | void (*)(void *) __attribute__((cdecl)) NewTable
+  104 | void (*)(void *, const char *, double) __attribute__((cdecl)) SetFieldNumber
+  112 | void (*)(void *, const char *, const char *) __attribute__((cdecl)) SetFieldString
+  120 | void (*)(void *, const char *, int) __attribute__((cdecl)) SetFieldBoolean
+  128 | void (*)(void *, const char *) __attribute__((cdecl)) Error
+struct WXL_MapLightApi size=80 align=8
+  0 | uint32_t structSize
+  4 | uint32_t apiVersion
+  8 | uint32_t (*)(const float *, const float *, WXL_MapLightRows *, uint32_t, uint32_t *) __attribute__((cdecl)) LightsInBox
+  16 | float (*)(void) __attribute__((cdecl)) ColourScale
+  24 | uint32_t (*)(void) __attribute__((cdecl)) Generation
+  32 | uint32_t (*)(void) __attribute__((cdecl)) ColourStamp
+  40 | uint32_t (*)(void) __attribute__((cdecl)) LightCount
+  48 | uint32_t (*)(const float *, const float *, WXL_MapLightRows *, uint32_t, uint32_t *) __attribute__((cdecl)) LightsInChunk
+  56 | uint32_t (*)(const float *, float, const float *, WXL_MapLightRows *, uint32_t, uint32_t *) __attribute__((cdecl)) LightsNear
+  64 | uint32_t (*)(WXL_MapLightRows *, uint32_t, uint32_t *) __attribute__((cdecl)) SharedLights
+  72 | uint32_t (*)(const float *, WXL_MapLightLamp *, uint32_t, uint32_t *) __attribute__((cdecl)) Lamps
+struct WXL_MapLightLamp size=80 align=4
+  0 | float[3] position
+  12 | float end
+  16 | float[3] colour
+  28 | float start
+  32 | float constant
+  36 | float linear
+  40 | float quadratic
+  44 | uint32_t flags
+  48 | float[3] direction
+  60 | float cosInner
+  64 | float cosOuter
+  68 | uint32_t id
+  72 | uint32_t[2] reserved
+struct WXL_MapLightRows size=64 align=4
+  0 | float[3] position
+  12 | float endWindow
+  16 | float[3] colour
+  28 | float cosInner
+  32 | float constant
+  36 | float linear
+  40 | float quadratic
+  44 | float reserved
+  48 | float[3] direction
+  60 | float cosOuter
+struct WXL_ModelDataApi size=56 align=8
+  0 | uint32_t structSize
+  4 | uint32_t apiVersion
+  8 | int (*)(void) __attribute__((cdecl)) Loaded
+  16 | const char *(*)(void) __attribute__((cdecl)) Error
+  24 | uint32_t (*)(void) __attribute__((cdecl)) RowCount
+  32 | uint32_t (*)(const char *) __attribute__((cdecl)) FileDataIdForPath
+  40 | int (*)(uint32_t, WXL_ModelFileData *) __attribute__((cdecl)) Lookup
+  48 | int (*)(const char *, WXL_ModelFileData *) __attribute__((cdecl)) LookupByPath
+struct WXL_ModelFileData size=40 align=4
+  0 | uint32_t fileDataId
+  4 | uint32_t flags
+  8 | uint32_t lodCount
+  12 | uint32_t modelResourcesId
+  16 | float[6] geoBox
+struct WXL_NetApi size=48 align=8
+  0 | uint32_t structSize
+  4 | uint32_t apiVersion
+  8 | uint32_t (*)(void) __attribute__((cdecl)) FirstOpcode
+  16 | int (*)(uint32_t, WXL_NetHandler, void *) __attribute__((cdecl)) SetHandler
+  24 | int (*)(uint32_t) __attribute__((cdecl)) ClearHandler
+  32 | int (*)(void) __attribute__((cdecl)) Connected
+  40 | int (*)(uint32_t, const void *, uint32_t) __attribute__((cdecl)) Send
+struct WXL_ObjectsApi size=40 align=8
+  0 | uint32_t structSize
+  4 | uint32_t apiVersion
+  8 | int (*)(uint64_t, WXL_Handle *) __attribute__((cdecl)) FromGuid
+  16 | int (*)(void *, WXL_Handle *) __attribute__((cdecl)) FromPointer
+  24 | int (*)(WXL_Handle, uint32_t, void **) __attribute__((cdecl)) Resolve
+  32 | int (*)(WXL_Handle, uint64_t *) __attribute__((cdecl)) Guid
+struct WXL_OcclusionChannelStats size=16 align=4
+  0 | uint32_t tested
+  4 | uint32_t hidden
+  8 | uint32_t verified
+  12 | uint32_t missed
+struct WXL_OcclusionStats size=152 align=4
+  0 | uint32_t structSize
+  4 | uint32_t status
+  8 | uint32_t frame
+  12 | uint32_t snapshotAge
+  16 | uint32_t width
+  20 | uint32_t height
+  24 | uint32_t occludingTexels
+  28 | uint32_t pendingReadbacks
+  32 | uint32_t pendingQueries
+  36 | uint32_t snapshotsTaken
+  40 | uint32_t snapshotsDropped
+  44 | float buildMicroseconds
+  48 | float captureMicroseconds
+  52 | float readbackMicroseconds
+  56 | WXL_OcclusionChannelStats[4] channels
+  120 | float[4] gpuMilliseconds
+  136 | uint32_t[4] gpuReadings
+struct WXL_PluginInfo size=32 align=8
+  0 | uint32_t structSize
+  4 | uint32_t apiVersion
+  8 | const char * name
+  16 | uint32_t pluginVersion
+  20 | uint32_t clientBuild
+  24 | uint32_t sdkVersion
+struct WXL_ProfilesApi size=56 align=8
+  0 | uint32_t structSize
+  4 | uint32_t apiVersion
+  8 | int (*)(const char *) __attribute__((cdecl)) ValidName
+  16 | int (*)(const char *) __attribute__((cdecl)) Save
+  24 | int (*)(const char *) __attribute__((cdecl)) Load
+  32 | int (*)(const char *) __attribute__((cdecl)) Delete
+  40 | int (*)(WXL_ProfileVisitFn, void *) __attribute__((cdecl)) List
+  48 | const char *(*)(void) __attribute__((cdecl)) Current
+struct WXL_ProgressApi size=40 align=8
+  0 | uint32_t structSize
+  4 | uint32_t apiVersion
+  8 | int (*)(const WXL_ProgressDesc *, WXL_ProgressHandle *) __attribute__((cdecl)) Open
+  16 | void (*)(WXL_ProgressHandle, uint32_t, uint32_t, const char *) __attribute__((cdecl)) Update
+  24 | int (*)(WXL_ProgressHandle) __attribute__((cdecl)) IsCancelled
+  32 | void (*)(WXL_ProgressHandle) __attribute__((cdecl)) Close
+struct WXL_ProgressDesc size=40 align=8
+  0 | uint32_t structSize
+  4 | uint32_t flags
+  8 | const char * titleUtf8
+  16 | const char * messageUtf8
+  24 | const char * cancelLabelUtf8
+  32 | uint32_t total
+struct WXL_ProgressHandle size=8 align=8
+  0 | uint64_t id
+struct WXL_Recipe size=80 align=8
+  0 | uint32_t modelFileDataId
+  4 | uint32_t skeletonFileDataId
+  8 | uint32_t textureLayoutId
+  16 | const uint16_t * geosets
+  24 | uint32_t geosetCount
+  32 | const WXL_TextureLayer * layers
+  40 | uint32_t layerCount
+  48 | const WXL_AttachedModel * attached
+  56 | uint32_t attachedCount
+  64 | const uint16_t * governedGeosets
+  72 | uint32_t governedCount
+struct WXL_RuleVerdict size=16 align=4
+  0 | uint32_t rule
+  4 | uint32_t ofOption
+  8 | uint32_t requirementId
+  12 | uint32_t neededOptionId
+struct WXL_RuledChoice size=24 align=4
+  0 | uint32_t optionId
+  4 | uint32_t choiceId
+  8 | struct WXL_RuleVerdict verdict
+  8 |   uint32_t rule
+  12 |   uint32_t ofOption
+  16 |   uint32_t requirementId
+  20 |   uint32_t neededOptionId
+struct WXL_SceneApi size=72 align=8
+  0 | uint32_t structSize
+  4 | uint32_t apiVersion
+  8 | uint32_t (*)(WXL_SceneFrame *) __attribute__((cdecl)) GetFrame
+  16 | void *(*)(void) __attribute__((cdecl)) GetDepthTexture
+  24 | void *(*)(void) __attribute__((cdecl)) GetNormalTexture
+  32 | uint32_t (*)(void) __attribute__((cdecl)) CaptureNormals
+  40 | float (*)(float) __attribute__((cdecl)) LinearizeDepth
+  48 | uint32_t (*)(float, float, float, float *) __attribute__((cdecl)) ViewPosition
+  56 | void (*)(uint32_t) __attribute__((cdecl)) SetHorizonBudget
+  64 | uint32_t (*)(void) __attribute__((cdecl)) GetHorizonBudget
+struct WXL_SceneFogApi size=16 align=8
+  0 | uint32_t structSize
+  4 | uint32_t apiVersion
+  8 | uint32_t (*)(WXL_SceneFogState *) __attribute__((cdecl)) GetState
+struct WXL_SceneFogState size=440 align=4
+  0 | uint32_t structSize
+  4 | uint32_t active
+  8 | uint32_t frame
+  12 | uint32_t paramsId
+  16 | float opaqueDistance
+  20 | float density
+  24 | float farClip
+  28 | float viewDistance
+  32 | float viewFogStart
+  36 | float viewFogEnd
+  40 | uint32_t colourValid
+  44 | float[3] colour
+  56 | uint32_t rampValid
+  60 | float[4] rampRow
+  76 | uint32_t recordValid
+  80 | float[14][4] record
+  304 | uint32_t lightHeld
+  308 | float[3] ambient
+  320 | float[3] direct
+  332 | uint32_t viewValid
+  336 | float[3][4] toView
+  384 | float[3][4] toWorld
+  432 | uint32_t viewCut
+  436 | float clientFarClip
+struct WXL_SceneFrame size=96 align=4
+  0 | uint32_t structSize
+  4 | uint32_t status
+  8 | uint32_t valid
+  12 | uint32_t stage
+  16 | uint32_t frame
+  20 | uint32_t generation
+  24 | uint32_t width
+  28 | uint32_t height
+  32 | uint32_t normalWidth
+  36 | uint32_t normalHeight
+  40 | uint32_t normalsReady
+  44 | uint32_t reserved
+  48 | float xScale
+  52 | float yScale
+  56 | float projA
+  60 | float projB
+  64 | float zMin
+  68 | float zMax
+  72 | float nearZ
+  76 | float farZ
+  80 | float[4] viewport
+struct WXL_SceneOcclusionApi size=72 align=8
+  0 | uint32_t structSize
+  4 | uint32_t apiVersion
+  8 | uint32_t (*)(const float *, const float *) __attribute__((cdecl)) BeginFrame
+  16 | uint32_t (*)(const float *, const float *, uint32_t, uint32_t) __attribute__((cdecl)) TestBox
+  24 | void (*)(const float *, uint32_t) __attribute__((cdecl)) Exclude
+  32 | uint32_t (*)(uint32_t, uint32_t *, uint32_t) __attribute__((cdecl)) TakeMissed
+  40 | uint32_t (*)(WXL_OcclusionStats *, uint32_t) __attribute__((cdecl)) GetStats
+  48 | void (*)(const float *, const float *, uint32_t) __attribute__((cdecl)) DebugBox
+  56 | void (*)(uint32_t) __attribute__((cdecl)) GpuTimerBegin
+  64 | void (*)(uint32_t) __attribute__((cdecl)) GpuTimerEnd
+struct WXL_SettingDecl size=80 align=8
+  0 | uint32_t structSize
+  8 | const char * section
+  16 | const char * key
+  24 | uint32_t kind
+  32 | const char * value
+  40 | const char * doc
+  48 | double min
+  56 | double max
+  64 | double step
+  72 | const char * ui
+struct WXL_SettingValue size=24 align=8
+  0 | int32_t type
+  4 | int32_t boolean
+  8 | double number
+  16 | const char * string
+struct WXL_SettingsApi size=48 align=8
+  0 | uint32_t structSize
+  4 | uint32_t apiVersion
+  8 | int (*)(const WXL_SettingDecl *, uint32_t) __attribute__((cdecl)) Declare
+  16 | int (*)(const char *, char *, uint32_t, uint32_t *) __attribute__((cdecl)) Get
+  24 | int (*)(const char *, const char *) __attribute__((cdecl)) Set
+  32 | int (*)(WXL_SettingVisitFn, void *) __attribute__((cdecl)) Visit
+  40 | int (*)(const char *, const char *, const char *) __attribute__((cdecl)) SetOf
+struct WXL_SettingsSet size=80 align=8
+  0 | uint32_t structSize
+  8 | const char * name
+  16 | void * user
+  24 | const char *const * keys
+  32 | uint32_t keyCount
+  40 | int (*)(void *, const char *, WXL_SettingValue *) __attribute__((cdecl)) Get
+  48 | int (*)(void *, const char *, const WXL_SettingValue *) __attribute__((cdecl)) Set
+  56 | int (*)(void *, const char *) __attribute__((cdecl)) ApplyPreset
+  64 | int (*)(void *) __attribute__((cdecl)) Save
+  72 | int (*)(void *) __attribute__((cdecl)) IsAvailable
+struct WXL_SoundApi size=32 align=8
+  0 | uint32_t structSize
+  4 | uint32_t apiVersion
+  8 | int (*)(int32_t, WXL_SoundKitInfo *) __attribute__((cdecl)) KitInfo
+  16 | const char *(*)(int32_t, int32_t) __attribute__((cdecl)) KitFile
+  24 | uint32_t (*)(void) __attribute__((cdecl)) ServedKits
+struct WXL_SoundKitInfo size=32 align=4
+  0 | uint32_t structSize
+  4 | int32_t source
+  8 | int32_t numFiles
+  12 | uint32_t flags
+  16 | float volume
+  20 | float minDistance
+  24 | float distanceCutoff
+  28 | uint32_t soundType
+struct WXL_StorageApi size=32 align=8
+  0 | uint32_t structSize
+  4 | uint32_t apiVersion
+  8 | void (*)(WXL_ProvideFn) __attribute__((cdecl)) RegisterClientProvider
+  16 | void (*)(const char *, WXL_TransformFn) __attribute__((cdecl)) RegisterClientTransform
+  24 | void (*)(WXL_RedirectFn) __attribute__((cdecl)) RegisterClientRedirect
+struct WXL_TextureLayer size=20 align=4
+  0 | uint32_t textureType
+  4 | uint32_t layer
+  8 | uint32_t blendMode
+  12 | uint32_t sectionMask
+  16 | uint32_t materialResourceId
+struct WXL_TextureSection size=24 align=4
+  0 | uint32_t sectionType
+  4 | uint32_t x
+  8 | uint32_t y
+  12 | uint32_t width
+  16 | uint32_t height
+  20 | uint32_t overlapMask
+struct WXL_ZoneLightHit size=16 align=4
+  0 | uint32_t zoneId
+  4 | uint32_t lightId
+  8 | uint32_t paramsId
+  12 | float depth
+struct wxl::events::BlpLoadArgs size=16 align=8
+  0 | const char * name
+  8 | void * handle
+struct wxl::events::ChatMessageArgs size=56 align=8
+  0 | int32_t type
+  8 | const char * text
+  16 | const char * senderName
+  24 | uint64_t senderGuid
+  32 | struct WXL_Handle sender
+  32 |   uint32_t index
+  36 |   uint32_t generation
+  40 | const char * channelName
+  48 | uint32_t zoneChannelId
+  52 | uint32_t lineId
+struct wxl::events::DeviceResetArgs size=16 align=8
+  0 | void * device
+  8 | void * params
+struct wxl::events::DoodadSpawnArgs size=8 align=8
+  0 | void * doodad
+struct wxl::events::EndSceneArgs size=8 align=8
+  0 | void * device
+struct wxl::events::ExtensionsLoadedArgs size=4 align=4
+  0 | uint32_t loaded
+struct wxl::events::FrameArgs size=8 align=8
+  0 | void * device
+struct wxl::events::InputArgs size=32 align=8
+  0 | uint32_t message
+  8 | uintptr_t wparam
+  16 | uintptr_t lparam
+  24 | _Bool * handled
+struct wxl::events::ItemSlotChangeArgs size=24 align=8
+  0 | void * charModelObj
+  8 | uint32_t modelSlot
+  16 | void * itemDataPtr
+struct wxl::events::ItemSlotClearArgs size=16 align=8
+  0 | void * charModelObj
+  8 | uint32_t equipSlotWow
+struct wxl::events::LiquidRenderArgs size=24 align=8
+  0 | void * bank
+  8 | void * transform
+  16 | int passType
+  20 | uint32_t instanceCount
+struct wxl::events::ObjectDestroyArgs size=16 align=8
+  0 | void * packet
+  8 | int opcode
+struct wxl::events::ObjectLifeArgs size=32 align=8
+  0 | struct WXL_Handle object
+  0 |   uint32_t index
+  4 |   uint32_t generation
+  8 | uint64_t guid
+  16 | uint32_t typeMask
+  24 | void * pointer
+struct wxl::events::ObjectUpdateArgs size=16 align=8
+  0 | void * packet
+  8 | int opcode
+struct wxl::events::SettingChangedArgs size=24 align=8
+  0 | const char * extension
+  8 | const char * key
+  16 | const char * value
+struct wxl::events::SoundPlayArgs size=8 align=8
+  0 | void * scriptState
+struct wxl::events::TargetChangedArgs size=8 align=8
+  0 | void * scriptState
+struct wxl::events::TextureUploadArgs size=16 align=8
+  0 | void * texture
+  8 | uint32_t width
+  12 | uint32_t height
+struct wxl::events::UnitDamageArgs size=72 align=8
+  0 | struct WXL_Handle source
+  0 |   uint32_t index
+  4 |   uint32_t generation
+  8 | struct WXL_Handle target
+  8 |   uint32_t index
+  12 |   uint32_t generation
+  16 | uint64_t sourceGuid
+  24 | uint64_t targetGuid
+  32 | DamageKind kind
+  36 | int32_t spellId
+  40 | int32_t amount
+  44 | int32_t overkill
+  48 | uint32_t schoolMask
+  52 | int32_t absorbed
+  56 | int32_t resisted
+  60 | int32_t blocked
+  64 | uint32_t environment
+  68 | _Bool critical
+struct wxl::events::UnitDeathArgs size=16 align=8
+  0 | struct WXL_Handle unit
+  0 |   uint32_t index
+  4 |   uint32_t generation
+  8 | uint64_t guid
+struct wxl::events::UnitNameArgs size=24 align=8
+  0 | struct WXL_Handle unit
+  0 |   uint32_t index
+  4 |   uint32_t generation
+  8 | uint64_t guid
+  16 | const char * name
+struct wxl::events::UpdateArgs size=8 align=4
+  0 | float dt
+  4 | uint32_t timeMs
+struct wxl::events::WmoGroupLoadArgs size=8 align=8
+  0 | void * group
+struct wxl::events::WmoRootLoadArgs size=8 align=8
+  0 | void * root
+struct wxl::events::WorldClickArgs size=40 align=8
+  0 | uint32_t message
+  4 | int hitType
+  8 | float x
+  12 | float y
+  16 | float z
+  24 | void * objLo
+  32 | void * objHi
+struct wxl::events::WorldEnterArgs size=4 align=4
+  0 | uint32_t mapId
+struct wxl::events::WorldLeaveArgs size=4 align=4
+  0 | uint32_t mapId
+struct wxl::events::WorldRenderArgs size=8 align=8
+  0 | void * device
+struct wxl::events::WorldRenderEndArgs size=8 align=8
+  0 | void * device
+struct wxl::events::WorldSceneEndArgs size=16 align=8
+  0 | void * device
+  8 | void * sceneDepth

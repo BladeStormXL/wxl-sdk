@@ -137,11 +137,14 @@ namespace
         return std::regex_search(json, std::regex(std::string("\"") + name + "\"\\s*:\\s*true"));
     }
 
+    /// The hook points are the 32-bit client's.
     void KnownHookPoints()
     {
+#if defined(WXL_ARCH_X86)
 #define WXL_HOOK_POINT_NAME(name) fake::g_points.insert(name);
 #include "wxl/HookPoints.def"
 #undef WXL_HOOK_POINT_NAME
+#endif
     }
 
     void List(const char* what, const std::vector<std::string>& items)
@@ -180,6 +183,9 @@ int main(int argc, char** argv)
     char abi[32];
     std::snprintf(abi, sizeof abi, "%d.%d", WXL_SDK_VERSION_MAJOR, WXL_SDK_VERSION_MINOR);
     CHECK(StringMember(manifest, "abi") == abi);
+    // The DLL's architecture, which the core reads before it loads it: absent means x86.
+    const std::string arch = StringMember(manifest, "arch");
+    CHECK((arch.empty() ? std::string("x86") : arch) == wxl::kArch);
     const std::string id      = StringMember(manifest, "id");
     const std::string version = StringMember(manifest, "version");
     const std::string load = StringMember(manifest, "load");

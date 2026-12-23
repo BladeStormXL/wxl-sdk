@@ -16,6 +16,9 @@ set(WXL_WOW_EXE "$ENV{WXL_WOW_EXE}" CACHE FILEPATH "A stock Wow.exe 12340 (read 
 # without a Wow.exe.
 function(wxl_add_stock_test name)
     cmake_parse_arguments(PARSE_ARGV 1 arg "" "" "SOURCES;LINK")
+    if(NOT TARGET WarcraftXL::offsets)
+        message(FATAL_ERROR "wxl_add_stock_test(${name}): the stock Wow.exe is a 32-bit image; this is an x86 test only")
+    endif()
     add_executable(${name} ${arg_SOURCES} "${_WXL_STOCK_DIR}/StockImage.cpp")
     target_include_directories(${name} PRIVATE "${_WXL_STOCK_DIR}")
     target_link_libraries(${name} PRIVATE WarcraftXL::offsets ${arg_LINK})

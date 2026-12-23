@@ -21,6 +21,10 @@ With clang for mingw-w64 (llvm-mingw) and Ninja, from Linux or from Git for Wind
 ./build.sh --test
 ```
 
+The default target is x86, for the 32-bit client. `./build.sh --arch x64 --test` builds the part of the SDK that holds
+no hook, no patch and no client address for a 64-bit host, in `build/x64`: the same extension source then gives an x86
+DLL and an x64 DLL, and each `wxl.json` says which in `extension.arch`.
+
 Documentation: wxl_docs/sdk
 
 ## Support
