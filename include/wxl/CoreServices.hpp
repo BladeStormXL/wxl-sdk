@@ -4,9 +4,11 @@
 #pragma once
 
 #include "wxl/Service.hpp"
+#include "wxl/abi/Files.h"
 #include "wxl/abi/GraphicsDevice.h"
 #include "wxl/abi/Interface.h"
 #include "wxl/abi/Lua.h"
+#include "wxl/abi/LuaValues.h"
 #include "wxl/abi/Net.h"
 #include "wxl/abi/Objects.h"
 #include "wxl/abi/Profiles.h"
@@ -25,10 +27,12 @@ namespace wxl
         static constexpr uint32_t    kVersion = version;                                           \
     };
     WXL_DETAIL_CORE_SERVICE(WXL_StorageApi, "wxl.storage", WXL_STORAGE_API_VERSION)
+    WXL_DETAIL_CORE_SERVICE(WXL_FilesApi, WXL_FILES_API_NAME, WXL_FILES_API_VERSION)
     WXL_DETAIL_CORE_SERVICE(WXL_ObjectsApi, WXL_OBJECTS_API_NAME, WXL_OBJECTS_API_VERSION)
     WXL_DETAIL_CORE_SERVICE(WXL_SettingsApi, WXL_SETTINGS_API_NAME, WXL_SETTINGS_API_VERSION)
     WXL_DETAIL_CORE_SERVICE(WXL_ProfilesApi, WXL_PROFILES_API_NAME, WXL_PROFILES_API_VERSION)
     WXL_DETAIL_CORE_SERVICE(WXL_LuaApi, WXL_LUA_API_NAME, WXL_LUA_API_VERSION)
+    WXL_DETAIL_CORE_SERVICE(WXL_LuaValuesApi, WXL_LUA_VALUES_API_NAME, WXL_LUA_VALUES_API_VERSION)
     WXL_DETAIL_CORE_SERVICE(WXL_InterfaceApi, WXL_INTERFACE_API_NAME, WXL_INTERFACE_API_VERSION)
     WXL_DETAIL_CORE_SERVICE(WXL_GraphicsDeviceApi, WXL_GRAPHICS_DEVICE_API_NAME, WXL_GRAPHICS_DEVICE_API_VERSION)
     WXL_DETAIL_CORE_SERVICE(WXL_NetApi, WXL_NET_API_NAME, WXL_NET_API_VERSION)

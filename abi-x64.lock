@@ -163,6 +163,8 @@ define WXL_E_UNSUPPORTED 3
 define WXL_E_WRONG_KIND 4
 define WXL_FDID_API_NAME "wxl.fdid"
 define WXL_FDID_API_VERSION 1
+define WXL_FILES_API_NAME "wxl.files"
+define WXL_FILES_API_VERSION 1
 define WXL_GRAPHICS_DEVICE_API_NAME "wxl.graphics.device"
 define WXL_GRAPHICS_DEVICE_API_VERSION 2
 define WXL_GX_NATIVE_API_MIN_VERSION 1
@@ -195,6 +197,9 @@ define WXL_LOOK_MAX_CHOICES 64
 define WXL_LOOK_SUBJECT_CREATION 0ull
 define WXL_LUA_API_NAME "wxl.lua"
 define WXL_LUA_API_VERSION 1
+define WXL_LUA_VALUES_API_NAME "wxl.lua-values"
+define WXL_LUA_VALUES_API_VERSION 1
+define WXL_LUA_VALUES_MAX_DEPTH 64
 define WXL_MAP_LIGHT_API_NAME "wxl.maplight"
 define WXL_MAP_LIGHT_API_VERSION 1
 define WXL_MAP_LIGHT_SHARED_MAX 128u
@@ -2664,6 +2669,10 @@ struct WXL_FdidApi size=32 align=8
   8 | const char *(*)(uint32_t, uint32_t) __attribute__((cdecl)) ResolveMaterialTexture
   16 | const char *(*)(uint32_t) __attribute__((cdecl)) Name
   24 | int (*)(uint32_t, const char *, char *, uint32_t) __attribute__((cdecl)) NameOr
+struct WXL_FilesApi size=16 align=8
+  0 | uint32_t structSize
+  4 | uint32_t apiVersion
+  8 | int (*)(const char *, uint32_t, const WXL_ByteSink *) __attribute__((cdecl)) Read
 struct WXL_GivenChoice size=16 align=4
   0 | uint32_t optionId
   4 | uint32_t choiceId
@@ -3008,6 +3017,21 @@ struct WXL_LuaApi size=136 align=8
   112 | void (*)(void *, const char *, const char *) __attribute__((cdecl)) SetFieldString
   120 | void (*)(void *, const char *, int) __attribute__((cdecl)) SetFieldBoolean
   128 | void (*)(void *, const char *) __attribute__((cdecl)) Error
+struct WXL_LuaValue size=40 align=8
+  0 | int32_t type
+  4 | int32_t boolean
+  8 | double number
+  16 | const char * bytes
+  24 | uint32_t size
+  28 | uint32_t pairs
+  32 | uint32_t cut
+  36 | uint32_t reserved
+struct WXL_LuaValuesApi size=32 align=8
+  0 | uint32_t structSize
+  4 | uint32_t apiVersion
+  8 | int (*)(void *, int, uint32_t, uint32_t, const WXL_LuaValue **, uint32_t *) __attribute__((cdecl)) ReadValue
+  16 | int (*)(void *, const WXL_LuaValue *, uint32_t) __attribute__((cdecl)) PushValue
+  24 | int (*)(void *) __attribute__((cdecl)) IsSecure
 struct WXL_MapLightApi size=80 align=8
   0 | uint32_t structSize
   4 | uint32_t apiVersion
