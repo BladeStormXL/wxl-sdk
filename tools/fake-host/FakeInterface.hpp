@@ -10,6 +10,7 @@
 #include "wxl/abi/Interface.h"
 #include "wxl/abi/Lua.h"
 
+#include <cctype>
 #include <csetjmp>
 #include <cstdint>
 #include <cstdio>
@@ -207,9 +208,11 @@ namespace fake::ui
     // --- wxl.lua ---------------------------------------------------------------------------------------
     inline State& Of(void* state) { return *static_cast<State*>(state); }
 
+    /// One-based, or from the top when negative, as Lua's own indexes.
     inline const Value* At(void* state, int index)
     {
         const State& s = Of(state);
+        if (index < 0) index = int(s.stack.size()) + index + 1;
         return index >= 1 && size_t(index) <= s.stack.size() ? &s.stack[size_t(index) - 1] : nullptr;
     }
 
@@ -222,6 +225,7 @@ namespace fake::ui
                 f.fn = fn;
                 return 1;
             }
+        if (g_functions.size() == 256) return 0; // a full registry
         g_functions.push_back({ name, fn });
         Trace("lua", "function %s", name);
         return 1;
@@ -233,7 +237,8 @@ namespace fake::ui
         return 0;
     }
 
-    inline int __cdecl ArgCount(void* state) { return int(Of(state).args); }
+    /// The values on the function's stack, as lua_gettop: what it pushed is counted with its arguments.
+    inline int __cdecl ArgCount(void* state) { return int(Of(state).stack.size()); }
     inline int __cdecl Type(void* state, int index)
     {
         const Value* v = At(state, index);
@@ -248,6 +253,7 @@ namespace fake::ui
     inline const char* __cdecl ToString(void* state, int index)
     {
         State& s = Of(state);
+        if (index < 0) index = int(s.stack.size()) + index + 1;
         if (index < 1 || size_t(index) > s.stack.size()) return nullptr;
         Value& v = s.stack[size_t(index) - 1];
         if (v.type == 3) v.text = Show(v); // as Lua does, the number becomes its text
@@ -344,13 +350,21 @@ namespace fake::ui
     // --- wxl.interface ---------------------------------------------------------------------------------
     inline bool Screens(uint32_t where, uint32_t allowed) { return where && !(where & ~allowed); }
 
+    inline bool SameEvent(const std::string& a, const char* b)
+    {
+        size_t i = 0;
+        for (; i < a.size() && b[i]; ++i)
+            if (std::tolower(static_cast<unsigned char>(a[i])) != std::tolower(static_cast<unsigned char>(b[i]))) return false;
+        return i == a.size() && !b[i];
+    }
+
     inline int __cdecl AddEvent(const char* name, uint32_t where, WXL_InterfaceEvent* out)
     {
         if (!name || !*name || std::string(name).size() > WXL_INTERFACE_MAX_EVENT_NAME || !out ||
             !Screens(where, WXL_INTERFACE_GLUE | WXL_INTERFACE_GAME))
             return WXL_E_INVALID_ARGUMENT;
         for (size_t i = 0; i < g_events.size(); ++i)
-            if (g_events[i].name == name)
+            if (SameEvent(g_events[i].name, name)) // the client compares event names without case
             {
                 g_events[i].where |= where;
                 *out = WXL_InterfaceEvent(i + 1);
@@ -412,8 +426,8 @@ namespace fake::ui
 
     inline int __cdecl AddScript(const char* name, const char* source, uint32_t where, uint32_t when)
     {
-        if (!name || !*name || !source ||
-            !Screens(where, WXL_INTERFACE_GLUE | WXL_INTERFACE_GAME | WXL_INTERFACE_ADDON) ||
+        // An empty chunk name is taken, as the core takes it.
+        if (!name || !source || !Screens(where, WXL_INTERFACE_GLUE | WXL_INTERFACE_GAME | WXL_INTERFACE_ADDON) ||
             !Screens(when, WXL_INTERFACE_BEFORE_LOAD | WXL_INTERFACE_AFTER_LOAD))
             return WXL_E_INVALID_ARGUMENT;
         g_scripts.push_back({ name, source, where, when });

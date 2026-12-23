@@ -41,6 +41,19 @@ namespace
         lua.PushNumber(state, 2 * lua.ToNumber(state, 1));
         return 1;
     }
+
+    // WXL_Check_Stack(a, b): what the stack holds after one push, and what a negative index reads.
+    int g_countAfterPush = 0, g_typeOfTop = 0, g_typeUnder = 0, g_typeBelowAll = 0;
+    int __cdecl Stack(void* state)
+    {
+        const WXL_LuaApi& lua = fake::ui::g_luaApi;
+        lua.PushString(state, "pushed");
+        g_countAfterPush = lua.ArgCount(state);
+        g_typeOfTop      = lua.Type(state, -1);
+        g_typeUnder      = lua.Type(state, -2);
+        g_typeBelowAll   = lua.Type(state, -4);
+        return 0;
+    }
 }
 
 int main()
@@ -78,6 +91,7 @@ int main()
     CHECK(both && game && both.Id() != game.Id());
     CHECK(Logged("interface: event CHECK_BOTH declared for glue+game") && Logged("interface: event CHECK_GAME declared for game"));
     CHECK(ui->AddEvent("CHECK_BOTH", Interface::Glue).Id() == both.Id());
+    CHECK(ui->AddEvent("check_Both").Id() == both.Id()); // event names are compared without case
     CHECK(!both.Ready() && Code(both.Raise()) == Error::NotFound);
 
     fake::ui::Load(WXL_INTERFACE_GLUE);
@@ -153,6 +167,7 @@ int main()
     CHECK(ui->AddScript("after-addon", "", Interface::Addon, Interface::AfterLoad));
     CHECK(ui->AddScript("around-addon", "", Interface::Addon, Interface::BeforeLoad | Interface::AfterLoad));
     CHECK(Code(ui->AddScript(nullptr, "", Interface::Game)) == Error::InvalidArgument);
+    CHECK(ui->AddScript("", "", Interface::Game)); // an empty chunk name is taken
     CHECK(Code(ui->AddScript("x", nullptr, Interface::Game)) == Error::InvalidArgument);
     CHECK(Code(ui->AddScript("x", "", 0)) == Error::InvalidArgument);
     CHECK(Code(ui->AddScript("x", "", Interface::Game, 0)) == Error::InvalidArgument);
@@ -208,6 +223,18 @@ int main()
         CHECK(!fake::ui::Call("WXL_Check_Double", { fake::ui::String("x") }));
         CHECK(Logged("lua: WXL_Check_Double(\"x\") raised: a number is expected"));
         CHECK(!fake::ui::Call("WXL_Check_Missing"));
+        // The count is of the whole stack, and a negative index reads from the top, as in both hosts.
+        CHECK(fake::ui::g_luaApi.RegisterFunction("WXL_Check_Stack", &Stack) == 1);
+        CHECK(fake::ui::Call("WXL_Check_Stack", { fake::ui::Number(1), fake::ui::Boolean(true) }));
+        CHECK(g_countAfterPush == 3 && g_typeOfTop == 4 && g_typeUnder == 1 && g_typeBelowAll == -1);
+        // The registry holds 256 functions; a name it has is still replaced when it is full.
+        {
+            const size_t held = fake::ui::g_functions.size();
+            for (size_t i = held; i < 256; ++i)
+                CHECK(fake::ui::g_luaApi.RegisterFunction(("WXL_Check_Fill" + std::to_string(i)).c_str(), &Double) == 1);
+            CHECK(fake::ui::g_luaApi.RegisterFunction("WXL_Check_OneTooMany", &Double) == 0);
+            CHECK(fake::ui::g_luaApi.RegisterFunction("WXL_Check_Double", &Double) == 1 && fake::ui::g_functions.size() == 256);
+        }
     }
     CHECK(fake::g_refused.empty());
 

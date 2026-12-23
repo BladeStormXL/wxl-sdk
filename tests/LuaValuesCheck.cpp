@@ -158,6 +158,9 @@ int main()
             CHECK(g_luaValuesApi.ReadValue(nullptr, 1, 0, 0, &list, &count) == WXL_E_INVALID_ARGUMENT);
             CHECK(g_luaValuesApi.ReadValue(state, 1, 0, 0, nullptr, &count) == WXL_E_INVALID_ARGUMENT);
             CHECK(g_luaValuesApi.ReadValue(state, 1, 0, 0, &list, nullptr) == WXL_E_INVALID_ARGUMENT);
+            // A call that fails leaves nothing in what it was given.
+            CHECK(g_luaValuesApi.ReadValue(state, 1, 0, 0, &list, &count) == WXL_OK && list && count == 1);
+            CHECK(g_luaValuesApi.ReadValue(state, 9, 0, 0, &list, &count) == WXL_E_INVALID_ARGUMENT && !list && count == 0);
             return 0;
         });
     }

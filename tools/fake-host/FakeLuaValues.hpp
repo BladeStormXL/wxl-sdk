@@ -79,6 +79,9 @@ namespace fake::ui
     inline int __cdecl ReadValue(void* state, int index, uint32_t maxValues, uint32_t maxDepth, const WXL_LuaValue** out,
                                  uint32_t* count)
     {
+        // Nothing is left in `out` and `count` by a call that fails.
+        if (out) *out = nullptr;
+        if (count) *count = 0;
         if (!state || !out || !count) return WXL_E_INVALID_ARGUMENT;
         if (!Running(state)) return WXL_E_DENIED;
         const State& s = Of(state);
