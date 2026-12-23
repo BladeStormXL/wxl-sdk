@@ -34,7 +34,9 @@ namespace wxl
 
         /// The core has loaded the extension: connect, hook, publish here. No device and no world yet.
         virtual void OnStart() {}
-        /// The extension stops (the process exits): release what outlives it. Its handlers end after it.
+        /// The extension stops (the process exits): release what outlives it. Its handlers end after it. Extensions
+        /// stop the last loaded first: a service of another extension may be gone by now and must not be used here;
+        /// the core's own services still answer.
         virtual void OnStop() {}
 
 #define WXL_OVERRIDE(Tag, params, args) virtual void On##Tag params {}
