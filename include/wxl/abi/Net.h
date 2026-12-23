@@ -43,7 +43,8 @@ typedef struct WXL_NetApi
     int(__cdecl* Connected)(void);
 
     /// Sends a client message: `opcode` (four bytes) then `size` bytes of `data`, through the client's own
-    /// send. Main thread only. WXL_OK, WXL_E_INVALID_ARGUMENT (data null with a size), WXL_E_NOT_FOUND (no
+    /// send. Main thread only. WXL_OK, WXL_E_INVALID_ARGUMENT (data null with a size; in a 64-bit client also a body
+    /// over 0x7FFB bytes, the most a size on two bytes can say with the opcode), WXL_E_NOT_FOUND (no
     /// world server connection).
     int(__cdecl* Send)(uint32_t opcode, const void* data, uint32_t size);
 } WXL_NetApi;

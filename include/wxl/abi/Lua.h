@@ -14,7 +14,8 @@ extern "C" {
 #define WXL_LUA_API_VERSION 1
 
 /// A script function: reads its arguments (one-based), pushes its results, answers how many.
-/// Runs on the main thread, inside a script call. The count answered must be the number of values pushed as results,
+/// Runs on the main thread, inside a script call. `state` serves until the function returns: do not keep it, a script
+/// error raised on a kept state is not caught. The count answered must be the number of values pushed as results,
 /// the last ones on the stack: never negative, never more than the stack holds. A 64-bit client's host raises a script
 /// error that names the function for another count; the 32-bit client gives the function to Lua as it is, and a wrong
 /// count there reads the stack out of its bounds.
