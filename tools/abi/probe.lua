@@ -61,7 +61,7 @@ local function records_of(dump)
       current = { fields = {} }
       if name then records[name] = current end
     elseif current and decl then
-      -- "[sizeof=8, align=4" for the MSVC ABI, "[sizeof=8, dsize=8, align=4" for the Itanium one.
+      -- "[sizeof=8, align=4" for the Microsoft ABI, "[sizeof=8, dsize=8, align=4" for the Itanium one.
       local size, align = decl:match("%[sizeof=(%d+)"), decl:match("[%[ ,]align=(%d+)")
       if size then current.size, current.align = tonumber(size), tonumber(align)
       elseif offset ~= "" then current.fields[#current.fields + 1] = offset .. " | " .. (decl:gsub("^  ", "")) end
@@ -95,7 +95,10 @@ function M.run(opts)
   for _, flag in ipairs(opts.flags) do cmd[#cmd + 1] = quote(flag) end
   for _, dir in ipairs(opts.includes) do cmd[#cmd + 1] = quote("-I" .. dir) end
   cmd[#cmd + 1] = "-fsyntax-only -Xclang -fdump-record-layouts " .. quote(source) .. " 2>&1"
-  local pipe = assert(io.popen(table.concat(cmd, " ")))
+  local line = table.concat(cmd, " ")
+  -- cmd.exe drops the first and the last quote of a line that starts with one: an outer pair keeps the others.
+  if package.config:sub(1, 1) == "\\" then line = '"' .. line .. '"' end
+  local pipe = assert(io.popen(line))
   local dump = pipe:read("*a")
   local ok = pipe:close()
   if not ok then error("abi_lock.lua: the probe does not compile:\n" .. dump) end

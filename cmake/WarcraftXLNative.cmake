@@ -20,15 +20,10 @@ function(wxl_add_stock_test name)
     target_include_directories(${name} PRIVATE "${_WXL_STOCK_DIR}")
     target_link_libraries(${name} PRIVATE WarcraftXL::offsets ${arg_LINK})
     target_compile_definitions(${name} PRIVATE WIN32_LEAN_AND_MEAN NOMINMAX _CRT_SECURE_NO_WARNINGS)
-    set_target_properties(${name} PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED ON
-        MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
+    set_target_properties(${name} PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED ON)
     # Linked low and fixed: its .bss room then covers Wow.exe's own addresses.
-    if(MSVC)
-        target_link_options(${name} PRIVATE /BASE:0x10000 /DYNAMICBASE:NO /FIXED /ALIGN:65536)
-    else()
-        target_link_options(${name} PRIVATE -Wl,--image-base,0x10000 -Wl,--disable-dynamicbase
-                            -Wl,--disable-reloc-section -Wl,--section-alignment,65536)
-    endif()
+    target_link_options(${name} PRIVATE -Wl,--image-base,0x10000 -Wl,--disable-dynamicbase
+                        -Wl,--disable-reloc-section -Wl,--section-alignment,65536)
     add_test(NAME ${name} COMMAND ${name} "${WXL_WOW_EXE}")
     set_tests_properties(${name} PROPERTIES SKIP_RETURN_CODE 77)
 endfunction()

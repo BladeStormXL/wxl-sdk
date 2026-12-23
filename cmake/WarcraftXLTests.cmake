@@ -21,8 +21,7 @@ function(wxl_add_load_test name)
         target_compile_definitions(wxl-fake-host PRIVATE WIN32_LEAN_AND_MEAN NOMINMAX _CRT_SECURE_NO_WARNINGS)
         set_target_properties(wxl-fake-host PROPERTIES
             CXX_STANDARD 20
-            CXX_STANDARD_REQUIRED ON
-            MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
+            CXX_STANDARD_REQUIRED ON)
     endif()
     # Built with the extension, so `cmake --build` then `ctest` is enough.
     add_dependencies(${name} wxl-fake-host)
@@ -39,8 +38,7 @@ function(wxl_add_unit_test name)
     add_executable(${name} ${arg_SOURCES})
     set_target_properties(${name} PROPERTIES
         CXX_STANDARD 20
-        CXX_STANDARD_REQUIRED ON
-        MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
+        CXX_STANDARD_REQUIRED ON)
     target_compile_definitions(${name} PRIVATE WIN32_LEAN_AND_MEAN NOMINMAX _CRT_SECURE_NO_WARNINGS)
     target_include_directories(${name} PRIVATE ${arg_INCLUDE})
     target_link_libraries(${name} PRIVATE WarcraftXL::sdk ${arg_LINK})
@@ -67,7 +65,7 @@ function(wxl_add_abi_lock name)
     if(CMAKE_CXX_COMPILER_TARGET)
         list(PREPEND flags "--target=${CMAKE_CXX_COMPILER_TARGET}")
     endif()
-    list(APPEND flags $<IF:$<BOOL:${MSVC}>,/std:c++20,-std=c++20>)
+    list(APPEND flags -std=c++20)
     set(command "${WXL_LUAJIT}" "${_WXL_ABI_TOOL}" --compiler "${CMAKE_CXX_COMPILER}" --lock "${lock}" --work "${work}"
                 --regenerate "cmake --build <tree> --target ${name}-update")
     foreach(flag IN LISTS flags)

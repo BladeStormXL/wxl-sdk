@@ -18,12 +18,10 @@ else()
 endif()
 
 # The options of everything built on the SDK: SSE2 floats, whatever x87 precision the client sets for
-# Direct3D; with clang for mingw-w64, the MSVC keywords (__declspec, conventions on pointers) and the
+# Direct3D; with clang for mingw-w64, Microsoft's keywords (__declspec, conventions on pointers) and the
 # __asm blocks the headers use.
 function(wxl_compile_options out)
-    if(MSVC)
-        set(${out} /arch:SSE2 PARENT_SCOPE)
-    elseif(MINGW)
+    if(MINGW)
         set(${out} -msse2 -mfpmath=sse -fms-extensions -fasm-blocks PARENT_SCOPE)
     else()
         set(${out} -msse2 -mfpmath=sse PARENT_SCOPE)
@@ -111,7 +109,7 @@ function(_wxl_find_libclang out)
 endfunction()
 
 # _wxl_settings_target_args(<out>): the settings tool's options that parse a header as the C++ compiler
-# of the build does. --target: CMAKE_CXX_COMPILER_TARGET, else the compiler's: MSVC's by pointer size,
+# of the build does. --target: CMAKE_CXX_COMPILER_TARGET, else the compiler's:
 # clang's from -print-target-triple, a GNU compiler for Windows by pointer size; none for a GNU compiler
 # of another system, which parses for the host. With a target, the compiler's sysroot and system include
 # folders: the folders before its builtin headers as --isystem, the folders after them as --idirafter;
@@ -129,9 +127,7 @@ function(_wxl_settings_target_args out)
         set(arch x86_64)
     endif()
     set(triple "${CMAKE_CXX_COMPILER_TARGET}")
-    if(NOT triple AND MSVC)
-        set(triple "${arch}-pc-windows-msvc")
-    elseif(NOT triple AND CMAKE_CXX_COMPILER_ID MATCHES "Clang")
+    if(NOT triple AND CMAKE_CXX_COMPILER_ID MATCHES "Clang")
         execute_process(COMMAND "${CMAKE_CXX_COMPILER}" -print-target-triple OUTPUT_VARIABLE triple
                         OUTPUT_STRIP_TRAILING_WHITESPACE ERROR_QUIET RESULT_VARIABLE status)
         if(NOT status EQUAL 0)
@@ -275,7 +271,7 @@ function(wxl_add_extension name)
     endif()
     if(NOT WIN32 OR NOT CMAKE_SIZEOF_VOID_P EQUAL 4)
         message(FATAL_ERROR "wxl_add_extension(${name}): extensions are Win32 (x86) DLLs, the client is a "
-                            "32-bit process. Configure with -A Win32 or an x86 Windows toolchain.")
+                            "32-bit process. Configure with an x86 Windows toolchain file.")
     endif()
     if(NOT TARGET WarcraftXL::sdk)
         message(FATAL_ERROR "wxl_add_extension(${name}): WarcraftXL::sdk is missing; call "
@@ -295,8 +291,7 @@ function(wxl_add_extension name)
         OUTPUT_NAME "${name}"
         RUNTIME_OUTPUT_DIRECTORY "$<1:${out}>"
         CXX_STANDARD 20
-        CXX_STANDARD_REQUIRED ON
-        MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
+        CXX_STANDARD_REQUIRED ON)
     # WXL_EXTENSION makes PluginApi.h declare WXL_Query and WXL_Load as exports.
     target_compile_definitions(${name} PRIVATE WXL_EXTENSION WIN32_LEAN_AND_MEAN NOMINMAX _CRT_SECURE_NO_WARNINGS)
     target_link_libraries(${name} PRIVATE WarcraftXL::sdk ${arg_LINK})

@@ -2,7 +2,7 @@
 // wxl-export-fault-check.exe: a fault in the extension's destructor as its DLL unloads. In DLL_PROCESS_DETACH the
 // loader swallows it and skips the DLL's remaining static destructors without a word; the Export ends its
 // extension under a guard instead, so the fault is logged and the statics built before it still end.
-// A C++ exception leaving the end is guarded the same way, with MSVC and with the other compilers.
+// A C++ exception leaving the end is guarded the same way.
 
 #include "FakeCore.hpp"
 

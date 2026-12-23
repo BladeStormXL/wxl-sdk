@@ -5,6 +5,7 @@
 
 #include <cstddef>
 
+#include "wxl/Common.hpp"
 #include "wxl/game/Binding.hpp"
 #include "wxl/offsets/CSimpleTexture.hpp"
 #include "wxl/offsets/FrameScript_Object.hpp"
@@ -18,23 +19,31 @@ namespace wxl::game::script
 {
     namespace off = wxl::offsets;
 
+    namespace detail
+    {
+        /// Calls `fn` as FrameScript_GetObjectThis is called: the state in ESI, the type id on the stack, the
+        /// object back in EAX. The call's losses are declared (WXL_ASM_CALL_LOSES): inlined into a script function,
+        /// the block otherwise leaves the compiler free to keep the state in ECX over the call, which the client's
+        /// function overwrites.
+        inline void* CallObjectThis(uintptr_t fn, void* state, int typeId)
+        {
+            void* self = reinterpret_cast<void*>(fn); // EAX: the function going in, the object coming out
+            __asm__ volatile(
+                "pushl %%ecx\n\t"
+                "calll *%%eax\n\t"
+                "addl $4, %%esp"
+                : "+a"(self), "+c"(typeId), "+S"(state)
+                :
+                : "edx", WXL_ASM_CALL_LOSES);
+            return self;
+        }
+    }
+
     /// The object a script method was called on; a script error when it is not of class `typeId`.
     /// FrameScript_GetObjectThis takes the state in ESI and the type id on the stack.
     inline void* ObjectThis(void* state, int typeId)
     {
-        void* self;
-        const uintptr_t fn = off::FrameScript_GetObjectThis;
-        __asm
-        {
-            push esi
-            mov esi, state
-            push typeId
-            call fn
-            add esp, 4
-            pop esi
-            mov self, eax
-        }
-        return self;
+        return detail::CallObjectThis(off::FrameScript_GetObjectThis, state, typeId);
     }
 
     /// The script type id at `objectTypeGlobal` (a class's s_objectType), claimed from the shared

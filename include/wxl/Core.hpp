@@ -35,14 +35,13 @@ namespace wxl
             return api->structSize >= end && api->*member != nullptr;
         }
 
-        /// Runs code the core calls into. With MSVC a C++ exception leaving it is a structured exception,
-        /// which the core's guard catches. Other compilers unwind C++ exceptions outside the structured
-        /// chain: the exception ends here and seh::kCppException is raised in its place, for the same
+        /// Runs code the core calls into. clang for mingw-w64 unwinds C++ exceptions outside the structured
+        /// chain the core's guard watches: the exception ends here and seh::kCppException is raised in its place, for the same
         /// guard. Nothing between the guard and here is unwound.
         template <class F>
         void Boundary(F&& f)
         {
-#if !WXL_COMPILER_MSVC && defined(__cpp_exceptions)
+#if defined(__cpp_exceptions)
             bool escaped = false;
             try
             {

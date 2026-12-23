@@ -16,7 +16,7 @@ end
 --   [--sdk-include <dir>] [--resource-dir <dir>] [--target <triple>] [--sysroot <dir>] [--isystem <dir>]...
 --   [--idirafter <dir>]...:
 -- exit 0 written or up to date, 1 stale under --check, 2 when the header breaks a rule (file:line and the fix).
--- --target parses for that target (clang's -target: i686-w64-windows-gnu, i686-pc-windows-msvc); --sysroot,
+-- --target parses for that target (clang's -target: i686-w64-windows-gnu); --sysroot,
 -- --isystem and --idirafter are clang's options of the same name, for the target's headers: --isystem
 -- folders come before clang's builtin headers, --idirafter folders after them.
 local function parse_args()
