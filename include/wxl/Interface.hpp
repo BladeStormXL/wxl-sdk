@@ -1,0 +1,174 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Interface: the core's interface service in C++, events of an extension's own and what runs around an interface load.
+
+#pragma once
+
+#include "wxl/CoreServices.hpp"
+#include "wxl/Result.hpp"
+
+#include <cstddef>
+#include <cstdint>
+#include <tuple>
+#include <type_traits>
+
+namespace wxl
+{
+    namespace detail
+    {
+        /// What an event is raised with as a plain value: a number, a boolean, a C string or nullptr (nil).
+        template <class T>
+        concept InterfaceValue = std::is_arithmetic_v<T> || std::is_null_pointer_v<T> ||
+                                 std::is_convertible_v<const T&, const char*>;
+
+        /// The wxl.lua table, kept once found; null while the core does not publish it.
+        inline const WXL_LuaApi* InterfaceLua()
+        {
+            static const WXL_LuaApi* lua = nullptr;
+            if (!lua && Api())
+                lua = static_cast<const WXL_LuaApi*>(Api()->GetInterface(WXL_LUA_API_NAME, WXL_LUA_API_VERSION));
+            return lua;
+        }
+
+        template <InterfaceValue T>
+        void PushInterfaceValue(const WXL_LuaApi& lua, void* state, const T& value)
+        {
+            if constexpr (std::is_null_pointer_v<T>) lua.PushNil(state);
+            else if constexpr (std::is_same_v<T, bool>) lua.PushBoolean(state, value ? 1 : 0);
+            else if constexpr (std::is_arithmetic_v<T>) lua.PushNumber(state, static_cast<double>(value));
+            else if (const char* text = value) lua.PushString(state, text);
+            else lua.PushNil(state);
+        }
+
+        inline Result<void> InterfaceStatus(int status)
+        {
+            return status == WXL_OK ? Result<void>() : Result<void>(static_cast<Error>(status));
+        }
+    }
+
+    /// An interface event an extension declared, from Interface::AddEvent. Frames register for it by name with
+    /// RegisterEvent and get it in OnEvent. Main thread only.
+    class InterfaceEvent
+    {
+    public:
+        InterfaceEvent() = default;
+        InterfaceEvent(const WXL_InterfaceApi* api, WXL_InterfaceEvent event) : m_api(api), m_event(event) {}
+
+        /// Whether the event was declared.
+        explicit operator bool() const { return m_event != 0; }
+
+        /// The event's number, for the C table.
+        WXL_InterfaceEvent Id() const { return m_event; }
+
+        /// Whether the interface in place has the event: false on a screen it was not declared for, and until the
+        /// next load when it was declared after the interface was built.
+        bool Ready() const { return m_event && m_api->EventReady(m_event) != 0; }
+
+        /// Raises the event with plain values, in order: numbers, booleans, C strings, nullptr for nil.
+        ///     tick.Raise(3, "three", true);
+        /// The values are pushed through the wxl.lua service: without it an event with values is not raised and
+        /// the answer is Error::Unsupported; an event without values does not need it. Error::NotFound while the
+        /// interface in place does not have the event.
+        template <detail::InterfaceValue... A>
+        Result<void> Raise(const A&... values) const
+        {
+            if (!m_event) return Error::InvalidArgument;
+            if constexpr (sizeof...(A) == 0) return detail::InterfaceStatus(m_api->Signal(m_event, nullptr, nullptr));
+            else
+            {
+                struct Pack
+                {
+                    const WXL_LuaApi*       lua;
+                    std::tuple<const A&...> values;
+                };
+                Pack pack{ detail::InterfaceLua(), std::tuple<const A&...>(values...) };
+                if (!pack.lua) return Error::Unsupported;
+                return detail::InterfaceStatus(m_api->Signal(m_event, [](void* user, void* state) -> int {
+                    const Pack& p = *static_cast<const Pack*>(user);
+                    std::apply([&](const A&... value) { (detail::PushInterfaceValue(*p.lua, state, value), ...); },
+                               p.values);
+                    return static_cast<int>(sizeof...(A));
+                }, &pack));
+            }
+        }
+
+        /// Raises the event with what push(state) pushes through the wxl.lua functions; it answers how many
+        /// values. A push may leave the lambda without returning (wxl/abi/Lua.h): nothing with a destructor in it.
+        /// Error::InvalidArgument when the push raised a script error.
+        template <class F>
+            requires std::is_invocable_r_v<int, F&, void*> && (!detail::InterfaceValue<F>)
+        Result<void> Raise(F&& push) const
+        {
+            if (!m_event) return Error::InvalidArgument;
+            using Fn = std::remove_reference_t<F>;
+            return detail::InterfaceStatus(m_api->Signal(m_event, [](void* user, void* state) -> int {
+                return (*static_cast<Fn*>(user))(state);
+            }, const_cast<void*>(static_cast<const void*>(&push))));
+        }
+
+    private:
+        const WXL_InterfaceApi* m_api   = nullptr;
+        WXL_InterfaceEvent      m_event = 0;
+    };
+
+    /// The core's interface service ("wxl.interface"): `Service<Interface> ui;`. Main thread only.
+    class Interface
+    {
+    public:
+        /// Which interface, joined with |: the login and character screens, the game interface (each /reload
+        /// included), one addon's files.
+        static constexpr uint32_t Glue  = WXL_INTERFACE_GLUE;
+        static constexpr uint32_t Game  = WXL_INTERFACE_GAME;
+        static constexpr uint32_t Addon = WXL_INTERFACE_ADDON;
+
+        /// When, around a load: its files have not run yet, or all of them have.
+        static constexpr uint32_t BeforeLoad = WXL_INTERFACE_BEFORE_LOAD;
+        static constexpr uint32_t AfterLoad  = WXL_INTERFACE_AFTER_LOAD;
+
+        Interface() = default;
+        explicit Interface(const WXL_InterfaceApi* api) : m_api(api) {}
+
+        /// Declares an event for the interfaces of `where` (Glue, Game or both); an empty one, false, when the
+        /// core refuses the name (none, or longer than WXL_INTERFACE_MAX_EVENT_NAME) or `where`. A name declared
+        /// before, or one the client has already, gives that event. Declare from OnStart: an interface built before
+        /// the call has the event from its next load on.
+        InterfaceEvent AddEvent(const char* name, uint32_t where = Glue | Game) const
+        {
+            WXL_InterfaceEvent event = 0;
+            if (m_api->AddEvent(name, where, &event) != WXL_OK) event = 0;
+            return InterfaceEvent(m_api, event);
+        }
+
+        /// Runs the Lua `source` at each load of `where`, at the moment `when` says, as the client's own code;
+        /// `name` is its chunk name in an error message. Both are copied. An interface already loaded does not
+        /// run it.
+        Result<void> AddScript(const char* name, const char* source, uint32_t where, uint32_t when = AfterLoad) const
+        {
+            return detail::InterfaceStatus(m_api->AddScript(name, source, where, when));
+        }
+
+        /// Calls handler(const WXL_InterfaceLoad&) before and after each load of `where`, before the scripts of
+        /// that moment; `load.when` says which. The handler is a lambda without captures.
+        template <class F>
+        Result<void> OnLoad(uint32_t where, F) const
+        {
+            static_assert(std::is_empty_v<F> && std::is_default_constructible_v<F>,
+                          "Interface: the load handler captures nothing (the core keeps a plain function)");
+            static_assert(std::is_invocable_v<F, const WXL_InterfaceLoad&>,
+                          "Interface: the load handler takes the load, `const WXL_InterfaceLoad&`");
+            return detail::InterfaceStatus(m_api->OnLoad(where, [](void*, const WXL_InterfaceLoad* load) {
+                F{}(*load);
+            }, nullptr));
+        }
+
+    private:
+        const WXL_InterfaceApi* m_api = nullptr;
+    };
+
+    template <>
+    struct ServiceTraits<Interface>
+    {
+        using Table                           = WXL_InterfaceApi;
+        static constexpr const char* kName    = ServiceTraits<WXL_InterfaceApi>::kName;
+        static constexpr uint32_t    kVersion = ServiceTraits<WXL_InterfaceApi>::kVersion;
+    };
+}

@@ -10,6 +10,7 @@
 #include "wxl/Events.hpp"
 #include "wxl/Export.hpp"
 #include "wxl/Extension.hpp"
+#include "wxl/Interface.hpp"
 #include "wxl/Listener.hpp"
 #include "wxl/Log.hpp"
 #include "wxl/Profiles.hpp"
