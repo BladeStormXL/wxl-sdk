@@ -151,6 +151,14 @@ define WXL_DB2_WEATHER_API_VERSION 1
 define WXL_DB2_WIND_SETTINGS_API_VERSION 1
 define WXL_DB2_ZONE_LIGHT_API_VERSION 1
 define WXL_DB2_ZONE_LIGHT_POINT_API_VERSION 1
+define WXL_ECS_ABI 1u
+define WXL_ECS_API_NAME "wxl.ecs"
+define WXL_ECS_API_VERSION 1
+define WXL_ECS_LOG_ERROR 2
+define WXL_ECS_LOG_INFO 0
+define WXL_ECS_LOG_WARNING 1
+define WXL_ECS_OK 0
+define WXL_ECS_READ 0u
 define WXL_E_DENIED 10
 define WXL_E_EXPIRED 1
 define WXL_E_INVALID_ARGUMENT 7
@@ -2663,6 +2671,85 @@ struct WXL_Db2ZoneLightRow size=24 align=4
   12 | uint32_t lightId
   16 | float zmin
   20 | float zmax
+struct WXL_EcsApi size=16 align=8
+  0 | uint32_t structSize
+  4 | uint32_t apiVersion
+  8 | int (*)(const WXL_EcsTable **) __attribute__((cdecl)) Open
+struct WXL_EcsColumn size=16 align=8
+  0 | void * base
+  8 | uint32_t stride
+  12 | uint32_t size
+struct WXL_EcsFieldChange size=24 align=8
+  0 | WXL_EcsEntity entity
+  8 | uint32_t field
+  12 | uint32_t before
+  16 | uint32_t now
+  20 | uint32_t reserved
+struct WXL_EcsFieldChanges size=32 align=8
+  0 | uint32_t structSize
+  4 | uint32_t count
+  8 | const WXL_EcsFieldChange * changes
+  16 | void * user
+  24 | const WXL_EcsTable * table
+struct WXL_EcsGuid size=8 align=8
+  0 | uint64_t guid
+struct WXL_EcsKind size=8 align=4
+  0 | uint32_t kind
+  4 | uint32_t flags
+struct WXL_EcsLife size=40 align=8
+  0 | uint32_t structSize
+  4 | uint32_t event
+  8 | uint32_t count
+  12 | uint32_t mapId
+  16 | const WXL_EcsEntity * entities
+  24 | void * user
+  32 | const WXL_EcsTable * table
+struct WXL_EcsRows size=48 align=8
+  0 | uint32_t structSize
+  4 | uint32_t count
+  8 | const WXL_EcsEntity * entities
+  16 | const WXL_EcsColumn * columns
+  24 | uint32_t columnCount
+  28 | float delta
+  32 | void * user
+  40 | const WXL_EcsTable * table
+struct WXL_EcsTable size=184 align=8
+  0 | uint32_t abi
+  4 | uint32_t structSize
+  8 | void * host
+  16 | WXL_EcsComponent (*)(const WXL_EcsTable *, const char *, uint32_t, uint32_t, uint32_t) __attribute__((cdecl)) RegisterComponent
+  24 | WXL_EcsComponent (*)(const WXL_EcsTable *, const char *) __attribute__((cdecl)) FindComponent
+  32 | WXL_EcsPhase (*)(const WXL_EcsTable *, const char *) __attribute__((cdecl)) Phase
+  40 | int32_t (*)(const WXL_EcsTable *, const char *, WXL_EcsPhase, const WXL_EcsTerm *, uint32_t, WXL_EcsSystemFn, void *) __attribute__((cdecl)) CreateSystem
+  48 | int32_t (*)(const WXL_EcsTable *, uint32_t, WXL_EcsLifeFn, void *) __attribute__((cdecl)) OnLife
+  56 | int32_t (*)(const WXL_EcsTable *, uint32_t, uint32_t, uint32_t, WXL_EcsFieldFn, void *) __attribute__((cdecl)) OnField
+  64 | WXL_EcsEntity (*)(const WXL_EcsTable *) __attribute__((cdecl)) Self
+  72 | WXL_EcsEntity (*)(const WXL_EcsTable *, uint64_t) __attribute__((cdecl)) EntityOf
+  80 | uint64_t (*)(const WXL_EcsTable *, WXL_EcsEntity) __attribute__((cdecl)) GuidOf
+  88 | uint32_t (*)(const WXL_EcsTable *, WXL_EcsEntity) __attribute__((cdecl)) KindOf
+  96 | int32_t (*)(const WXL_EcsTable *, WXL_EcsEntity) __attribute__((cdecl)) IsAlive
+  104 | const void *(*)(const WXL_EcsTable *, WXL_EcsEntity, WXL_EcsComponent) __attribute__((cdecl)) Get
+  112 | uint32_t (*)(const WXL_EcsTable *, WXL_EcsEntity) __attribute__((cdecl)) FieldCount
+  120 | uint32_t (*)(const WXL_EcsTable *, WXL_EcsEntity, uint32_t) __attribute__((cdecl)) Field
+  128 | uint32_t (*)(const WXL_EcsTable *, WXL_EcsEntity, uint32_t, uint32_t, uint32_t *) __attribute__((cdecl)) CopyFields
+  136 | int32_t (*)(const WXL_EcsTable *, WXL_EcsEntity, WXL_EcsComponent, const void *) __attribute__((cdecl)) Set
+  144 | void *(*)(const WXL_EcsTable *, WXL_EcsEntity, WXL_EcsComponent) __attribute__((cdecl)) Edit
+  152 | int32_t (*)(const WXL_EcsTable *, WXL_EcsEntity, WXL_EcsComponent) __attribute__((cdecl)) Unset
+  160 | void (*)(const WXL_EcsTable *, int32_t, const char *) __attribute__((cdecl)) Log
+  168 | const char *(*)(const WXL_EcsTable *) __attribute__((cdecl)) LastError
+  176 | const void *(*)(const WXL_EcsTable *, const char *, uint32_t) __attribute__((cdecl)) FindTable
+struct WXL_EcsTerm size=16 align=8
+  0 | WXL_EcsComponent component
+  8 | uint32_t access
+  12 | uint32_t reserved
+struct WXL_EcsTransform size=32 align=8
+  0 | float x
+  4 | float y
+  8 | float z
+  12 | float facing
+  16 | float scale
+  20 | uint32_t reserved
+  24 | uint64_t transport
 struct WXL_FdidApi size=32 align=8
   0 | uint32_t structSize
   4 | uint32_t apiVersion

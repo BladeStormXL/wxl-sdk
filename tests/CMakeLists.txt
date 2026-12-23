@@ -73,6 +73,10 @@ wxl_add_check(settings-check SettingsCheck.cpp ${wxl_game})
 wxl_add_check(interface-check InterfaceCheck.cpp wxl_sdk)
 wxl_add_check(lua-values-check LuaValuesCheck.cpp wxl_sdk)
 wxl_add_check(files-check FilesCheck.cpp wxl_sdk)
+# The world of entities is a 64-bit client's.
+if(WXL_ARCH STREQUAL "x64")
+    wxl_add_check(ecs-check EcsCheck.cpp wxl_sdk)
+endif()
 # Hooks, interceptors, the object model, the coroutines that watch it and the client's own calls: x86 only.
 if(WXL_ARCH STREQUAL "x86")
     wxl_add_check(objects-check ObjectsCheck.cpp wxl_game)
@@ -184,6 +188,10 @@ endif()
 file(GLOB abi_headers RELATIVE "${PROJECT_SOURCE_DIR}/include" CONFIGURE_DEPENDS
      "${PROJECT_SOURCE_DIR}/include/wxl/abi/*.h" "${PROJECT_SOURCE_DIR}/include/wxl/db2/*.h"
      "${PROJECT_SOURCE_DIR}/include/wxl/events/*.hpp")
+# The world of entities is a 64-bit host's: its header declares nothing in x86, and the x86 lock does not hold it.
+if(WXL_ARCH STREQUAL "x86")
+    list(FILTER abi_headers EXCLUDE REGEX "wxl/abi/Ecs\\.h$")
+endif()
 wxl_add_abi_lock(abi-lock
     LOCK "${wxl_abi_lock}"
     INCLUDE "${PROJECT_SOURCE_DIR}/include"

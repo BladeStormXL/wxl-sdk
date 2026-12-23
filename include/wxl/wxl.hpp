@@ -7,6 +7,7 @@
 #include "wxl/AllSettings.hpp"
 #include "wxl/Core.hpp"
 #include "wxl/CoreServices.hpp"
+#include "wxl/Ecs.hpp"
 #include "wxl/Events.hpp"
 #include "wxl/Export.hpp"
 #include "wxl/Extension.hpp"

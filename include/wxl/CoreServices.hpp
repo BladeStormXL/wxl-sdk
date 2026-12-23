@@ -4,6 +4,7 @@
 #pragma once
 
 #include "wxl/Service.hpp"
+#include "wxl/abi/Ecs.h"
 #include "wxl/abi/Files.h"
 #include "wxl/abi/GraphicsDevice.h"
 #include "wxl/abi/Interface.h"
@@ -37,5 +38,8 @@ namespace wxl
     WXL_DETAIL_CORE_SERVICE(WXL_GraphicsDeviceApi, WXL_GRAPHICS_DEVICE_API_NAME, WXL_GRAPHICS_DEVICE_API_VERSION)
     WXL_DETAIL_CORE_SERVICE(WXL_NetApi, WXL_NET_API_NAME, WXL_NET_API_VERSION)
     WXL_DETAIL_CORE_SERVICE(WXL_ProgressApi, WXL_PROGRESS_API_NAME, WXL_PROGRESS_API_VERSION)
+#if defined(WXL_ARCH_X64)
+    WXL_DETAIL_CORE_SERVICE(WXL_EcsApi, WXL_ECS_API_NAME, WXL_ECS_API_VERSION)
+#endif
 #undef WXL_DETAIL_CORE_SERVICE
 }
