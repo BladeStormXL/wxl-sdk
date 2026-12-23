@@ -17,7 +17,7 @@ extern "C" {
 /// The layout of WXL_Api; the core refuses an extension built for another.
 #define WXL_API_VERSION 2
 
-/// The client build every address in the SDK is for.
+/// The client build the SDK is for, and every address in it.
 #define WXL_CLIENT_BUILD 12340
 
 #define WXL_LOG_TRACE 0
@@ -26,12 +26,14 @@ extern "C" {
 #define WXL_LOG_WARN  3
 #define WXL_LOG_ERROR 4
 
+#if defined(WXL_ARCH_X86)
 /// Hook chain position: lower runs first, closest to the caller.
 #define WXL_HOOK_DEFAULT_PRIORITY 0
 
 /// HookAttachEx flags. A resident hook stays attached when its extension is disabled or faults, and keeps
 /// the extension's DLL loaded: for code whose removal is worse than the fault, such as an allocator.
 #define WXL_HOOK_RESIDENT 1
+#endif
 
 /// Event handler order: lower runs first; equal ones in connection order.
 #define WXL_PRIORITY_FIRST   (-1000)
@@ -78,6 +80,8 @@ typedef void(__cdecl* WXL_EventFn)(void* user, const void* args);
 typedef void(__cdecl* WXL_ReleaseFn)(void* user);
 
 /// The core's table, handed to WXL_Load, valid for the process lifetime. Main thread unless said.
+/// Detours and patches are the 32-bit client's: the x86-64 table has none of their members, and a core and an
+/// extension of different architectures never meet (extension.arch in wxl.json).
 typedef struct WXL_Api
 {
     uint32_t structSize;
@@ -97,6 +101,7 @@ typedef struct WXL_Api
     /// Raises an event to every handler, core or extension.
     void(__cdecl* Emit)(uint32_t event, const void* args);
 
+#if defined(WXL_ARCH_X86)
     /// Adds a raw detour; `original` receives the next link of the chain. Needs "low_level" in
     /// wxl.json. Non-zero when registered.
     int(__cdecl* HookAttach)(const char* name, uintptr_t target, void* detour, void** original, int priority);
@@ -104,6 +109,7 @@ typedef struct WXL_Api
     int(__cdecl* HookAttachByName)(const char* pointName, void* detour, void** original, int priority);
     /// The detour of an interceptor (wxl/Intercept.hpp), whose handlers run through Run. No permission.
     int(__cdecl* InterceptAttach)(const char* name, uintptr_t target, void* detour, void** original);
+#endif
 
     /// The id of the extension whose code runs on this thread (in a service function: the caller).
     uint32_t(__cdecl* Self)(void);
@@ -116,6 +122,7 @@ typedef struct WXL_Api
     /// The service of that name with the highest published version >= `version`, or NULL.
     void*(__cdecl* GetInterface)(const char* name, uint32_t version);
 
+#if defined(WXL_ARCH_X86)
     /// Writes `length` bytes at `address` if the bytes there equal `expected` (NULL: no check), given
     /// back on disable. Needs "low_level". WXL_OK, WXL_E_MISMATCH, WXL_E_DENIED or WXL_E_INVALID_ARGUMENT.
     int(__cdecl* Patch)(const char* name, uintptr_t address, const void* expected, const void* bytes,
@@ -124,6 +131,7 @@ typedef struct WXL_Api
     /// HookAttach with WXL_HOOK_* flags. Needs "low_level". Absent from a core older than this member.
     int(__cdecl* HookAttachEx)(const char* name, uintptr_t target, void* detour, void** original, int priority,
                                uint32_t flags);
+#endif
 } WXL_Api;
 
 typedef const WXL_PluginInfo*(__cdecl* WXL_QueryFn)(void);

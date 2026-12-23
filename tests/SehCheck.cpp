@@ -9,12 +9,27 @@
 static int g_failures = 0;
 #define CHECK(cond) do { if (!(cond)) { std::printf("FAIL %s:%d %s\n", __FILE__, __LINE__, #cond); ++g_failures; } } while (0)
 
+#if defined(WXL_ARCH_X86)
 static DWORD Chain() { return __readfsdword(0); }
+#else
+// x86-64 keeps no chain of frames to leave as it was found: a guard there is a row of the image's unwind tables.
+static DWORD Chain() { return 0; }
+#endif
+
+// A read and a write that may fault. In x86 they are instructions of the guard's body; in x86-64, whose guard covers
+// what its body calls, they are calls.
+#if defined(WXL_ARCH_X86)
+#define WXL_CHECK_ACCESS static inline __attribute__((always_inline))
+#else
+#define WXL_CHECK_ACCESS static __attribute__((noinline))
+#endif
+WXL_CHECK_ACCESS int Load(volatile int* p) { return *p; }
+WXL_CHECK_ACCESS void Store(volatile int* p, int value) { *p = value; }
 
 // 1. A null read inside an Any guard lands in the handler with the AV code.
 static int ReadGuarded(volatile int* p, DWORD* code)
 {
-    WXL_SEH_TRY(wxl::seh::Catch::Any) { return *p; }
+    WXL_SEH_TRY(wxl::seh::Catch::Any) { return Load(p); }
     WXL_SEH_EXCEPT { *code = WXL_SEH_CODE(); return -1; }
 }
 
@@ -35,7 +50,7 @@ static int Nested()
     int r = 0;
     WXL_SEH_TRY(wxl::seh::Catch::Any)
     {
-        WXL_SEH_TRY(wxl::seh::Catch::AccessViolation) { r = *static_cast<volatile int*>(nullptr); }
+        WXL_SEH_TRY(wxl::seh::Catch::AccessViolation) { r = Load(nullptr); }
         WXL_SEH_EXCEPT { r = 10; }
         r += 1;
     }
@@ -70,17 +85,29 @@ static bool DeepGuarded()
     WXL_SEH_EXCEPT { return true; }
 }
 
+// 6b. wxl::seh::Called: what the function does is covered by the guard, whatever the optimiser makes of it.
+static bool CalledGuarded(wxl::seh::Fault* out)
+{
+    volatile int* nowhere = nullptr;
+    WXL_SEH_TRY(wxl::seh::Catch::Any)
+    {
+        wxl::seh::Called([](void* p) { **static_cast<volatile int**>(p) = 1; }, &nowhere);
+        return false;
+    }
+    WXL_SEH_EXCEPT { *out = WXL_SEH_FAULT(); return true; }
+}
+
 // 7. The fault says what was touched and how.
 static bool WriteGuarded(wxl::seh::Fault* out)
 {
-    WXL_SEH_TRY(wxl::seh::Catch::Any) { *reinterpret_cast<volatile int*>(uintptr_t(0x10)) = 1; return false; }
+    WXL_SEH_TRY(wxl::seh::Catch::Any) { Store(reinterpret_cast<volatile int*>(uintptr_t(0x10)), 1); return false; }
     WXL_SEH_EXCEPT { *out = WXL_SEH_FAULT(); return true; }
 }
 
 // 8. RtlUnwind comes back with ebx, esi and edi zeroed, and UnwindTo keeps them. The guard's own handler holds
 // whatever the compiler chose in them, which changes with the optimisation level; this handler holds a known value
 // in each across UnwindTo from one assembly block, so a lost register shows at every level.
-#if WXL_COMPILER_CLANG || WXL_COMPILER_GCC
+#if defined(WXL_ARCH_X86)
 constexpr uint32_t kHeldEbx = 0x0B0B0B0B;
 constexpr uint32_t kHeldEsi = 0x51515151;
 constexpr uint32_t kHeldEdi = 0xD1D1D1D1;
@@ -174,12 +201,17 @@ int main()
     for (int i = 0; i < 1000; ++i) CHECK(DeepGuarded());
     CHECK(Chain() == chain);
 
+    wxl::seh::Fault called;
+    CHECK(CalledGuarded(&called));
+    CHECK(called.code == EXCEPTION_ACCESS_VIOLATION && called.write && called.target == 0);
+    CHECK(Chain() == chain);
+
     wxl::seh::Fault fault;
     CHECK(WriteGuarded(&fault));
     CHECK(fault.code == EXCEPTION_ACCESS_VIOLATION && fault.write && fault.target == 0x10 && fault.address != 0);
     CHECK(Chain() == chain);
 
-#if WXL_COMPILER_CLANG || WXL_COMPILER_GCC
+#if defined(WXL_ARCH_X86)
     CHECK(HeldAcrossUnwind());
     CHECK(g_ebxAfter == kHeldEbx);
     CHECK(g_esiAfter == kHeldEsi);

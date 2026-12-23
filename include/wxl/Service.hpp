@@ -75,7 +75,8 @@ namespace wxl
             using Fn = std::decay_t<F>;
             static_assert(std::is_invocable_v<Fn&, Value&>, "OnReady: the callback takes the service, `auto&`");
             static_assert(sizeof(Fn) <= detail::kCaptureSize,
-                          "OnReady: the callback's captures take more than 32 bytes; capture a pointer to the state instead");
+                          "OnReady: the callback's captures take more than eight pointers' worth of bytes (32 in x86, 64 in "
+                          "x86-64); capture a pointer to the state instead");
             static_assert(alignof(Fn) <= 8, "OnReady: the callback's captures need more than 8-byte alignment");
             if (Value* service = Get())
             {

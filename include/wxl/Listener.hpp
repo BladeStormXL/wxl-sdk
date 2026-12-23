@@ -19,8 +19,9 @@ namespace wxl
 {
     namespace detail
     {
-        /// The bytes a handler's captures may take: a pointer or a few values. Larger state goes behind a pointer.
-        inline constexpr std::size_t kCaptureSize = 32;
+        /// The bytes a handler's captures may take: eight pointers' worth, 32 bytes in x86 and 64 in x86-64, so what
+        /// fits one target fits the other. Larger state goes behind a pointer.
+        inline constexpr std::size_t kCaptureSize = 8 * sizeof(void*);
         /// The handlers an extension may have connected at once.
         inline constexpr std::size_t kListenerSlots = 128;
 
@@ -77,7 +78,8 @@ namespace wxl
             static_assert(std::is_invocable_v<Fn&, const typename E::Args&> || std::is_invocable_v<Fn&>,
                           "On<Tag>: the handler takes `const Tag::Args&` (or `auto&`), or nothing");
             static_assert(sizeof(Fn) <= kCaptureSize,
-                          "On<Tag>: the handler's captures take more than 32 bytes; capture a pointer to the state instead");
+                          "On<Tag>: the handler's captures take more than eight pointers' worth of bytes (32 in x86, 64 in "
+                          "x86-64); capture a pointer to the state instead");
             static_assert(alignof(Fn) <= 8, "On<Tag>: the handler's captures need more than 8-byte alignment");
             if (!Has(&WXL_Api::Connect)) return Error::Unsupported;
             ListenerSlot* slot = FreeSlot();

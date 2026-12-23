@@ -97,10 +97,18 @@ namespace wxl
         /// Returns false when end(object) did not complete.
         inline bool EndGuarded(void (*end)(void*), void* object)
         {
+            struct Ending
+            {
+                void (*end)(void*);
+                void* object;
+            } ending{ end, object };
             bool ended = false;
             WXL_SEH_TRY(seh::Catch::Any)
             {
-                Boundary([&] { end(object); });
+                seh::Called([](void* p) {
+                    auto& e = *static_cast<Ending*>(p);
+                    Boundary([&] { e.end(e.object); });
+                }, &ending);
                 ended = true;
             }
             WXL_SEH_EXCEPT

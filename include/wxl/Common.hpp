@@ -12,7 +12,9 @@
 #include <type_traits>
 
 // WXL_SEH_TRY(wxl::seh::Catch::Any) { ... } WXL_SEH_EXCEPT { ... WXL_SEH_CODE() ... }: a fault in the body
-// lands in the handler (a hand-made fs:[0] frame on clang and GCC; seh-check). No destructor may live in it.
+// lands in the handler (x86: a hand-made fs:[0] frame; x86-64: the compiler's table-based __try; seh-check).
+// No destructor may live in it. In x86-64 the guard covers what its body calls, not an instruction written in the
+// body itself (the compiler's tables follow calls): code that may fault there goes through wxl::seh::Called.
 namespace wxl::seh
 {
     /// What a guard catches: every exception, or an access violation only (anything else keeps searching).
@@ -47,6 +49,8 @@ namespace wxl::seh
         }
     }
 }
+
+#if defined(WXL_ARCH_X86)
 
 /// The dispatcher's entry for a guard frame, a C function so the image's SafeSEH table can name it.
 extern "C" inline EXCEPTION_DISPOSITION __cdecl wxl_seh_x86_handle(EXCEPTION_RECORD* record, void* establisher,
@@ -158,8 +162,59 @@ __asm__(".safeseh _wxl_seh_x86_handle");
 #define WXL_SEH_CODE() (wxl_seh_frame.fault.code)
 #define WXL_SEH_FAULT() (wxl_seh_frame.fault)
 
+#else // x86-64
+
+namespace wxl::seh::x64
+{
+    /// What a guard keeps: what it catches, and what it caught. No constructor and no destructor: it lives in the
+    /// function that holds the __try.
+    struct Frame
+    {
+        Catch what;
+        Fault fault;
+    };
+
+    /// The filter of a guard: accepting records the fault and has the handler run, once the frames below are unwound.
+    inline int Filter(Frame& frame, EXCEPTION_POINTERS* raised) noexcept
+    {
+        if (!::wxl::seh::Accepts(frame.what, raised->ExceptionRecord->ExceptionCode)) return EXCEPTION_CONTINUE_SEARCH;
+        ::wxl::seh::Record(raised->ExceptionRecord, frame.fault);
+        return EXCEPTION_EXECUTE_HANDLER;
+    }
+}
+
+// x86-64 unwinds by tables: the guard is the compiler's __try (clang, -fms-extensions), its filter above. The tables
+// name the calls of the body: a fault raised in a function the body calls is caught, one raised by an instruction of
+// the body itself is not. A C++ exception of this runtime that nothing in the body catches travels the same way
+// and reaches a Catch::Any guard with the runtime's own code.
+#define WXL_SEH_TRY(what) \
+    if (::wxl::seh::x64::Frame wxl_seh_frame{ what, {} }; true) __try
+#define WXL_SEH_EXCEPT __except (::wxl::seh::x64::Filter(wxl_seh_frame, GetExceptionInformation()))
+#define WXL_SEH_CODE() (wxl_seh_frame.fault.code)
+#define WXL_SEH_FAULT() (wxl_seh_frame.fault)
+
+#endif // WXL_ARCH_X86
+
+namespace wxl::seh
+{
+    /// Runs fn(context) from a guard's body. In x86-64 it is a call of its own, which the optimiser never folds
+    /// into the body: what fn does is then covered by the guard. In x86 it is fn(context) written in place.
+#if defined(WXL_ARCH_X86)
+    WXL_FORCEINLINE void Called(void (*fn)(void*), void* context) { fn(context); }
+#else
+    WXL_NOINLINE inline void Called(void (*fn)(void*), void* context) { fn(context); }
+#endif
+}
+
 namespace wxl
 {
+    /// The architecture of this build as wxl.json spells it in extension.arch: "x86" or "x64".
+#if defined(WXL_ARCH_X86)
+    inline constexpr char kArch[] = "x86";
+#else
+    inline constexpr char kArch[] = "x64";
+#endif
+
     /// A struct that mirrors client memory is pinned to its size at compile time.
     template <class T, std::size_t N>
     inline constexpr bool SizeIs = sizeof(T) == N;
