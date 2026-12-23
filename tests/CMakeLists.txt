@@ -71,6 +71,8 @@ wxl_add_check(export-fault-check ExportFaultCheck.cpp ${wxl_game})
 wxl_add_check(seh-check SehCheck.cpp wxl_sdk)
 wxl_add_check(settings-check SettingsCheck.cpp ${wxl_game})
 wxl_add_check(interface-check InterfaceCheck.cpp wxl_sdk)
+wxl_add_check(lua-values-check LuaValuesCheck.cpp wxl_sdk)
+wxl_add_check(files-check FilesCheck.cpp wxl_sdk)
 # Hooks, interceptors, the object model, the coroutines that watch it and the client's own calls: x86 only.
 if(WXL_ARCH STREQUAL "x86")
     wxl_add_check(objects-check ObjectsCheck.cpp wxl_game)

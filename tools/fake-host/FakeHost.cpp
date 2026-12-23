@@ -2,7 +2,9 @@
 // wxl-fake-host: loads one extension as the core would, without a client, and reports what it asked for.
 
 #include "FakeCore.hpp"
+#include "FakeFiles.hpp"
 #include "FakeInterface.hpp"
+#include "FakeLuaValues.hpp"
 
 #include "wxl/Events.hpp"
 #include "wxl/abi/Plugin.h"
@@ -156,7 +158,7 @@ namespace
     // --- what is played once the extension has started, in the order of the command line ------------
     struct Step
     {
-        std::string what, value; // "--load", "--update" or "--call", and its argument
+        std::string what, value; // "--load", "--update", "--call" or "--call-addon", and its argument
     };
 
     /// "glue", "game", "reload" (the game interface again) or "addon:<name>".
@@ -169,23 +171,17 @@ namespace
         return true;
     }
 
-    /// "Name", or "Name 3 text true nil": the arguments are split at spaces, a number, true, false, nil or a string.
-    void PlayCall(const std::string& text)
+    /// "Name", or "Name 3 text true nil {1, 2, key=value}": the arguments are split at spaces, a number, true, false,
+    /// nil, a string or a table (FakeLuaValues.hpp has the whole form). `secure` false: called by an addon's code.
+    bool PlayCall(const std::string& text, bool secure)
     {
-        std::istringstream           words(text);
-        std::string                  name, word;
+        const size_t                 from = text.find_first_not_of(" \t");
+        const size_t                 to   = text.find_first_of(" \t", from);
         std::vector<fake::ui::Value> args;
-        words >> name;
-        while (words >> word)
-        {
-            char*        end    = nullptr;
-            const double number = std::strtod(word.c_str(), &end);
-            if (word == "nil") args.push_back(fake::ui::Nil());
-            else if (word == "true" || word == "false") args.push_back(fake::ui::Boolean(word == "true"));
-            else if (end && !*end) args.push_back(fake::ui::Number(number));
-            else args.push_back(fake::ui::String(word.c_str()));
-        }
-        fake::ui::Call(name, args);
+        if (from == std::string::npos || (to != std::string::npos && !fake::ui::ReadArguments(text.substr(to), args)))
+            return false;
+        fake::ui::Call(text.substr(from, to == std::string::npos ? to : to - from), args, nullptr, secure);
+        return true;
     }
 }
 
@@ -196,9 +192,15 @@ int main(int argc, char** argv)
     {
         std::printf("usage: wxl-fake-host <extension.dll> <wxl.json> [--world <mapId>] [--expect-log \"<line>\"]...\n"
                     "       [--load glue|game|reload|addon:<name>]... [--update <ms>]... [--call \"<function> [argument]...\"]...\n"
-                    "  --load, --update and --call are played in their order, after the first three frames: an interface\n"
-                    "  load, one frame <ms> later, a call of a global function the extension added. What the interface\n"
-                    "  service and the script functions did is logged under \"interface\" and \"lua\".\n");
+                    "       [--call-addon \"<function> [argument]...\"]... [--files <folder>]\n"
+                    "  --load, --update, --call and --call-addon are played in their order, after the first three\n"
+                    "  frames: an interface load, one frame <ms> later, a call of a global function the extension added,\n"
+                    "  by the client's own code or by an addon's. What the interface service and the script functions\n"
+                    "  did is logged under \"interface\" and \"lua\".\n"
+                    "  An argument is nil, true, false, a number, a word, \"a string\" (\\\" \\\\ \\n, \\0 a zero byte) or\n"
+                    "  a table: {1, two, name=3, [4]=five, [\"a key\"]=true, in={x=1}}.\n"
+                    "  --files: the folder wxl.files reads from, \"DBFilesClient\\Map.dbc\" being the file\n"
+                    "  <folder>/dbfilesclient/map.dbc (lowercase); each read is logged under \"files\".\n");
         return 2;
     }
     int                      world = -1;
@@ -208,7 +210,9 @@ int main(int argc, char** argv)
     {
         if (!std::strcmp(argv[i], "--world") && i + 1 < argc) world = std::atoi(argv[++i]);
         else if (!std::strcmp(argv[i], "--expect-log") && i + 1 < argc) expected.push_back(argv[++i]);
-        else if ((!std::strcmp(argv[i], "--load") || !std::strcmp(argv[i], "--update") || !std::strcmp(argv[i], "--call")) &&
+        else if (!std::strcmp(argv[i], "--files") && i + 1 < argc) fake::files::g_folder = argv[++i];
+        else if ((!std::strcmp(argv[i], "--load") || !std::strcmp(argv[i], "--update") ||
+                  !std::strcmp(argv[i], "--call") || !std::strcmp(argv[i], "--call-addon")) &&
                  i + 1 < argc)
         {
             steps.push_back({ argv[i], argv[i + 1] });
@@ -266,6 +270,8 @@ int main(int argc, char** argv)
     fake::Publish(WXL_SETTINGS_API_NAME, WXL_SETTINGS_API_VERSION, const_cast<WXL_SettingsApi*>(&g_settingsApi));
     fake::Publish("wxl.storage", WXL_STORAGE_API_VERSION, const_cast<WXL_StorageApi*>(&g_storageApi));
     fake::ui::PublishServices();
+    fake::ui::PublishLuaValues();
+    fake::files::PublishFiles();
     const size_t ours = fake::g_services.size();
 
     const WXL_Api api    = fake::MakeApi();
@@ -292,7 +298,12 @@ int main(int argc, char** argv)
             timeMs += ms;
             fake::Raise<wxl::events::Event::OnUpdate>({ float(ms) / 1000.0f, timeMs });
         }
-        else PlayCall(step.value);
+        else if (!PlayCall(step.value, step.what == "--call"))
+        {
+            std::printf("FAIL %s %s: the arguments are not in the form the usage gives\n", step.what.c_str(),
+                        step.value.c_str());
+            ++g_failures;
+        }
     }
     if (world >= 0) fake::Raise<wxl::events::Event::OnWorldEnter>({ uint32_t(world) });
 

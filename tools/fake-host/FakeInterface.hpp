@@ -14,35 +14,100 @@
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>
+#include <deque>
 #include <string>
 #include <vector>
 
 namespace fake::ui
 {
-    /// A value on the stack. `type` is the Lua type WXL_LuaApi::Type answers; a table is kept as its text.
+    /// A value on the stack. `type` is the Lua type WXL_LuaApi::Type answers.
     struct Value
     {
-        int         type   = 0; // 0 nil, 1 boolean, 3 number, 4 string, 5 table
-        double      number = 0;
-        std::string text;
+        int                type   = 0; // 0 nil, 1 boolean, 3 number, 4 string, 5 table; 2, 6, 7, 8: a kind with no content
+        double             number = 0;
+        std::string        text;   // a string's bytes, a zero byte included
+        std::vector<Value> fields; // a table's pairs: a key, its value, the next key, its value
     };
 
     inline Value Nil() { return {}; }
-    inline Value Boolean(bool value) { return { 1, value ? 1.0 : 0.0, {} }; }
-    inline Value Number(double value) { return { 3, value, {} }; }
-    inline Value String(const char* value) { return { 4, 0, value ? value : "" }; }
+    inline Value Boolean(bool value) { return { 1, value ? 1.0 : 0.0, {}, {} }; }
+    inline Value Number(double value) { return { 3, value, {}, {} }; }
+    inline Value String(const char* value) { return { 4, 0, value ? value : "", {} }; }
+    /// A string by its bytes: Bytes(std::string("a\0b", 3)).
+    inline Value Bytes(std::string bytes) { return { 4, 0, std::move(bytes), {} }; }
+    /// A value of a kind with no content: 2 light userdata, 6 function, 7 userdata, 8 thread.
+    inline Value Opaque(int type) { return { type, 0, {}, {} }; }
 
-    /// A value as the log shows it: 3, "three", true, nil, {key=1}.
+    inline bool SameKey(const Value& a, const Value& b)
+    {
+        return a.type == b.type && a.number == b.number && a.text == b.text && a.type != 5;
+    }
+
+    /// Sets table[key] = value as Lua does: a nil value takes the pair away, a key the table has gets the new value.
+    inline void Set(Value& table, const Value& key, const Value& value)
+    {
+        for (size_t i = 0; i + 1 < table.fields.size(); i += 2)
+            if (SameKey(table.fields[i], key))
+            {
+                if (value.type != 0) table.fields[i + 1] = value;
+                else table.fields.erase(table.fields.begin() + ptrdiff_t(i), table.fields.begin() + ptrdiff_t(i) + 2);
+                return;
+            }
+        if (value.type == 0) return;
+        table.fields.push_back(key);
+        table.fields.push_back(value);
+    }
+
+    /// A table of pairs, each a key then its value: Table({ String("name"), Number(1), Number(1), Boolean(true) }).
+    inline Value Table(const std::vector<Value>& pairs = {})
+    {
+        Value table{ 5, 0, {}, {} };
+        for (size_t i = 0; i + 1 < pairs.size(); i += 2) Set(table, pairs[i], pairs[i + 1]);
+        return table;
+    }
+
+    /// A table whose keys are 1 to n; a nil item leaves a hole.
+    inline Value Array(const std::vector<Value>& items)
+    {
+        Value table{ 5, 0, {}, {} };
+        for (size_t i = 0; i < items.size(); ++i) Set(table, Number(double(i + 1)), items[i]);
+        return table;
+    }
+
+    /// A value as the log shows it: 3, "three", true, nil, {1, 2, key=1, [true]=2}, a zero byte of a string as \0.
     inline std::string Show(const Value& value)
     {
         char number[40];
         switch (value.type)
         {
+        case 0: return "nil";
         case 1: return value.number != 0 ? "true" : "false";
         case 3: std::snprintf(number, sizeof number, "%.14g", value.number); return number;
-        case 4: return "\"" + value.text + "\"";
-        case 5: return "{" + value.text + "}";
-        default: return "nil";
+        case 4:
+        {
+            std::string text = "\"";
+            for (const char c : value.text)
+                if (c) text += c;
+                else text += "\\0";
+            return text + "\"";
+        }
+        case 5:
+        {
+            // The keys that count up from 1 are left out, as in a table constructor.
+            std::string text;
+            double      next = 1;
+            for (size_t i = 0; i + 1 < value.fields.size(); i += 2)
+            {
+                const Value& key = value.fields[i];
+                if (i) text += ", ";
+                if (key.type == 3 && key.number == next) ++next;
+                else if (key.type == 4) text += key.text + "=";
+                else text += "[" + Show(key) + "]=";
+                text += Show(value.fields[i + 1]);
+            }
+            return "{" + text + "}";
+        }
+        default: return "<type " + std::to_string(value.type) + ">";
         }
     }
 
@@ -53,14 +118,16 @@ namespace fake::ui
         return text;
     }
 
-    /// What the functions of wxl.lua get as `state`: the arguments first, then what was pushed.
+    /// What the functions of wxl.lua get as `state`: the arguments first, then what was pushed. A push leaves the
+    /// values under it where they are, as a string read from one of them expects.
     struct State
     {
-        std::vector<Value> stack;
-        size_t             args = 0;
-        std::string        error;
-        std::jmp_buf       jump    = {};
-        bool               guarded = false;
+        std::deque<Value> stack;
+        size_t            args = 0;
+        std::string       error;
+        std::jmp_buf      jump    = {};
+        bool              guarded = false;
+        bool              secure  = true; // the code that runs is the client's own, not an addon's
     };
 
     struct Function
@@ -95,6 +162,7 @@ namespace fake::ui
     inline std::vector<Handler>  g_handlers;
     inline uint32_t              g_inPlace = 0; // WXL_INTERFACE_GLUE or _GAME once one was loaded
     inline uint32_t              g_loads   = 0;
+    inline State*                g_running = nullptr; // the state of the script function or of the push that runs
 
     template <class... A>
     void Trace(const char* tag, const char* format, A... args)
@@ -195,7 +263,7 @@ namespace fake::ui
     inline void __cdecl PushNumber(void* state, double value) { Of(state).stack.push_back(Number(value)); }
     inline void __cdecl PushString(void* state, const char* value) { Of(state).stack.push_back(String(value)); }
     inline void __cdecl PushBoolean(void* state, int value) { Of(state).stack.push_back(Boolean(value != 0)); }
-    inline void __cdecl NewTable(void* state) { Of(state).stack.push_back({ 5, 0, {} }); }
+    inline void __cdecl NewTable(void* state) { Of(state).stack.push_back(Table()); }
 
     inline void SetField(void* state, const char* key, const Value& value)
     {
@@ -205,8 +273,7 @@ namespace fake::ui
             fake::g_refused.push_back("wxl.lua: a field set with no table at the top of the stack");
             return;
         }
-        std::string& text = s.stack.back().text;
-        text += (text.empty() ? "" : ", ") + std::string(key) + "=" + Show(value);
+        Set(s.stack.back(), String(key), value);
     }
     inline void __cdecl SetFieldNumber(void* state, const char* key, double value) { SetField(state, key, Number(value)); }
     inline void __cdecl SetFieldString(void* state, const char* key, const char* value) { SetField(state, key, String(value)); }
@@ -232,25 +299,32 @@ namespace fake::ui
                                          &SetFieldBoolean,   &Error };
 
     /// Calls a global function an extension added, as a script would; false for an unknown one or a script error.
-    /// What it answered is in `results`, and in the log.
-    inline bool Call(const std::string& name, const std::vector<Value>& args = {}, std::vector<Value>* results = nullptr)
+    /// What it answered is in `results`, and in the log. `secure` false: the caller is an addon's code.
+    inline bool Call(const std::string& name, const std::vector<Value>& args = {}, std::vector<Value>* results = nullptr,
+                     bool secure = true)
     {
         WXL_LuaFunction fn = nullptr;
         for (const Function& f : g_functions)
             if (f.name == name) fn = f.fn;
-        const std::string call = name + "(" + Show(args) + ")";
+        const std::string call = name + "(" + Show(args) + ")" + (secure ? "" : " from an addon");
         if (!fn)
         {
             Trace("lua", "%s: no such function", call.c_str());
             return false;
         }
         static State state; // static, as `count` is: a call that ends in an error jumps back, and finds them as they were
-        state       = State{};
-        state.stack = args;
-        state.args  = args.size();
+        state = State{};
+        state.stack.assign(args.begin(), args.end());
+        state.args   = args.size();
+        state.secure = secure;
         static int count;
         count = 0;
-        if (!Protected(state, [fn] { count = fn(&state); }))
+        static State* outer; // static too: read after the jump back
+        outer            = g_running;
+        g_running        = &state;
+        const bool ended = Protected(state, [fn] { count = fn(&state); });
+        g_running        = outer;
+        if (!ended)
         {
             Trace("lua", "%s raised: %s", call.c_str(), state.error.c_str());
             return false;
@@ -316,7 +390,12 @@ namespace fake::ui
         static int   count;
         state = State{};
         count = 0;
-        if (push && !Protected(state, [push, user] { count = push(user, &state); }))
+        static State* outer;
+        outer            = g_running;
+        g_running        = &state;
+        const bool ended = !push || Protected(state, [push, user] { count = push(user, &state); });
+        g_running        = outer;
+        if (!ended)
         {
             Trace("interface", "%s not raised, its arguments raised: %s", e->name.c_str(), state.error.c_str());
             return WXL_E_INVALID_ARGUMENT;
@@ -326,7 +405,7 @@ namespace fake::ui
             fake::g_refused.push_back(e->name + ": the push answered more arguments than it pushed");
             return WXL_E_INVALID_ARGUMENT;
         }
-        const std::string args = Show(state.stack, state.stack.size() - size_t(count));
+        const std::string args = Show(std::vector<Value>(state.stack.end() - count, state.stack.end()));
         Trace("interface", "%s raised in %s%s%s", e->name.c_str(), Screen(g_inPlace), count ? ": " : "", args.c_str());
         return WXL_OK;
     }
@@ -408,5 +487,6 @@ namespace fake::ui
         g_handlers.clear();
         g_inPlace = 0;
         g_loads   = 0;
+        g_running = nullptr;
     }
 }
