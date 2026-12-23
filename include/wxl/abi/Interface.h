@@ -49,6 +49,11 @@ typedef void(__cdecl* WXL_InterfaceLoadFn)(void* user, const WXL_InterfaceLoad* 
 /// Main thread only. From another thread, or from an extension that is disabled, a call answers WXL_E_DENIED (EventReady
 /// 0 from another thread). What an extension declared here is taken back when it is disabled, its events excepted: a
 /// frame may still be registered for them, and they are no longer raised.
+///
+/// Call AddEvent, AddScript and OnLoad while the extension loads (WXL_Load, OnStart), or from a handler the core calls,
+/// not from inside a script function (wxl.lua): in the 32-bit client the core does not know which extension runs there,
+/// and what is declared is then the core's own. It stays when the extension is disabled, and Signal answers
+/// WXL_E_INVALID_ARGUMENT for such an event when the extension calls it from one of its handlers.
 typedef struct WXL_InterfaceApi
 {
     uint32_t structSize;
@@ -66,7 +71,8 @@ typedef struct WXL_InterfaceApi
     /// Raises the event, one the caller declared: every frame registered for it gets its OnEvent, with what `push` pushed
     /// (null: nothing). It runs as the client's own code, not as the addon's that may be running. WXL_OK;
     /// WXL_E_NOT_FOUND, `push` not called, while the interface in place has no such event; WXL_E_INVALID_ARGUMENT for an
-    /// event the caller did not declare, and when `push` raised a script error or a fault in it disabled the extension.
+    /// event the caller did not declare, and when `push` raised a script error or a fault in it disabled the extension;
+    /// WXL_E_DENIED once every extension that declared it is disabled.
     int(__cdecl* Signal)(WXL_InterfaceEvent event, WXL_PushArguments push, void* user);
 
     /// Runs `source` at each load of `where`, at the moments of `when` (_BEFORE_LOAD, _AFTER_LOAD or both), as the client's
