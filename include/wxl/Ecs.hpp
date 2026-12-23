@@ -131,8 +131,8 @@ namespace wxl
 
     /// The core's entities service ("wxl.ecs"): `Service<Ecs> ecs;`, published by the core of a 64-bit client only.
     /// The extension's table is opened at the first call that needs it, under the extension's name. Main thread
-    /// only, Log excepted. Handlers are lambdas without captures, or plain functions: the client keeps a plain
-    /// function. A fault in a handler disables the extension; nothing may be thrown out of one.
+    /// only, Log excepted. Handlers are lambdas without captures: the client keeps a plain function. A fault in a
+    /// handler disables the extension; nothing may be thrown out of one.
     ///
     /// Components, systems and handlers are declared from OnStart or from a frame (OnUpdate), never from inside a
     /// handler of the table. The table is closed when the extension is disabled, and once it has stopped. When the
