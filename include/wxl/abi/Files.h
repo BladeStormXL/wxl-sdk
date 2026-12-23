@@ -27,7 +27,8 @@ typedef struct WXL_FilesApi
     /// extensions serve through wxl.storage included. `sink` gets it in one Write, none for an empty file. `maxSize`:
     /// the largest size handed over, in bytes; the client may still read a larger file to open it. Nothing is written unless
     /// it answers WXL_OK. WXL_E_NOT_FOUND: no such file; WXL_E_DENIED: larger than `maxSize`; WXL_E_MISMATCH: its size is
-    /// unknown or it was not read whole; WXL_E_INVALID_ARGUMENT: a null argument or an empty name.
+    /// unknown or it was not read whole; WXL_E_INVALID_ARGUMENT: a null argument or an empty name. The Write runs while
+    /// the client holds the file: it copies the bytes and returns, raises no script error and calls no service.
     int(__cdecl* Read)(const char* name, uint32_t maxSize, const WXL_ByteSink* sink);
 } WXL_FilesApi;
 
