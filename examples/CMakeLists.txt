@@ -7,6 +7,7 @@ enable_testing() # each example adds a load test in the fake host
 
 add_subdirectory(events)    # overrides and handlers: priority, once, a filter, answers
 add_subdirectory(service)   # publish a service and use it
+add_subdirectory(lua)       # a global script function, an interface event and a script around the load
 
 # The Game facade, the object handles, interceptors and hooks are the 32-bit client's: these build in x86 only.
 if(CMAKE_SIZEOF_VOID_P EQUAL 4)
