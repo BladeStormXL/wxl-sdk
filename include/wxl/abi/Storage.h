@@ -13,6 +13,10 @@
 //     memory or than a size on 32 bits holds is taken as a decline.
 //   - Neither is asked for the code of the interface (Interface\FrameXML, Interface\GlueXML), nor for a file opened in
 //     a named archive, nor for what a redirect or a provider opens itself.
+//   - Both see the textures, models, sounds, movies, tables, maps and buildings the client opens, and the Lua and XML of
+//     AddOns. A provided file is not seen by the search for AddOns, which lists the disk, nor by the shader pack, which
+//     is mapped, the bug report and the downloads of the client.
+//   - A name comes as the client writes it: either case, either slash.
 //   - wxl.files stays a service of the main thread: a redirect or a provider may read through it only when it runs
 //     there, and is answered WXL_E_DENIED on another thread.
 //   - A fault or an exception in a redirect or a provider is a decline, and disables its extension at once, on
