@@ -140,6 +140,11 @@ int main()
     CHECK(fs::g_added.size() == 602); // and Check_Hear, Check_Text
     CHECK(fs::Run("Check_Many0", {}, &results) && results.size() == 1 && results[0].text == "replaced");
     CHECK(Code(ui->AddFunction("", [](ScriptCall& call) { return call.Return(); })) == Error::InvalidArgument);
+    // The longest name, a table's with its dot included, and one character more.
+    const std::string longest = "C_Check." + std::string(WXL_SCRIPT_MAX_NAME - 8, 'n'), longer = longest + "n";
+    CHECK(WXL_SCRIPT_MAX_NAME == 127 && longest.size() == 127 && ui->AddFunction(longest.c_str(), [](ScriptCall& call) { return call.Return("long"); }));
+    CHECK(fs::Run(longest.c_str(), {}, &results) && results.size() == 1 && results[0].text == "long");
+    CHECK(Code(ui->AddFunction(longer.c_str(), [](ScriptCall& call) { return call.Return(); })) == Error::InvalidArgument);
 
     // ---- values of every kind, and wrong types read as empty ---------------------------------------------------
     CHECK(ui->AddFunction("Check_Values", [](ScriptCall& call) {

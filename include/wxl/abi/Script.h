@@ -18,8 +18,8 @@ extern "C" {
 #define WXL_SCRIPT_API_NAME    "wxl.script"
 #define WXL_SCRIPT_API_VERSION 1
 
-/// The longest name of a function, in characters.
-#define WXL_SCRIPT_MAX_NAME 63
+/// The longest name of a function or of an object type, in characters.
+#define WXL_SCRIPT_MAX_NAME 127
 
 /// The type of a WXL_ScriptValue that is a widget; the others are Lua's: 0 nil, 1 boolean, 3 number, 4 string.
 #define WXL_SCRIPT_WIDGET 100
@@ -108,7 +108,8 @@ typedef struct WXL_ScriptApi
     /// runs, or when it is added: what an addon puts in its place afterwards stays. A name added before, here or
     /// with wxl.lua, is replaced. There is no limit on their number. A fault or an exception in `fn` disables the
     /// calling extension alone, and the script that called gets an error. WXL_OK; WXL_E_INVALID_ARGUMENT, also for
-    /// more than one dot or an empty part; WXL_E_DENIED, also for a dotted name on a client that takes none.
+    /// more than one dot or an empty part; WXL_E_DENIED, also for a dotted name on a client that takes none. A core
+    /// built when the limit was 63 answers WXL_E_INVALID_ARGUMENT for a longer name, whatever this header says.
     int(__cdecl* AddFunction)(const char* name, WXL_ScriptFn fn);
 
     // ---- inside a function, on its call -------------------------------------------------------------------------
