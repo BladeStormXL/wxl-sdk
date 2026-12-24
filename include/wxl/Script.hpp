@@ -1,0 +1,316 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Script functions, widgets and kept script functions in C++, over the core's wxl.script service. The same source
+// builds for the 32-bit and the 64-bit client: no address, no Lua stack, and no call that leaves a function without
+// returning.
+
+#pragma once
+
+#include "wxl/CoreServices.hpp"
+#include "wxl/Result.hpp"
+
+#include <cstddef>
+#include <cstdint>
+#include <optional>
+#include <string>
+#include <string_view>
+#include <type_traits>
+#include <utility>
+
+namespace wxl
+{
+    class Widget;
+    class ScriptFunction;
+
+    namespace detail
+    {
+        /// The wxl.script table, kept once found; null while the core does not publish it, or publishes one that ends
+        /// before the members this header calls.
+        inline const WXL_ScriptApi* ScriptApi()
+        {
+            static const WXL_ScriptApi* script = nullptr;
+            if (!script && Api())
+            {
+                const auto* found =
+                    static_cast<const WXL_ScriptApi*>(Api()->GetInterface(WXL_SCRIPT_API_NAME, WXL_SCRIPT_API_VERSION));
+                if (found && found->structSize >= sizeof(WXL_ScriptApi)) script = found;
+            }
+            return script;
+        }
+
+        inline WXL_ScriptValue ScriptNil()
+        {
+            WXL_ScriptValue value{};
+            return value;
+        }
+    }
+
+    /// A widget of the interface: a frame, a texture, a font string, any object a script holds. A handle: copy it,
+    /// keep it as long as wanted. It is false once the client destroyed the object or reloaded the interface, and
+    /// every read is then empty; it never answers for another object. Main thread only.
+    ///
+    /// A read runs the client's own code on the widget, and Rect its pending layout, which may run scripts: any widget
+    /// may be changed or gone when a read returns, the one asked included.
+    class Widget
+    {
+    public:
+        /// A rectangle in the units of GetLeft.
+        struct Box
+        {
+            float left = 0, bottom = 0, width = 0, height = 0;
+        };
+
+        Widget() = default;
+        Widget(const WXL_ScriptApi* api, WXL_Widget id) : m_api(api), m_id(id) {}
+
+        /// Whether the object is still there.
+        bool     Alive() const { return m_api && m_id && m_api->WidgetAlive(m_id) != 0; }
+        explicit operator bool() const { return Alive(); }
+
+        /// The handle's number, for the C table.
+        WXL_Widget Id() const { return m_id; }
+
+        /// The name, empty for a widget without one.
+        std::string Name() const
+        {
+            char           buffer[256];
+            const uint32_t length = Alive() ? m_api->WidgetName(m_id, buffer, sizeof buffer) : 0;
+            if (length < sizeof buffer) return std::string(buffer, length);
+            std::string whole(length, '\0');
+            m_api->WidgetName(m_id, whole.data(), length + 1);
+            return whole;
+        }
+
+        /// The name a script gets from GetObjectType ("Frame", "Button", "Texture"); empty for a widget that is gone.
+        std::string_view Type() const
+        {
+            const char* type = m_api && m_id ? m_api->WidgetType(m_id) : nullptr;
+            return type ? std::string_view(type) : std::string_view();
+        }
+
+        /// What a script gets from IsObjectType: this type or one it derives from.
+        bool Is(const char* type) const { return m_api && m_id && type && m_api->WidgetIs(m_id, type) != 0; }
+
+        /// The parent; an empty widget when there is none, or none a script can see.
+        Widget Parent() const { return m_api && m_id ? Widget(m_api, m_api->WidgetParent(m_id)) : Widget(); }
+
+        bool Shown() const { return m_api && m_id && m_api->WidgetShown(m_id) != 0; }
+        bool Visible() const { return m_api && m_id && m_api->WidgetVisible(m_id) != 0; }
+
+        /// The rectangle after the pending layout; none for a widget that has no rectangle, or is not placed. The
+        /// layout may run scripts (OnSizeChanged).
+        std::optional<Box> Rect() const
+        {
+            Box box;
+            if (!m_api || !m_id || !m_api->WidgetRect(m_id, &box.left, &box.bottom, &box.width, &box.height)) return std::nullopt;
+            return box;
+        }
+
+        float Scale() const { return m_api && m_id ? m_api->WidgetScale(m_id) : 0.0f; }
+        float Alpha() const { return m_api && m_id ? m_api->WidgetAlpha(m_id) : 0.0f; }
+
+        /// The same handle: the same object.
+        friend bool operator==(const Widget& a, const Widget& b) { return a.m_id == b.m_id; }
+
+    private:
+        const WXL_ScriptApi* m_api = nullptr;
+        WXL_Widget           m_id  = 0;
+    };
+
+    namespace detail
+    {
+        /// What a result, or an argument of a kept function, may be: a number, a boolean, a text, nullptr (nil), a
+        /// Widget.
+        template <class T>
+        concept ScriptValue = std::is_arithmetic_v<T> || std::is_null_pointer_v<T> || std::is_same_v<T, Widget> ||
+                              std::is_convertible_v<const T&, std::string_view> ||
+                              std::is_convertible_v<const T&, const char*>;
+
+        template <ScriptValue T>
+        WXL_ScriptValue ToScriptValue(const T& value)
+        {
+            WXL_ScriptValue out = ScriptNil();
+            if constexpr (std::is_null_pointer_v<T>) {}
+            else if constexpr (std::is_same_v<T, bool>)
+            {
+                out.type    = 1;
+                out.boolean = value ? 1 : 0;
+            }
+            else if constexpr (std::is_arithmetic_v<T>)
+            {
+                out.type   = 3;
+                out.number = static_cast<double>(value);
+            }
+            else if constexpr (std::is_same_v<T, Widget>)
+            {
+                out.type   = WXL_SCRIPT_WIDGET;
+                out.widget = value.Id();
+            }
+            else if constexpr (std::is_convertible_v<const T&, const char*>)
+            {
+                // A null C string is nil.
+                if (const char* text = value)
+                {
+                    const std::string_view view(text);
+                    out.type  = 4;
+                    out.bytes = view.data();
+                    out.size  = static_cast<uint32_t>(view.size());
+                }
+            }
+            else
+            {
+                const std::string_view view = value;
+                out.type                    = 4;
+                out.bytes                   = view.data() ? view.data() : "";
+                out.size                    = static_cast<uint32_t>(view.size());
+            }
+            return out;
+        }
+    }
+
+    /// A script function the core keeps alive, from ScriptCall::Function. It moves and does not copy, and lets the
+    /// function go when it is destroyed or assigned. Main thread only.
+    class ScriptFunction
+    {
+    public:
+        ScriptFunction() = default;
+        ScriptFunction(const WXL_ScriptApi* api, WXL_KeptFunction id) : m_api(api), m_id(id) {}
+        ScriptFunction(const ScriptFunction&)            = delete;
+        ScriptFunction& operator=(const ScriptFunction&) = delete;
+        ScriptFunction(ScriptFunction&& other) noexcept : m_api(other.m_api), m_id(std::exchange(other.m_id, 0)) {}
+        ScriptFunction& operator=(ScriptFunction&& other) noexcept
+        {
+            if (this != &other)
+            {
+                // The one held is taken out first: letting go may run nothing, but the member is never half set.
+                const ScriptFunction old(m_api, std::exchange(m_id, 0));
+                m_api = other.m_api;
+                m_id  = std::exchange(other.m_id, 0);
+            }
+            return *this;
+        }
+        ~ScriptFunction()
+        {
+            if (m_api && m_id) m_api->FunctionDrop(m_id);
+        }
+
+        /// Whether there is a function to call: false for an empty one, and after a reload of the interface it came
+        /// from.
+        bool     Alive() const { return m_api && m_id && m_api->FunctionAlive(m_id) != 0; }
+        explicit operator bool() const { return Alive(); }
+
+        /// Calls the function with the values as its arguments: numbers, booleans, texts, nullptr, widgets. What an
+        /// addon wrote or handed over runs as that addon's code; a function of the client's own code runs with the
+        /// security in place at the call, and the caller's is put back afterwards. True when it returned; false for an
+        /// empty function, and when it raised a script error, which goes where the client sends script errors. The
+        /// function may do anything, a reload and the drop of this very object included: it then runs to its end.
+        template <detail::ScriptValue... A>
+        bool Call(const A&... values) const
+        {
+            if (!m_api || !m_id) return false;
+            if constexpr (sizeof...(A) == 0) return m_api->FunctionCall(m_id, nullptr, 0) != 0;
+            else
+            {
+                const WXL_ScriptValue list[] = { detail::ToScriptValue(values)... };
+                return m_api->FunctionCall(m_id, list, static_cast<uint32_t>(sizeof...(A))) != 0;
+            }
+        }
+
+        /// Lets the function go now.
+        void Drop() { *this = ScriptFunction(); }
+
+    private:
+        const WXL_ScriptApi* m_api = nullptr;
+        WXL_KeptFunction     m_id  = 0;
+    };
+
+    /// What a script function answers: made by ScriptCall::Return and ScriptCall::Fail only.
+    class ScriptResult
+    {
+        friend class ScriptCall;
+        ScriptResult() = default;
+    };
+
+    /// One call of a function added with Interface::AddFunction: its arguments, numbered from 1, and its result.
+    /// A value of another type than the one asked reads as empty: 0, false, no text, an empty widget or function.
+    /// Valid until the function returns.
+    class ScriptCall
+    {
+    public:
+        ScriptCall(const WXL_ScriptApi* api, WXL_ScriptCall* call) : m_api(api), m_call(call) {}
+        ScriptCall(const ScriptCall&)            = delete;
+        ScriptCall& operator=(const ScriptCall&) = delete;
+
+        /// How many arguments.
+        int Count() const { return m_api->Count(m_call); }
+        /// The Lua type of an argument: -1 none, 0 nil, 1 boolean, 3 number, 4 string, 5 table, 6 function.
+        int Type(int index) const { return m_api->Type(m_call, index); }
+        bool IsNil(int index) const { return Type(index) <= 0; }
+
+        double Number(int index) const { return m_api->Number(m_call, index); }
+        bool   Bool(int index) const { return m_api->Bool(m_call, index) != 0; }
+        /// A string's bytes, valid until the function returns; empty for a number.
+        std::string_view Text(int index) const
+        {
+            uint32_t    size  = 0;
+            const char* bytes = m_api->Text(m_call, index, &size);
+            return bytes ? std::string_view(bytes, size) : std::string_view();
+        }
+        /// The widget an argument is.
+        wxl::Widget Widget(int index) const { return wxl::Widget(m_api, m_api->Widget(m_call, index)); }
+        /// Keeps the script function an argument is: alive until the object answered is destroyed.
+        ScriptFunction Function(int index) const { return ScriptFunction(m_api, m_api->Function(m_call, index)); }
+
+        /// Whether the script code that called is the client's own, and not an addon's or reached from one.
+        bool Secure() const { return m_api->Secure(m_call) != 0; }
+        /// The script state, for LuaValues::Read and LuaValues::Push.
+        void* State() const { return m_api->State(m_call); }
+
+        /// The call answers these values: numbers, booleans, texts, nullptr, widgets. They are copied now; the core
+        /// gives them to the script once the function has returned.
+        ///     return call.Return(frame.Name(), 3, true);
+        template <detail::ScriptValue... A>
+        ScriptResult Return(const A&... values)
+        {
+            if constexpr (sizeof...(A) == 0) m_api->Return(m_call, nullptr, 0);
+            else
+            {
+                const WXL_ScriptValue list[] = { detail::ToScriptValue(values)... };
+                m_api->Return(m_call, list, static_cast<uint32_t>(sizeof...(A)));
+            }
+            return {};
+        }
+
+        /// The call ends in a script error with `text`, after the place of the script that called. It only says so:
+        /// the function goes on to its return, its destructors run, and the core raises the error afterwards.
+        ScriptResult Fail(std::string_view text)
+        {
+            m_api->Fail(m_call, std::string(text).c_str());
+            return {};
+        }
+
+    private:
+        const WXL_ScriptApi* m_api;
+        WXL_ScriptCall*      m_call;
+    };
+
+    namespace detail
+    {
+        /// Adds `F`, a lambda without captures, as the global script function `name`.
+        template <class F>
+        Result<void> AddScriptFunction(const char* name, F)
+        {
+            static_assert(std::is_empty_v<F> && std::is_default_constructible_v<F>,
+                          "AddFunction: the function captures nothing (the core keeps a plain function)");
+            static_assert(std::is_invocable_r_v<ScriptResult, F, ScriptCall&>,
+                          "AddFunction: the function takes the call, `ScriptCall&`, and returns call.Return(...) or "
+                          "call.Fail(...)");
+            const WXL_ScriptApi* api = ScriptApi();
+            if (!api) return Error::Unsupported;
+            const int status = api->AddFunction(name, [](WXL_ScriptCall* raw) {
+                ScriptCall call(ScriptApi(), raw);
+                (void)F{}(call);
+            });
+            return status == WXL_OK ? Result<void>() : Result<void>(static_cast<Error>(status));
+        }
+    }
+}

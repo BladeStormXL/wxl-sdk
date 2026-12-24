@@ -5,6 +5,7 @@
 #include "FakeFiles.hpp"
 #include "FakeInterface.hpp"
 #include "FakeLuaValues.hpp"
+#include "FakeScript.hpp"
 
 #include "wxl/Events.hpp"
 #include "wxl/abi/Plugin.h"
@@ -206,6 +207,8 @@ namespace
     /// "glue", "game", "reload" (the game interface again) or "addon:<name>".
     bool PlayLoad(const std::string& which)
     {
+        // A glue or a game load is a new interface: the widgets and the kept functions of the one before end.
+        if (which == "glue" || which == "game" || which == "reload") fake::script::Reload();
         if (which == "glue") fake::ui::Load(WXL_INTERFACE_GLUE);
         else if (which == "game" || which == "reload") fake::ui::Load(WXL_INTERFACE_GAME);
         else if (which.rfind("addon:", 0) == 0 && which.size() > 6) fake::ui::Load(WXL_INTERFACE_ADDON, which.c_str() + 6);
@@ -222,7 +225,43 @@ namespace
         std::vector<fake::ui::Value> args;
         if (from == std::string::npos || (to != std::string::npos && !fake::ui::ReadArguments(text.substr(to), args)))
             return false;
-        fake::ui::Call(text.substr(from, to == std::string::npos ? to : to - from), args, nullptr, secure);
+        const std::string name = text.substr(from, to == std::string::npos ? to : to - from);
+        if (!fake::script::Has(name))
+        {
+            fake::ui::Call(name, args, nullptr, secure);
+            return true;
+        }
+        // For a function of wxl.script, a word that starts with @ is a widget, made at its first use (@Name or
+        // @Name:Type), and one that starts with & a script function that logs its arguments: &name is the client's
+        // own, &Addon/name an addon's, and one named "raise" raises a script error.
+        for (fake::ui::Value& arg : args)
+        {
+            if (arg.type != 4 || arg.text.size() < 2) continue;
+            const std::string word = arg.text.substr(1);
+            if (arg.text[0] == '@')
+            {
+                const size_t      colon  = word.find(':');
+                const std::string widget = word.substr(0, colon);
+                WXL_Widget        handle = 0;
+                for (size_t i = 0; i < fake::script::g_objects.size(); ++i)
+                    if (fake::script::g_objects[i].alive && fake::script::g_objects[i].name == widget) handle = i + 1;
+                if (!handle) handle = fake::script::Make(widget, colon == std::string::npos ? "Frame" : word.substr(colon + 1));
+                arg = fake::script::WidgetValue(handle);
+            }
+            else if (arg.text[0] == '&')
+            {
+                const size_t      slash = word.find('/');
+                const std::string fn    = slash == std::string::npos ? word : word.substr(slash + 1);
+                arg = fake::script::FunctionValue(
+                    fn,
+                    [fn](const std::vector<fake::ui::Value>& given) {
+                        fake::script::Trace("%s got %s", fn.c_str(), given.empty() ? "nothing" : fake::ui::Show(given).c_str());
+                        return fn != "raise";
+                    },
+                    slash == std::string::npos ? "" : word.substr(0, slash));
+            }
+        }
+        fake::script::Run(name, args, nullptr, secure ? "" : "AnAddon");
         return true;
     }
 }
@@ -241,6 +280,10 @@ int main(int argc, char** argv)
                     "  did is logged under \"interface\" and \"lua\".\n"
                     "  An argument is nil, true, false, a number, a word, \"a string\" (\\\" \\\\ \\n, \\0 a zero byte) or\n"
                     "  a table: {1, two, name=3, [4]=five, [\"a key\"]=true, in={x=1}}.\n"
+                    "  For a function added through wxl.script, @Name or @Name:Type is a widget, made at its first use,\n"
+                    "  &name a script function of the client's own code and &Addon/name one of an addon; each logs what\n"
+                    "  it is called with under \"script\", and one named raise raises a script error. A glue or game\n"
+                    "  load ends every widget and every kept function.\n"
                     "  --files: the folder wxl.files reads from, \"DBFilesClient\\Map.dbc\" being the file\n"
                     "  <folder>/dbfilesclient/map.dbc (lowercase); each read is logged under \"files\".\n");
         return 2;
@@ -313,6 +356,7 @@ int main(int argc, char** argv)
     fake::Publish("wxl.storage", WXL_STORAGE_API_VERSION, const_cast<WXL_StorageApi*>(&g_storageApi));
     fake::ui::PublishServices();
     fake::ui::PublishLuaValues();
+    fake::script::Publish();
     fake::files::g_served = &StorageServed;
     fake::files::PublishFiles();
     const size_t ours = fake::g_services.size();

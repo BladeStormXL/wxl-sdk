@@ -28,6 +28,8 @@ namespace fake::ui
         double             number = 0;
         std::string        text;   // a string's bytes, a zero byte included
         std::vector<Value> fields; // a table's pairs: a key, its value, the next key, its value
+        uint64_t           widget   = 0; // a table that is a widget: its handle (FakeScript.hpp)
+        int                function = 0; // a function: its number (FakeScript.hpp)
     };
 
     inline Value Nil() { return {}; }
@@ -94,6 +96,7 @@ namespace fake::ui
         }
         case 5:
         {
+            if (value.widget) return "<widget " + std::to_string(value.widget) + ">";
             // The keys that count up from 1 are left out, as in a table constructor.
             std::string text;
             double      next = 1;
@@ -108,6 +111,9 @@ namespace fake::ui
             }
             return "{" + text + "}";
         }
+        case 6:
+            if (value.function) return "<function " + std::to_string(value.function) + ">";
+            [[fallthrough]];
         default: return "<type " + std::to_string(value.type) + ">";
         }
     }

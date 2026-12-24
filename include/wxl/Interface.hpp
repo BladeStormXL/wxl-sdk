@@ -5,6 +5,7 @@
 
 #include "wxl/CoreServices.hpp"
 #include "wxl/Result.hpp"
+#include "wxl/Script.hpp"
 
 #include <cstddef>
 #include <cstdint>
@@ -158,6 +159,23 @@ namespace wxl
             return detail::InterfaceStatus(m_api->OnLoad(where, [](void*, const WXL_InterfaceLoad* load) {
                 F{}(*load);
             }, nullptr));
+        }
+
+        /// Adds a global script function to every script context, the one in place included: `f` is a lambda without
+        /// captures that takes the call and returns what call.Return or call.Fail gave.
+        ///     ui->AddFunction("MyAddon_IsWide", [](ScriptCall& call) {
+        ///         Widget frame = call.Widget(1);
+        ///         if (!frame) return call.Fail("a frame is expected");
+        ///         auto box = frame.Rect();
+        ///         return call.Return(box && box->width > 200);
+        ///     });
+        /// A name added before is replaced; there is no limit on their number. A fault or an exception in `f`
+        /// disables this extension alone, and the script gets an error. Error::Unsupported on a core without the
+        /// wxl.script service.
+        template <class F>
+        Result<void> AddFunction(const char* name, F f) const
+        {
+            return detail::AddScriptFunction(name, f);
         }
 
     private:

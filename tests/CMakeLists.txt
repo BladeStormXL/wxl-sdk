@@ -77,6 +77,7 @@ wxl_add_check(seh-check SehCheck.cpp wxl_sdk)
 wxl_add_check(settings-check SettingsCheck.cpp ${wxl_game})
 wxl_add_check(interface-check InterfaceCheck.cpp wxl_sdk)
 wxl_add_check(lua-values-check LuaValuesCheck.cpp wxl_sdk)
+wxl_add_check(script-check ScriptCheck.cpp wxl_sdk)
 wxl_add_check(files-check FilesCheck.cpp wxl_sdk)
 # The world of entities is a 64-bit client's.
 if(WXL_ARCH STREQUAL "x64")

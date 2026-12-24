@@ -235,6 +235,10 @@ define WXL_SCENE_FOG_API_VERSION 1
 define WXL_SCENE_HORIZON_CLIENT_GROUPS 256u
 define WXL_SCENE_OCCLUSION_API_NAME "wxl.scene.occlusion"
 define WXL_SCENE_OCCLUSION_API_VERSION 1
+define WXL_SCRIPT_API_NAME "wxl.script"
+define WXL_SCRIPT_API_VERSION 1
+define WXL_SCRIPT_MAX_NAME 63
+define WXL_SCRIPT_WIDGET 100
 define WXL_SDK_VERSION_MAJOR 1
 define WXL_SDK_VERSION_MINOR 2
 define WXL_SETTINGS_API_NAME "wxl.settings"
@@ -3259,6 +3263,46 @@ struct WXL_SceneOcclusionApi size=40 align=4
   28 | void (*)(const float *, const float *, uint32_t) __attribute__((cdecl)) DebugBox
   32 | void (*)(uint32_t) __attribute__((cdecl)) GpuTimerBegin
   36 | void (*)(uint32_t) __attribute__((cdecl)) GpuTimerEnd
+struct WXL_ScriptApi size=108 align=4
+  0 | uint32_t structSize
+  4 | uint32_t apiVersion
+  8 | int (*)(const char *, WXL_ScriptFn) __attribute__((cdecl)) AddFunction
+  12 | int (*)(WXL_ScriptCall *) __attribute__((cdecl)) Count
+  16 | int (*)(WXL_ScriptCall *, int) __attribute__((cdecl)) Type
+  20 | double (*)(WXL_ScriptCall *, int) __attribute__((cdecl)) Number
+  24 | int (*)(WXL_ScriptCall *, int) __attribute__((cdecl)) Bool
+  28 | const char *(*)(WXL_ScriptCall *, int, uint32_t *) __attribute__((cdecl)) Text
+  32 | WXL_Widget (*)(WXL_ScriptCall *, int) __attribute__((cdecl)) Widget
+  36 | WXL_KeptFunction (*)(WXL_ScriptCall *, int) __attribute__((cdecl)) Function
+  40 | int (*)(WXL_ScriptCall *) __attribute__((cdecl)) Secure
+  44 | void *(*)(WXL_ScriptCall *) __attribute__((cdecl)) State
+  48 | void (*)(WXL_ScriptCall *, const WXL_ScriptValue *, uint32_t) __attribute__((cdecl)) Return
+  52 | void (*)(WXL_ScriptCall *, const char *) __attribute__((cdecl)) Fail
+  56 | int (*)(WXL_Widget) __attribute__((cdecl)) WidgetAlive
+  60 | const char *(*)(WXL_Widget) __attribute__((cdecl)) WidgetType
+  64 | int (*)(WXL_Widget, const char *) __attribute__((cdecl)) WidgetIs
+  68 | uint32_t (*)(WXL_Widget, char *, uint32_t) __attribute__((cdecl)) WidgetName
+  72 | WXL_Widget (*)(WXL_Widget) __attribute__((cdecl)) WidgetParent
+  76 | int (*)(WXL_Widget) __attribute__((cdecl)) WidgetShown
+  80 | int (*)(WXL_Widget) __attribute__((cdecl)) WidgetVisible
+  84 | int (*)(WXL_Widget, float *, float *, float *, float *) __attribute__((cdecl)) WidgetRect
+  88 | float (*)(WXL_Widget) __attribute__((cdecl)) WidgetScale
+  92 | float (*)(WXL_Widget) __attribute__((cdecl)) WidgetAlpha
+  96 | int (*)(WXL_KeptFunction) __attribute__((cdecl)) FunctionAlive
+  100 | int (*)(WXL_KeptFunction, const WXL_ScriptValue *, uint32_t) __attribute__((cdecl)) FunctionCall
+  104 | void (*)(WXL_KeptFunction) __attribute__((cdecl)) FunctionDrop
+struct WXL_ScriptCall size=12 align=4
+  0 | uint32_t structSize
+  4 | uint32_t reserved
+  8 | void * state
+struct WXL_ScriptValue size=40 align=8
+  0 | int32_t type
+  4 | int32_t boolean
+  8 | double number
+  16 | const char * bytes
+  20 | uint32_t size
+  24 | uint32_t reserved
+  32 | WXL_Widget widget
 struct WXL_SettingDecl size=56 align=8
   0 | uint32_t structSize
   4 | const char * section
