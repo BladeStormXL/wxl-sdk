@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// wxl-script-check.exe: Interface::AddFunction, ScriptCall, Widget and ScriptFunction over the fake script service.
+// wxl-script-check.exe: Interface::AddFunction and AddType, ScriptCall, Widget, ScriptFunction and ScriptObject over the
+// fake script service.
 
 #include "FakeCore.hpp"
 #include "FakeInterface.hpp"
@@ -221,6 +222,81 @@ int main()
     g_ran = 0;
     CHECK(!g_kept && !g_kept.Call() && g_ran == 0);
     g_kept.Drop();
+
+    // ---- objects: a type with methods, an object held, given to scripts, collected, ended by a reload ----------
+    struct Timer
+    {
+        int  left      = 0;
+        bool cancelled = false;
+        ~Timer() { ++g_destroyed; }
+    };
+    static ScriptType<Timer>   timers;
+    static ScriptObject<Timer> held;
+    timers = ui->AddType<Timer>("timer",
+                                ScriptMethod("Cancel", [](Timer& t, ScriptCall& call) {
+                                    t.cancelled = true;
+                                    return call.Return();
+                                }),
+                                ScriptMethod("Left", [](Timer& t, ScriptCall& call) { return call.Return(t.left, call.Count()); }),
+                                ScriptMethod("Drop", [](Timer&, ScriptCall& call) {
+                                    const Counted counted;
+                                    held.Release(); // its own object: it goes on to the method's end
+                                    return call.Fail("dropped");
+                                }));
+    CHECK(timers && !ui->AddType<Timer>("timer2"));
+    CHECK(ui->AddFunction("C_Check.NewTimer", [](ScriptCall& call) {
+        held = timers.New(Timer{ static_cast<int>(call.Number(1)) });
+        return call.Return(held, held);
+    }));
+    CHECK(ui->AddFunction("C_Check.Same", [](ScriptCall& call) { return call.Return(call.Object<Timer>(1) == held, held); }));
+    CHECK(Code(ui->AddFunction("C_Check.A.B", [](ScriptCall& call) { return call.Return(); })) == Error::InvalidArgument);
+    CHECK(Code(ui->AddFunction(".B", [](ScriptCall& call) { return call.Return(); })) == Error::InvalidArgument);
+    CHECK(Code(ui->AddFunction("A.", [](ScriptCall& call) { return call.Return(); })) == Error::InvalidArgument);
+    g_destroyed = 0;
+    CHECK(fs::Run("C_Check.NewTimer", { fake::ui::Number(7) }, &results) && results.size() == 2);
+    const Value first = results[0];
+    CHECK(first.type == 7 && first.object && results[1].object == first.object && held && held->left == 7);
+    CHECK(fs::Run("timer:Left", { first, fake::ui::Number(1) }, &results) && results[0].number == 7 && results[1].number == 2);
+    CHECK(fs::Run("timer:Cancel", { first }) && held->cancelled);
+    // A method on a table, on nothing, on a number: the usage, and the extension is not entered.
+    held->cancelled = false;
+    CHECK(!fs::Run("timer:Cancel", { fake::ui::Table() }, nullptr, "", &error) && error == "Usage: timer:Cancel()");
+    CHECK(!fs::Run("timer:Cancel", {}, nullptr, "", &error) && !fs::Run("timer:Cancel", { fake::ui::Number(1) }) && !held->cancelled);
+    CHECK(fs::Run("C_Check.Same", { first }, &results) && results[0].number == 1 && results[1].object == first.object);
+    CHECK(fs::Run("C_Check.Same", { fake::ui::Table() }, &results) && results[0].number == 0);
+    // Held by the extension alone it survives a collection; held by a script alone too; by nobody, it ends once,
+    // and its C++ object is destroyed from the frame.
+    CHECK(fs::Collect() == 0 && held);
+    fs::Keep(first);
+    {
+        ScriptObject<Timer> copy = held;
+        held.Release();
+        CHECK(fs::Collect() == 0 && copy && copy->left == 7);
+    }
+    CHECK(fs::Collect() == 0 && fs::ObjectAlive(first.object) && g_destroyed == 1); // the Timer given to New, moved from
+    fs::Forget(first);
+    CHECK(fs::Collect() == 1 && !fs::ObjectAlive(first.object) && g_destroyed == 1);
+    CHECK(!fs::Run("timer:Cancel", { first }, nullptr, "", &error) && error == "Usage: timer:Cancel()");
+    fs::Frame();
+    fs::Frame();
+    CHECK(g_destroyed == 2 && fs::Collect() == 0);
+    // A method that releases its own object and fails with a destructor alive: the object lives to the method's end.
+    CHECK(fs::Run("C_Check.NewTimer", { fake::ui::Number(1) }, &results));
+    g_destroyed = 0;
+    CHECK(!fs::Run("timer:Drop", { results[0] }, nullptr, "", &error) && error == "dropped" && g_destroyed == 1 && !held.Id());
+    CHECK(fs::Collect() == 1);
+    fs::Frame();
+    CHECK(g_destroyed == 2);
+    // A reload ends an object that is held: the handle is false, and a dead object given back is nil.
+    CHECK(fs::Run("C_Check.NewTimer", { fake::ui::Number(3) }, &results));
+    const Value reloaded = results[0];
+    fs::Reload();
+    CHECK(!held && held.Id() && held.Get() && held->left == 3);
+    CHECK(fs::Run("C_Check.Same", { reloaded }, &results) && results[0].number == 0 && results[1].type == 0);
+    g_destroyed = 0;
+    fs::Frame();
+    CHECK(g_destroyed == 1 && !held.Get());
+    held.Release();
 
     for (const std::string& why : fake::g_refused)
     {

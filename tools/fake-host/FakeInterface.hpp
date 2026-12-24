@@ -29,6 +29,7 @@ namespace fake::ui
         std::string        text;   // a string's bytes, a zero byte included
         std::vector<Value> fields; // a table's pairs: a key, its value, the next key, its value
         uint64_t           widget   = 0; // a table that is a widget: its handle (FakeScript.hpp)
+        uint64_t           object   = 0; // a userdata that is a script object: its number (FakeScript.hpp)
         int                function = 0; // a function: its number (FakeScript.hpp)
     };
 

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // A fake wxl.script: functions whose result is described, widgets made and destroyed by the test, and script functions
-// that are C++ here, each with the addon that wrote it. There is no Lua behind it; the security of the code that runs
+// that are C++ here, each with the addon that wrote it, and objects whose collection the test runs by hand. There is no Lua behind it; the security of the code that runs
 // is one name, empty for the client's own. Every step is a line of the fake core's log under the tag "script".
 
 #pragma once
@@ -137,6 +137,9 @@ namespace fake::script
     inline int __cdecl AddFunction(const char* name, WXL_ScriptFn fn)
     {
         if (!name || !*name || !fn || std::strlen(name) > WXL_SCRIPT_MAX_NAME) return WXL_E_INVALID_ARGUMENT;
+        // One dot at most, and a name on each side of it.
+        const char* const dot = std::strchr(name, '.');
+        if (dot && (dot == name || !dot[1] || std::strchr(dot + 1, '.'))) return WXL_E_INVALID_ARGUMENT;
         for (Added& added : g_added)
             if (added.name == name)
             {
@@ -187,6 +190,10 @@ namespace fake::script
     inline int __cdecl   Secure(WXL_ScriptCall*) { return g_taint.empty(); }
     inline void* __cdecl StateOf(WXL_ScriptCall* call) { return &Of(call).state; }
 
+    /// Defined with the objects, below.
+    inline bool  ObjectIsAlive(uint64_t object);
+    inline Value ObjectValueOf(uint64_t object);
+
     inline Value FromScriptValue(const WXL_ScriptValue& value)
     {
         switch (value.type)
@@ -194,7 +201,8 @@ namespace fake::script
         case 1: return ui::Boolean(value.boolean != 0);
         case 3: return ui::Number(value.number);
         case 4: return ui::Bytes(std::string(value.bytes ? value.bytes : "", value.bytes ? value.size : 0));
-        case WXL_SCRIPT_WIDGET: return Find(value.widget) ? WidgetValue(value.widget) : ui::Nil();
+        case WXL_SCRIPT_WIDGET: return Find(value.handle) ? WidgetValue(value.handle) : ui::Nil();
+        case WXL_SCRIPT_OBJECT: return ObjectIsAlive(value.handle) ? ObjectValueOf(value.handle) : ui::Nil();
         default: return ui::Nil();
         }
     }
@@ -325,16 +333,148 @@ namespace fake::script
         if (function && function <= g_kept.size()) g_kept[size_t(function - 1)].dropped = true;
     }
 
+    // ---- objects ------------------------------------------------------------------------------------------------
+
+    /// A type an extension made, and one object of it. An object's number is its place plus one, never given again.
+    struct MadeType
+    {
+        std::string        name;
+        std::vector<Added> methods;
+        WXL_ObjectEndFn    end = nullptr;
+    };
+    struct Made
+    {
+        WXL_ObjectType type    = 0;
+        void*          self    = nullptr;
+        uint32_t       holds   = 0;     ///< the extension's
+        uint32_t       scripts = 0;     ///< how many script values hold it: Keep and Forget
+        bool           alive   = true;  ///< it answers
+        bool           ended   = false; ///< `end` was called
+    };
+    inline std::deque<MadeType>    g_types;
+    inline std::deque<Made>        g_made;
+    inline std::vector<WXL_Object> g_ending; ///< ended, `end` not called yet
+
+    inline Made* FindMade(WXL_Object object)
+    {
+        return object && object <= g_made.size() ? &g_made[size_t(object - 1)] : nullptr;
+    }
+    inline Value ObjectValue(WXL_Object object)
+    {
+        Value value  = ui::Opaque(7);
+        value.object = object;
+        return value;
+    }
+    /// A script keeps the value in a variable, and forgets it.
+    inline void Keep(const Value& value)
+    {
+        if (Made* made = FindMade(value.object)) ++made->scripts;
+    }
+    inline void Forget(const Value& value)
+    {
+        Made* made = FindMade(value.object);
+        if (made && made->scripts) --made->scripts;
+    }
+    inline void End(WXL_Object object)
+    {
+        Made* made = FindMade(object);
+        if (!made || !made->alive) return;
+        made->alive = false;
+        g_ending.push_back(object);
+    }
+    /// A collection: every object nobody holds ends. Answers how many.
+    inline uint32_t Collect()
+    {
+        uint32_t ended = 0;
+        for (size_t i = 0; i < g_made.size(); ++i)
+            if (g_made[i].alive && !g_made[i].holds && !g_made[i].scripts) End(i + 1), ++ended;
+        return ended;
+    }
+    /// A frame: `end` is called for what ended since the last one.
+    inline void Frame()
+    {
+        std::vector<WXL_Object> ending;
+        ending.swap(g_ending);
+        for (const WXL_Object object : ending)
+        {
+            Made&           made = g_made[size_t(object - 1)];
+            const MadeType& type = g_types[made.type - 1];
+            made.ended           = true;
+            Trace("object %llu of %s ends", static_cast<unsigned long long>(object), type.name.c_str());
+            if (type.end) type.end(made.self);
+        }
+    }
+
+    inline WXL_ObjectType __cdecl ObjectType(const char* name, const WXL_ScriptMethod* methods, uint32_t count,
+                                             WXL_ObjectEndFn end)
+    {
+        if (!name || !*name || std::strlen(name) > WXL_SCRIPT_MAX_NAME || (count && !methods)) return 0;
+        for (const MadeType& type : g_types)
+            if (type.name == name) return 0;
+        MadeType type{ name, {}, end };
+        for (uint32_t i = 0; i < count; ++i)
+        {
+            if (!methods[i].name || !*methods[i].name || !methods[i].fn) return 0;
+            for (const Added& known : type.methods)
+                if (known.name == methods[i].name) return 0;
+            type.methods.push_back({ methods[i].name, methods[i].fn });
+        }
+        g_types.push_back(std::move(type));
+        return WXL_ObjectType(g_types.size());
+    }
+    inline WXL_Object __cdecl ObjectNew(WXL_ObjectType type, void* self)
+    {
+        if (!type || type > g_types.size()) return 0;
+        g_made.push_back(Made{ type, self, 1, 0, true, false });
+        return g_made.size();
+    }
+    inline WXL_Object __cdecl ObjectOf(WXL_ScriptCall* call, int index, WXL_ObjectType type)
+    {
+        const Value* v    = At(call, index);
+        const Made*  made = v && v->type == 7 ? FindMade(v->object) : nullptr;
+        return made && made->alive && made->type == type ? v->object : 0;
+    }
+    inline void* __cdecl ObjectSelf(WXL_Object object, WXL_ObjectType type)
+    {
+        const Made* made = FindMade(object);
+        return made && !made->ended && made->type == type ? made->self : nullptr;
+    }
+    inline int __cdecl ObjectAlive(WXL_Object object)
+    {
+        const Made* made = FindMade(object);
+        return made && made->alive;
+    }
+    inline int __cdecl ObjectHold(WXL_Object object)
+    {
+        Made* made = FindMade(object);
+        if (!made || !made->alive) return 0;
+        ++made->holds;
+        return 1;
+    }
+    inline void __cdecl ObjectRelease(WXL_Object object)
+    {
+        Made* made = FindMade(object);
+        if (made && made->holds) --made->holds;
+    }
+
+    inline bool  ObjectIsAlive(uint64_t object) { return ObjectAlive(object) != 0; }
+    inline Value ObjectValueOf(uint64_t object) { return ObjectValue(object); }
+
     inline const WXL_ScriptApi g_api = {
         sizeof(WXL_ScriptApi), WXL_SCRIPT_API_VERSION, &AddFunction,  &Count,       &Type,         &Number,
         &Bool,                 &Text,                  &WidgetOf,     &FunctionOf,  &Secure,       &StateOf,
         &Return,               &Fail,                  &WidgetAlive,  &WidgetType,  &WidgetIs,     &WidgetName,
         &WidgetParent,         &WidgetShown,           &WidgetVisible, &WidgetRect, &WidgetScale,  &WidgetAlpha,
-        &FunctionAlive,        &FunctionCall,          &FunctionDrop,
+        &FunctionAlive,        &FunctionCall,          &FunctionDrop,  &ObjectType, &ObjectNew,   &ObjectOf,
+        &ObjectSelf,           &ObjectAlive,           &ObjectHold,    &ObjectRelease,
     };
 
     inline bool Has(const std::string& name)
     {
+        // A method of a type, "type:method".
+        for (const MadeType& type : g_types)
+            for (const Added& method : type.methods)
+                if (type.name + ":" + method.name == name) return true;
         for (const Added& added : g_added)
             if (added.name == name) return true;
         return false;
@@ -348,6 +488,25 @@ namespace fake::script
         WXL_ScriptFn fn = nullptr;
         for (const Added& added : g_added)
             if (added.name == name) fn = added.fn;
+        // "type:method": a method of an object, whose argument 1 is checked before the extension is entered.
+        const size_t colon = name.find(':');
+        if (colon != std::string::npos)
+        {
+            for (size_t t = 0; t < g_types.size(); ++t)
+            {
+                if (g_types[t].name != name.substr(0, colon)) continue;
+                for (const Added& method : g_types[t].methods)
+                    if (method.name == name.substr(colon + 1)) fn = method.fn;
+                const Made* made = !args.empty() && args[0].type == 7 ? FindMade(args[0].object) : nullptr;
+                if (fn && !(made && made->alive && made->type == t + 1))
+                {
+                    const std::string usage = "Usage: " + name + "()";
+                    Trace("%s raised: %s", name.c_str(), usage.c_str());
+                    if (error) *error = usage;
+                    return false;
+                }
+            }
+        }
         const std::string shown = name + "(" + ui::Show(args) + ")" + (taint.empty() ? "" : " from " + taint);
         if (!fn)
         {
@@ -378,11 +537,12 @@ namespace fake::script
         return true;
     }
 
-    /// The interface is reloaded: every widget ends, and no kept function can be called again.
+    /// The interface is reloaded: every widget and every object ends, and no kept function can be called again.
     inline void Reload()
     {
         for (Object& object : g_objects) object.alive = false;
         ++g_interface;
+        for (size_t i = 0; i < g_made.size(); ++i) End(i + 1);
     }
 
     inline void Publish()

@@ -118,10 +118,77 @@ namespace wxl
 
     namespace detail
     {
+        /// The script type made for the C++ type `T`: one per C++ type and per extension.
+        template <class T>
+        inline WXL_ObjectType g_scriptType = 0;
+    }
+
+    /// An object given to the scripts, of a type made with Interface::AddType: the scripts see a userdata with the
+    /// type's methods. This handle holds the object: it lives while a handle or a script holds it, and until the
+    /// interface is reloaded, which ends every object. Copy it to hold once more. Get answers the C++ object until
+    /// the frame after its end, null for an empty handle. Main thread only.
+    template <class T>
+    class ScriptObject
+    {
+    public:
+        ScriptObject() = default;
+        /// Takes over one hold of `id`.
+        ScriptObject(const WXL_ScriptApi* api, WXL_Object id) : m_api(api), m_id(id) {}
+        ScriptObject(const ScriptObject& other) : m_api(other.m_api), m_id(other.m_id)
+        {
+            if (m_api && m_id && !m_api->ObjectHold(m_id)) m_id = 0;
+        }
+        ScriptObject(ScriptObject&& other) noexcept : m_api(other.m_api), m_id(std::exchange(other.m_id, 0)) {}
+        ScriptObject& operator=(ScriptObject other) noexcept
+        {
+            std::swap(m_api, other.m_api);
+            std::swap(m_id, other.m_id);
+            return *this;
+        }
+        ~ScriptObject()
+        {
+            if (m_api && m_id) m_api->ObjectRelease(m_id);
+        }
+
+        /// Whether the object still answers to the scripts: false for an empty handle, and after a reload.
+        bool     Alive() const { return m_api && m_id && m_api->ObjectAlive(m_id) != 0; }
+        explicit operator bool() const { return Alive(); }
+        /// The object's number, for the C table.
+        WXL_Object Id() const { return m_id; }
+
+        /// The C++ object: valid in the function that asked, also for an object that no longer answers; null for
+        /// an empty handle and once the object was destroyed.
+        T* Get() const
+        {
+            return m_api && m_id ? static_cast<T*>(m_api->ObjectSelf(m_id, detail::g_scriptType<T>)) : nullptr;
+        }
+        T* operator->() const { return Get(); }
+
+        /// Lets go now.
+        void Release() { *this = ScriptObject(); }
+
+        friend bool operator==(const ScriptObject& a, const ScriptObject& b) { return a.m_id == b.m_id; }
+
+    private:
+        const WXL_ScriptApi* m_api = nullptr;
+        WXL_Object           m_id  = 0;
+    };
+
+    namespace detail
+    {
+        template <class T>
+        inline constexpr bool IsScriptObject = false;
+        template <class T>
+        inline constexpr bool IsScriptObject<ScriptObject<T>> = true;
+    }
+
+    namespace detail
+    {
         /// What a result, or an argument of a kept function, may be: a number, a boolean, a text, nullptr (nil), a
-        /// Widget.
+        /// Widget, a ScriptObject.
         template <class T>
         concept ScriptValue = std::is_arithmetic_v<T> || std::is_null_pointer_v<T> || std::is_same_v<T, Widget> ||
+                              IsScriptObject<T> ||
                               std::is_convertible_v<const T&, std::string_view> ||
                               std::is_convertible_v<const T&, const char*>;
 
@@ -143,7 +210,12 @@ namespace wxl
             else if constexpr (std::is_same_v<T, Widget>)
             {
                 out.type   = WXL_SCRIPT_WIDGET;
-                out.widget = value.Id();
+                out.handle = value.Id();
+            }
+            else if constexpr (IsScriptObject<T>)
+            {
+                out.type   = WXL_SCRIPT_OBJECT;
+                out.handle = value.Id();
             }
             else if constexpr (std::is_convertible_v<const T&, const char*>)
             {
@@ -259,6 +331,13 @@ namespace wxl
         wxl::Widget Widget(int index) const { return wxl::Widget(m_api, m_api->Widget(m_call, index)); }
         /// Keeps the script function an argument is: alive until the object answered is destroyed.
         ScriptFunction Function(int index) const { return ScriptFunction(m_api, m_api->Function(m_call, index)); }
+        /// The object of the C++ type `T` an argument is, held; empty for anything else.
+        template <class T>
+        ScriptObject<T> Object(int index) const
+        {
+            const WXL_Object id = m_api->Object(m_call, index, detail::g_scriptType<T>);
+            return id && m_api->ObjectHold(id) ? ScriptObject<T>(m_api, id) : ScriptObject<T>();
+        }
 
         /// Whether the script code that called is the client's own, and not an addon's or reached from one.
         bool Secure() const { return m_api->Secure(m_call) != 0; }
@@ -266,7 +345,7 @@ namespace wxl
         /// by hand on this state leaves the function by a jump, and no destructor of its frames runs.
         void* State() const { return m_api->State(m_call); }
 
-        /// The call answers these values: numbers, booleans, texts, nullptr, widgets. They are copied now; the core
+        /// The call answers these values: numbers, booleans, texts, nullptr, widgets, objects. They are copied now; the core
         /// gives them to the script once the function has returned.
         ///     return call.Return(frame.Name(), 3, true);
         template <detail::ScriptValue... A>
@@ -293,6 +372,78 @@ namespace wxl
         const WXL_ScriptApi* m_api;
         WXL_ScriptCall*      m_call;
     };
+
+    /// One method of a type, for Interface::AddType: `f` is a lambda without captures, f(T&, ScriptCall&).
+    template <class F>
+    struct ScriptMethodOf
+    {
+        const char* name;
+        F           f;
+    };
+    template <class F>
+    ScriptMethodOf<F> ScriptMethod(const char* name, F f)
+    {
+        return { name, f };
+    }
+
+    /// A type of script objects, from Interface::AddType: false when the core refused it.
+    template <class T>
+    class ScriptType
+    {
+    public:
+        ScriptType() = default;
+        ScriptType(const WXL_ScriptApi* api, WXL_ObjectType id) : m_api(api), m_id(id) {}
+        explicit operator bool() const { return m_api && m_id; }
+
+        /// Makes an object: a `T` built from `args`, which the core has destroyed once the object ended, from the
+        /// frame. Empty when there is no script state; nothing is then kept.
+        template <class... A>
+        ScriptObject<T> New(A&&... args) const
+        {
+            if (!m_api || !m_id) return {};
+            T* const         self = new T{ std::forward<A>(args)... };
+            const WXL_Object id   = m_api->ObjectNew(m_id, self);
+            if (!id) delete self;
+            return id ? ScriptObject<T>(m_api, id) : ScriptObject<T>();
+        }
+
+    private:
+        const WXL_ScriptApi* m_api = nullptr;
+        WXL_ObjectType       m_id  = 0;
+    };
+
+    namespace detail
+    {
+        template <class T, class F>
+        WXL_ScriptMethod ToScriptMethod(const ScriptMethodOf<F>& method)
+        {
+            static_assert(std::is_empty_v<F> && std::is_default_constructible_v<F>,
+                          "AddType: a method captures nothing (the core keeps a plain function)");
+            static_assert(std::is_invocable_r_v<ScriptResult, F, T&, ScriptCall&>,
+                          "AddType: a method takes the object and the call, `T&, ScriptCall&`, and returns call.Return(...) "
+                          "or call.Fail(...)");
+            return { method.name, [](WXL_ScriptCall* raw) {
+                        const WXL_ScriptApi* api = ScriptApi();
+                        ScriptCall           call(api, raw);
+                        // The core has checked argument 1: it is a live object of this type.
+                        auto* const self = static_cast<T*>(api->ObjectSelf(api->Object(raw, 1, g_scriptType<T>), g_scriptType<T>));
+                        if (self) (void)F{}(*self, call);
+                        else (void)call.Fail("the object is gone");
+                    } };
+        }
+
+        /// Makes the script type of the C++ type `T`, once: a second call answers an empty type.
+        template <class T, class... F>
+        ScriptType<T> AddScriptType(const char* name, const ScriptMethodOf<F>&... methods)
+        {
+            const WXL_ScriptApi* api = ScriptApi();
+            if (!api || g_scriptType<T>) return {};
+            const WXL_ScriptMethod list[] = { ToScriptMethod<T>(methods)..., WXL_ScriptMethod{ nullptr, nullptr } };
+            g_scriptType<T> = api->ObjectType(name, list, static_cast<uint32_t>(sizeof...(F)),
+                                              [](void* self) { delete static_cast<T*>(self); });
+            return ScriptType<T>(api, g_scriptType<T>);
+        }
+    }
 
     namespace detail
     {

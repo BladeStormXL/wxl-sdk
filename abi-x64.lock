@@ -244,6 +244,7 @@ define WXL_SCENE_OCCLUSION_API_VERSION 1
 define WXL_SCRIPT_API_NAME "wxl.script"
 define WXL_SCRIPT_API_VERSION 1
 define WXL_SCRIPT_MAX_NAME 63
+define WXL_SCRIPT_OBJECT 101
 define WXL_SCRIPT_WIDGET 100
 define WXL_SDK_VERSION_MAJOR 1
 define WXL_SDK_VERSION_MINOR 2
@@ -3343,7 +3344,7 @@ struct WXL_SceneOcclusionApi size=72 align=8
   48 | void (*)(const float *, const float *, uint32_t) __attribute__((cdecl)) DebugBox
   56 | void (*)(uint32_t) __attribute__((cdecl)) GpuTimerBegin
   64 | void (*)(uint32_t) __attribute__((cdecl)) GpuTimerEnd
-struct WXL_ScriptApi size=208 align=8
+struct WXL_ScriptApi size=264 align=8
   0 | uint32_t structSize
   4 | uint32_t apiVersion
   8 | int (*)(const char *, WXL_ScriptFn) __attribute__((cdecl)) AddFunction
@@ -3371,10 +3372,20 @@ struct WXL_ScriptApi size=208 align=8
   184 | int (*)(WXL_KeptFunction) __attribute__((cdecl)) FunctionAlive
   192 | int (*)(WXL_KeptFunction, const WXL_ScriptValue *, uint32_t) __attribute__((cdecl)) FunctionCall
   200 | void (*)(WXL_KeptFunction) __attribute__((cdecl)) FunctionDrop
+  208 | WXL_ObjectType (*)(const char *, const WXL_ScriptMethod *, uint32_t, WXL_ObjectEndFn) __attribute__((cdecl)) ObjectType
+  216 | WXL_Object (*)(WXL_ObjectType, void *) __attribute__((cdecl)) ObjectNew
+  224 | WXL_Object (*)(WXL_ScriptCall *, int, WXL_ObjectType) __attribute__((cdecl)) Object
+  232 | void *(*)(WXL_Object, WXL_ObjectType) __attribute__((cdecl)) ObjectSelf
+  240 | int (*)(WXL_Object) __attribute__((cdecl)) ObjectAlive
+  248 | int (*)(WXL_Object) __attribute__((cdecl)) ObjectHold
+  256 | void (*)(WXL_Object) __attribute__((cdecl)) ObjectRelease
 struct WXL_ScriptCall size=16 align=8
   0 | uint32_t structSize
   4 | uint32_t reserved
   8 | void * state
+struct WXL_ScriptMethod size=16 align=8
+  0 | const char * name
+  8 | WXL_ScriptFn fn
 struct WXL_ScriptValue size=40 align=8
   0 | int32_t type
   4 | int32_t boolean
@@ -3382,7 +3393,7 @@ struct WXL_ScriptValue size=40 align=8
   16 | const char * bytes
   24 | uint32_t size
   28 | uint32_t reserved
-  32 | WXL_Widget widget
+  32 | uint64_t handle
 struct WXL_SettingDecl size=80 align=8
   0 | uint32_t structSize
   8 | const char * section

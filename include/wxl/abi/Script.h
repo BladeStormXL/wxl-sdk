@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// The wxl.script service: global script functions whose result is described and not pushed, the widgets of the
+// The wxl.script service: script functions whose result is described and not pushed, objects with methods given to
+// the scripts, the widgets of the
 // interface as handles, and script functions kept to be called later. The same table in a 32-bit and a 64-bit core.
 
 #ifndef WXL_SCRIPT_API_H
@@ -21,6 +22,16 @@ extern "C" {
 
 /// The type of a WXL_ScriptValue that is a widget; the others are Lua's: 0 nil, 1 boolean, 3 number, 4 string.
 #define WXL_SCRIPT_WIDGET 100
+
+/// The type of a WXL_ScriptValue that is an object of a type made with ObjectType.
+#define WXL_SCRIPT_OBJECT 101
+
+/// An object an extension gave to the scripts, of a type made with ObjectType; 0 is none. A number and nothing more:
+/// it is never given again to another object.
+typedef uint64_t WXL_Object;
+
+/// A type of script objects; 0 is none.
+typedef uint32_t WXL_ObjectType;
 
 /// A widget of the interface (a frame, a texture, a font string, any object a script holds); 0 is none. A handle
 /// is a number and nothing more: it may be copied and kept for the whole session. It stops answering when the client
@@ -45,16 +56,27 @@ typedef struct WXL_ScriptCall
 /// without returning, so objects with a destructor may be alive anywhere in it.
 typedef void(__cdecl* WXL_ScriptFn)(WXL_ScriptCall* call);
 
+/// One method of a type of objects. The call has the object as its argument 1, and the script's own arguments
+/// from 2.
+typedef struct WXL_ScriptMethod
+{
+    const char*  name;
+    WXL_ScriptFn fn;
+} WXL_ScriptMethod;
+
+/// The end of an object: `self` is what ObjectNew was given.
+typedef void(__cdecl* WXL_ObjectEndFn)(void* self);
+
 /// One value of a result, or one argument of a kept function.
 typedef struct WXL_ScriptValue
 {
-    int32_t     type;    ///< 0 nil, 1 boolean, 3 number, 4 string, WXL_SCRIPT_WIDGET
+    int32_t     type;    ///< 0 nil, 1 boolean, 3 number, 4 string, WXL_SCRIPT_WIDGET, WXL_SCRIPT_OBJECT
     int32_t     boolean; ///< a boolean: 0 or 1
     double      number;  ///< a number
     const char* bytes;   ///< a string's bytes; a zero byte is one of them
     uint32_t    size;    ///< a string's length in bytes
     uint32_t    reserved;
-    WXL_Widget  widget;  ///< a widget; one that no longer answers is passed as nil
+    uint64_t    handle;  ///< a widget or an object; one that no longer answers is passed as nil
 } WXL_ScriptValue;
 
 /// Main thread only. From another thread, or from an extension that is disabled, AddFunction answers WXL_E_DENIED and
@@ -66,9 +88,13 @@ typedef struct WXL_ScriptApi
     uint32_t apiVersion;
 
     /// Adds a global function to every script context, the one in place included. The name (WXL_SCRIPT_MAX_NAME
-    /// characters at most) is copied. A name added before, here or with wxl.lua, is replaced. There is no limit on
-    /// their number. A fault or an exception in `fn` disables the calling extension alone, and the script that called
-    /// gets an error. WXL_OK, WXL_E_INVALID_ARGUMENT, or WXL_E_DENIED.
+    /// characters at most) is copied. It may have one dot, "Table.Name": the function is then a field of the global
+    /// table of that name, which is made when the global is absent; a global that is not a table is left alone,
+    /// with one line in the log. A name is written once per script state, before the first file of the interface
+    /// runs, or when it is added: what an addon puts in its place afterwards stays. A name added before, here or
+    /// with wxl.lua, is replaced. There is no limit on their number. A fault or an exception in `fn` disables the
+    /// calling extension alone, and the script that called gets an error. WXL_OK; WXL_E_INVALID_ARGUMENT, also for
+    /// more than one dot or an empty part; WXL_E_DENIED, also for a dotted name on a client that takes none.
     int(__cdecl* AddFunction)(const char* name, WXL_ScriptFn fn);
 
     // ---- inside a function, on its call -------------------------------------------------------------------------
@@ -147,6 +173,42 @@ typedef struct WXL_ScriptApi
     /// Lets go of the function. One that is running goes on to its end. A value that is not a kept function of the
     /// caller does nothing.
     void(__cdecl* FunctionDrop)(WXL_KeptFunction function);
+
+    // ---- objects ------------------------------------------------------------------------------------------------
+    // These members came after the others: read `structSize` before them.
+    //
+    // A script sees an object as a userdata: `type` answers "userdata", getmetatable answers false, no field can be
+    // written, and its methods are C functions. The same object is always the same script value. An object lives
+    // while its extension holds it or a script does; the end of the interface (a reload) ends every object, held or
+    // not. An object that ended no longer answers: Object and ObjectAlive answer 0, and it is passed as nil.
+
+    /// Makes a type of the calling extension: `name` (WXL_SCRIPT_MAX_NAME characters at most) is the word of the
+    /// error messages, `methods` are copied. The type holds for the whole session, across reloads. The core checks
+    /// argument 1 of a method before the extension is entered: for anything but a live object of this type the
+    /// script gets the error "Usage: <name>:<method>()". An object does not end while one of its methods runs.
+    /// `end` (may be null) is called once for each object that ended, with its `self`: from the frame, outside every
+    /// script, never from inside a collection or a call of this table. `self` stays valid until then. It is not called
+    /// for an extension that is disabled, and need not be called when the process ends. 0 when refused: no name,
+    /// a name the extension already gave, a method without name or function, the same method twice, a client that
+    /// has no script objects.
+    WXL_ObjectType(__cdecl* ObjectType)(const char* name, const WXL_ScriptMethod* methods, uint32_t count,
+                                        WXL_ObjectEndFn end);
+    /// Makes an object of `type`, held once by the caller. 0 when there is no script state, or no memory: `end` is
+    /// then never called for that `self`.
+    WXL_Object(__cdecl* ObjectNew)(WXL_ObjectType type, void* self);
+    /// The object an argument is; 0 for anything else, an object of another type of the same extension included.
+    /// It is not held.
+    WXL_Object(__cdecl* Object)(WXL_ScriptCall* call, int index, WXL_ObjectType type);
+    /// What ObjectNew was given, until `end` was called for the object, also once it no longer answers; null for an
+    /// object of another type.
+    void*(__cdecl* ObjectSelf)(WXL_Object object, WXL_ObjectType type);
+    /// Nonzero while the object answers.
+    int(__cdecl* ObjectAlive)(WXL_Object object);
+    /// Holds the object once more: nonzero when held, 0 for an object that is over, which the collector may have
+    /// taken just before.
+    int(__cdecl* ObjectHold)(WXL_Object object);
+    /// Lets go of one hold. Without a hold left, the object ends when no script holds it any more.
+    void(__cdecl* ObjectRelease)(WXL_Object object);
 } WXL_ScriptApi;
 
 #ifdef __cplusplus

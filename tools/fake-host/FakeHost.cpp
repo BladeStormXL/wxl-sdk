@@ -234,6 +234,7 @@ namespace
         // For a function of wxl.script, a word that starts with @ is a widget, made at its first use (@Name or
         // @Name:Type), and one that starts with & a script function that logs its arguments: &name is the client's
         // own, &Addon/name an addon's, and one named "raise" raises a script error.
+        // A word #N is the script object of that number, and a name "type:method" calls a method of an object.
         for (fake::ui::Value& arg : args)
         {
             if (arg.type != 4 || arg.text.size() < 2) continue;
@@ -248,6 +249,8 @@ namespace
                 if (!handle) handle = fake::script::Make(widget, colon == std::string::npos ? "Frame" : word.substr(colon + 1));
                 arg = fake::script::WidgetValue(handle);
             }
+            else if (arg.text[0] == '#')
+                arg = fake::script::ObjectValue(WXL_Object(std::atoll(word.c_str()))); // #N: the object of that number
             else if (arg.text[0] == '&')
             {
                 const size_t      slash = word.find('/');
@@ -383,6 +386,9 @@ int main(int argc, char** argv)
         {
             const uint32_t ms = uint32_t(std::atoi(step.value.c_str()));
             timeMs += ms;
+            // No script variable outlives a call here: what the extension does not hold is collected, and ends.
+            fake::script::Collect();
+            fake::script::Frame();
             fake::Raise<wxl::events::Event::OnUpdate>({ float(ms) / 1000.0f, timeMs });
         }
         else if (!PlayCall(step.value, step.what == "--call"))

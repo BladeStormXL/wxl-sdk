@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Script functions from an extension, the same source for the 32-bit and the 64-bit client: a function that takes a
 // widget, one that fails with objects alive, one that keeps a script function and calls it at the next frame, and a
-// widget followed until the client destroys it. Each step is a numbered line of the log, and a line says WRONG when
+// widget followed until the client destroys it, and an object with a method given to the scripts. Each step is a
+// numbered line of the log, and a line says WRONG when
 // the core did not do what it promises.
 
 #include <wxl/wxl.hpp>
@@ -18,6 +19,16 @@ namespace
     uint32_t           line  = 0;
     uint32_t           wrong = 0;
     int                alive = 0; // objects of Counted that live now
+
+    /// What the scripts get from WxlScript.Counter(): an object with the method Add.
+    struct Counter
+    {
+        int value = 0;
+        ~Counter() { --counters; }
+        static inline int counters = 0; // how many live now
+    };
+    ScriptType<Counter>   counterType;
+    ScriptObject<Counter> counter; // the last one made, held until it has ended
 
     /// An object with a destructor, as an author's function is full of.
     struct Counted
@@ -52,10 +63,13 @@ local name, kind, width = WxlScript_Describe(frame)
 local sum = WxlScript_Sum(1, 2, 3)
 local failed, why = pcall(WxlScript_Sum, 1, "two")
 WxlScript_Watch(frame)
+local counter = WxlScript.Counter()
+counter:Add(2)
+local total = counter:Add(3)
 WxlScript_Later(function(frames, word)
     local heard = "wxl-script: " .. tostring(name) .. " is a " .. tostring(kind) .. " " .. tostring(width) ..
         " wide, 1+2+3=" .. tostring(sum) .. ", the bad sum said \"" .. tostring(why) .. "\", called " .. tostring(word) ..
-        " after " .. tostring(frames) .. " frame(s)"
+        " after " .. tostring(frames) .. " frame(s), a counter at " .. tostring(total)
     if DEFAULT_CHAT_FRAME then DEFAULT_CHAT_FRAME:AddMessage(heard) end
 end)
 )lua";
@@ -126,9 +140,26 @@ class ScriptExample : public Extension
             Step("watch: {} followed", watched.Name());
             return call.Return(true);
         });
+        // WxlScript.Counter(): a new object, as C_Timer.NewTimer gives one. A script calls counter:Add(n); anything
+        // else in place of the object is a script error raised by the core, and Add is not entered.
+        counterType = ui->AddType<Counter>("counter", ScriptMethod("Add", [](Counter& self, ScriptCall& call) {
+            const Counted counted;
+            const int     before = self.value;
+            self.value += static_cast<int>(call.Number(2));
+            Step("counter: {} + {} = {}", before, call.Number(2), self.value);
+            return call.Return(self.value);
+        }));
+        if (!counterType) Log::Warn("this core, or this client, has no script objects");
+        add("WxlScript.Counter", [](ScriptCall& call) {
+            counter = counterType.New();
+            if (!counter) return call.Fail("no object can be made");
+            ++Counter::counters;
+            Step("counter: made, {} alive", Counter::counters);
+            return call.Return(counter);
+        });
         if (auto run = ui->AddScript("wxl-script", kTour, Interface::Glue | Interface::Game, Interface::AfterLoad); !run)
             Log::Warn("no script: {}", run.Message());
-        Step("start: four functions added");
+        Step("start: five functions and one type added");
     }
 
     void OnUpdate(float, uint32_t) override
@@ -143,6 +174,12 @@ class ScriptExample : public Extension
             else Step("watch: the widget is gone, its handle answers nothing");
             watched = Widget();
         }
+        if (counter.Id() && !counter)
+        {
+            // Ended by a reload, whatever held it: the core destroys the C++ object from a frame.
+            Step("counter: ended");
+            counter.Release();
+        }
         if (later.Alive())
         {
             ScriptFunction mine = std::move(later); // the function may give another one to WxlScript_Later
@@ -156,6 +193,7 @@ class ScriptExample : public Extension
     void OnStop() override
     {
         later.Drop();
+        counter.Release();
         Log::Info("#{} stop, {} line(s) marked wrong", ++line, wrong);
     }
 };

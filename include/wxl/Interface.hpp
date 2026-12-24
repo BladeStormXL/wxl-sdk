@@ -169,13 +169,30 @@ namespace wxl
         ///         auto box = frame.Rect();
         ///         return call.Return(box && box->width > 200);
         ///     });
-        /// A name added before is replaced; there is no limit on their number. A fault or an exception in `f`
+        /// The name may be "Table.Name": a field of that global table, made when absent. A name is written once per
+        /// script state: what an addon puts in its place stays. A name added before is replaced; there is no limit on their number. A fault or an exception in `f`
         /// disables this extension alone, and the script gets an error. Error::Unsupported on a core without the
         /// wxl.script service.
         template <class F>
         Result<void> AddFunction(const char* name, F f) const
         {
             return detail::AddScriptFunction(name, f);
+        }
+
+        /// Makes a type of objects for the scripts out of the C++ type `T`, once per C++ type: `name` is the word
+        /// of its error messages, each method a lambda without captures.
+        ///     struct Timer { bool cancelled = false; };
+        ///     auto timers = ui->AddType<Timer>("timer",
+        ///         ScriptMethod("Cancel", [](Timer& t, ScriptCall& call) { t.cancelled = true; return call.Return(); }));
+        ///     ui->AddFunction("C_Timer.NewTimer", [](ScriptCall& call) { return call.Return(timers.New()); });
+        /// A script sees a userdata with these methods. A method is entered only with a live object of the type as
+        /// its argument 1; anything else is the script error "Usage: timer:Cancel()". The `T` of an object is destroyed
+        /// by the core, from the frame, once neither a ScriptObject nor a script holds it, or the interface was reloaded.
+        /// An empty type on a core, or a client, without script objects.
+        template <class T, class... F>
+        ScriptType<T> AddType(const char* name, const ScriptMethodOf<F>&... methods) const
+        {
+            return detail::AddScriptType<T>(name, methods...);
         }
 
     private:
