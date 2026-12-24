@@ -6,6 +6,7 @@
 #pragma once
 
 #include "wxl/CoreServices.hpp"
+#include "wxl/LuaValues.hpp"
 #include "wxl/Result.hpp"
 
 #include <cstddef>
@@ -42,6 +43,12 @@ namespace wxl
         inline bool ScriptForwards(const WXL_ScriptApi* api)
         {
             return api && api->structSize >= offsetof(WXL_ScriptApi, FunctionForward) + sizeof api->FunctionForward;
+        }
+
+        /// Whether `api` has GlobalText, and so takes WXL_SCRIPT_TABLE: a core from before both has a shorter table.
+        inline bool ScriptTables(const WXL_ScriptApi* api)
+        {
+            return api && api->structSize >= offsetof(WXL_ScriptApi, GlobalText) + sizeof api->GlobalText;
         }
 
         inline WXL_ScriptValue ScriptNil()
@@ -192,10 +199,10 @@ namespace wxl
     namespace detail
     {
         /// What a result, or an argument of a kept function, may be: a number, a boolean, a text, nullptr (nil), a
-        /// Widget, a ScriptObject.
+        /// Widget, a ScriptObject, a LuaList (a table, with all it holds).
         template <class T>
         concept ScriptValue = std::is_arithmetic_v<T> || std::is_null_pointer_v<T> || std::is_same_v<T, Widget> ||
-                              IsScriptObject<T> ||
+                              IsScriptObject<T> || std::is_same_v<T, LuaList> ||
                               std::is_convertible_v<const T&, std::string_view> ||
                               std::is_convertible_v<const T&, const char*>;
 
@@ -223,6 +230,16 @@ namespace wxl
             {
                 out.type   = WXL_SCRIPT_OBJECT;
                 out.handle = value.Id();
+            }
+            else if constexpr (std::is_same_v<T, LuaList>)
+            {
+                // A list that is not one whole value is nil.
+                if (value.Complete())
+                {
+                    out.type  = WXL_SCRIPT_TABLE;
+                    out.bytes = reinterpret_cast<const char*>(value.Data());
+                    out.size  = value.Size();
+                }
             }
             else if constexpr (std::is_convertible_v<const T&, const char*>)
             {
@@ -278,11 +295,12 @@ namespace wxl
         bool     Alive() const { return m_api && m_id && m_api->FunctionAlive(m_id) != 0; }
         explicit operator bool() const { return Alive(); }
 
-        /// Calls the function with the values as its arguments: numbers, booleans, texts, nullptr, widgets. What an
-        /// addon wrote or handed over runs as that addon's code; a function of the client's own code runs with the
-        /// security in place at the call, and the caller's is put back afterwards. True when it returned; false for an
-        /// empty function, and when it raised a script error, which goes where the client sends script errors. The
-        /// function may do anything, a reload and the drop of this very object included: it then runs to its end.
+        /// Calls the function with the values as its arguments: numbers, booleans, texts, nullptr, widgets, objects,
+        /// tables (a LuaList, see ScriptCall::Return). What an addon wrote or handed over runs as that addon's code; a
+        /// function of the client's own code runs with the security in place at the call, and the caller's is put back
+        /// afterwards. True when it returned; false for an empty function, and when it raised a script error, which goes
+        /// where the client sends script errors. The function may do anything, a reload and the drop of this very object
+        /// included: it then runs to its end.
         /// False, with nothing called, for more values than the script stack takes (about 2000 in a 32-bit client).
         template <detail::ScriptValue... A>
         bool Call(const A&... values) const
@@ -384,9 +402,39 @@ namespace wxl
         /// by hand on this state leaves the function by a jump, and no destructor of its frames runs.
         void* State() const { return m_api->State(m_call); }
 
-        /// The call answers these values: numbers, booleans, texts, nullptr, widgets, objects. They are copied now; the
-        /// core gives them to the script once the function has returned.
+        /// The text of a global of the interface (LARGE_NUMBER_SEPERATOR, a text of GlobalStrings), an empty one
+        /// included; nothing for a global that is absent or of another type, a number included, and on a core that does
+        /// not serve it (CanReturnTables). It is read raw and raises no script error.
+        /// The security is that of a script that reads the global itself: with a value an addon wrote, whatever its
+        /// type, Secure answers false from here on, and the script that called goes on as that addon's code. So read the
+        /// text at each call that uses it, and keep neither it nor what was made of it for another: kept, it has lost
+        /// that security, and an addon's text would be handed to the client's own code as clean.
+        std::optional<std::string> GlobalText(const char* name) const
+        {
+            char     buffer[256];
+            uint32_t size = 0;
+            if (!detail::ScriptTables(m_api) || !m_api->GlobalText(m_call, name, buffer, sizeof buffer, &size))
+                return std::nullopt;
+            if (size < sizeof buffer) return std::string(buffer, size);
+            std::string whole(size, '\0');
+            if (!m_api->GlobalText(m_call, name, whole.data(), size + 1, &size)) return std::nullopt;
+            return whole;
+        }
+
+        /// Whether this core takes a LuaList in Return, ScriptFunction::Call and ScriptFunction::Forward, and serves
+        /// GlobalText. On a core published before them a LuaList is nil and GlobalText answers nothing: ask once at
+        /// start, and keep another way for then.
+        static bool CanReturnTables() { return detail::ScriptTables(detail::ScriptApi()); }
+
+        /// The call answers these values: numbers, booleans, texts, nullptr, widgets, objects, tables. They are copied
+        /// now; the core gives them to the script once the function has returned.
         ///     return call.Return(frame.Name(), 3, true);
+        /// A table is a LuaList, copied with its strings; several may be answered, beside other values:
+        ///     LuaList list;
+        ///     list.BeginTable().Key("name").String(name).Key("size").Number(4).EndTable();
+        ///     return call.Return(list, 2);
+        /// A list that is not one whole value (LuaList::Complete), or that LuaValues::Push would refuse, is nil. The
+        /// table has the security of the code that called, with all it holds.
         template <detail::ScriptValue... A>
         ScriptResult Return(const A&... values)
         {

@@ -11,6 +11,8 @@
 #include <windows.h>
 
 #include <cstdio>
+#include <limits>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -103,6 +105,24 @@ int main()
         g_heard.Drop();
         g_ran = 0;
     }
+    // A core published before GlobalText: the query says so, the text is absent and the member is not read.
+    table.structSize = offsetof(WXL_ScriptApi, GlobalText);
+    table.GlobalText = [](WXL_ScriptCall*, const char*, char*, uint32_t, uint32_t*) -> int {
+        std::printf("FAIL GlobalText of a table that ends before it was called\n");
+        ++g_failures;
+        return 1;
+    };
+    CHECK(ScriptFunction::CanForward() && !ScriptCall::CanReturnTables());
+    fs::g_globals["CHECK_TEXT"] = { fake::ui::String("there"), "" };
+    CHECK(ui->AddFunction("Check_Text", [](ScriptCall& call) {
+        const std::optional<std::string> text = call.GlobalText(std::string(call.Text(1)).c_str());
+        return call.Return(text.has_value(), text.value_or("none"), call.Secure());
+    }));
+    {
+        std::vector<Value> answered;
+        CHECK(fs::Run("Check_Text", { fake::ui::String("CHECK_TEXT") }, &answered) && answered.size() == 3 &&
+              answered[0].number == 0 && answered[1].text == "none");
+    }
     // The same table, whole from here on.
     table                 = fs::g_api;
     CHECK(ScriptFunction::CanForward());
@@ -115,9 +135,9 @@ int main()
     }
     std::vector<Value> results;
     CHECK(fs::Run("Check_Many599", { fake::ui::Number(41) }, &results) && results.size() == 1 && results[0].number == 42);
-    CHECK(fs::g_added.size() == 601); // and Check_Hear
+    CHECK(fs::g_added.size() == 602); // and Check_Hear, Check_Text
     CHECK(ui->AddFunction("Check_Many0", [](ScriptCall& call) { return call.Return("replaced"); }));
-    CHECK(fs::g_added.size() == 601); // and Check_Hear
+    CHECK(fs::g_added.size() == 602); // and Check_Hear, Check_Text
     CHECK(fs::Run("Check_Many0", {}, &results) && results.size() == 1 && results[0].text == "replaced");
     CHECK(Code(ui->AddFunction("", [](ScriptCall& call) { return call.Return(); })) == Error::InvalidArgument);
 
@@ -345,6 +365,61 @@ int main()
         CHECK(fs::Run("Check_Is", { one, one }, &results) && results[0].number == 0);
         g_heard.Drop();
     }
+
+    // ---- a table as a value ------------------------------------------------------------------------------------
+    CHECK(ScriptCall::CanReturnTables());
+    CHECK(ui->AddFunction("Check_Tables", [](ScriptCall& call) {
+        LuaList first, second, open, none, plain;
+        first.BeginTable().Key("name").String(std::string_view("a\0b", 3)).Key("in").BeginTable().Number(4).Number(8).EndTable().EndTable();
+        second.BeginTable().EndTable();
+        open.BeginTable().Number(1);
+        plain.String("alone");
+        ScriptResult result = call.Return(first, 7, second, open, none, plain);
+        first.Clear(); // copied by the Return
+        return result;
+    }));
+    CHECK(fs::Run("Check_Tables", {}, &results) && results.size() == 6);
+    CHECK(fake::ui::Show(results[0]) == fake::ui::Show([] {
+              Value table = fake::ui::Table(), in = fake::ui::Table();
+              fake::ui::Set(in, fake::ui::Number(1), fake::ui::Number(4));
+              fake::ui::Set(in, fake::ui::Number(2), fake::ui::Number(8));
+              fake::ui::Set(table, fake::ui::String("name"), fake::ui::Bytes(std::string("a\0b", 3)));
+              fake::ui::Set(table, fake::ui::String("in"), in);
+              return table;
+          }()));
+    CHECK(results[1].number == 7 && results[2].type == 5 && results[2].fields.empty() && results[3].type == 0 &&
+          results[4].type == 0 && results[5].text == "alone");
+    // A key that is NaN: whole for LuaList, refused by the core, nil.
+    CHECK(ui->AddFunction("Check_Refused", [](ScriptCall& call) {
+        LuaList list;
+        list.BeginTable().Key(std::numeric_limits<double>::quiet_NaN()).Number(1).EndTable();
+        return call.Return(1, list, 3);
+    }));
+    CHECK(fs::Run("Check_Refused", {}, &results) && results.size() == 3 && results[1].type == 0 && results[2].number == 3);
+    // To a kept function, by Call and by Forward.
+    CHECK(ui->AddFunction("Check_TableTo", [](ScriptCall& call) {
+        const ScriptFunction heard = call.Function(1);
+        LuaList              list;
+        list.BeginTable().Number(5).EndTable();
+        const bool called = heard.Call(list, 2) && g_got.size() == 2 && g_got[0].type == 5 && g_got[0].fields[1].number == 5;
+        return call.Return(called, heard.Forward(call, 2, list));
+    }));
+    CHECK(fs::Run("Check_TableTo", { noting("table"), fake::ui::Number(9) }, &results) && results[0].number == 1 &&
+          results[1].number == 1 && g_got.size() == 2 && g_got[0].type == 5 && g_got[1].number == 9);
+
+    // ---- a text of the interface: present, empty, long, absent, a number, and whose code goes on ----------------
+    fs::g_globals["CHECK_EMPTY"]  = { fake::ui::String(""), "" };
+    fs::g_globals["CHECK_LONG"]   = { fake::ui::Bytes(std::string(700, 'x')), "" };
+    fs::g_globals["CHECK_NUMBER"] = { fake::ui::Number(3), "" };
+    fs::g_globals["CHECK_THEIRS"] = { fake::ui::String(","), "Addon" };
+    CHECK(fs::Run("Check_Text", { fake::ui::String("CHECK_TEXT") }, &results) && results[0].number == 1 &&
+          results[1].text == "there" && results[2].number == 1 && fs::g_endedAs.empty());
+    CHECK(fs::Run("Check_Text", { fake::ui::String("CHECK_EMPTY") }, &results) && results[0].number == 1 && results[1].text.empty());
+    CHECK(fs::Run("Check_Text", { fake::ui::String("CHECK_LONG") }, &results) && results[1].text == std::string(700, 'x'));
+    CHECK(fs::Run("Check_Text", { fake::ui::String("CHECK_NUMBER") }, &results) && results[0].number == 0);
+    CHECK(fs::Run("Check_Text", { fake::ui::String("CHECK_ABSENT") }, &results) && results[0].number == 0 && fs::g_endedAs.empty());
+    CHECK(fs::Run("Check_Text", { fake::ui::String("CHECK_THEIRS") }, &results) && results[1].text == "," &&
+          results[2].number == 0 && fs::g_endedAs == "Addon" && fs::g_taint.empty());
 
     // ---- objects: a type with methods, an object held, given to scripts, collected, ended by a reload ----------
     struct Timer

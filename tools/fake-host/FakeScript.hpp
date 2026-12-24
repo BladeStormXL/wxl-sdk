@@ -8,12 +8,14 @@
 
 #include "FakeCore.hpp"
 #include "FakeInterface.hpp"
+#include "FakeLuaValues.hpp"
 
 #include "wxl/abi/Script.h"
 
 #include <cstring>
 #include <deque>
 #include <functional>
+#include <map>
 #include <string>
 #include <vector>
 
@@ -76,6 +78,14 @@ namespace fake::script
     inline uint32_t             g_interface = 1; // one more at each reload
     inline std::string          g_lastError;     // the last script error sent to the error handler
     inline uint32_t             g_errors = 0;
+    /// A global a script reads by its name, and the addon that wrote it ("": the client's own code).
+    struct Global
+    {
+        Value       value;
+        std::string taint;
+    };
+    inline std::map<std::string, Global> g_globals;
+    inline std::string                   g_endedAs; ///< whose code the caller of the last Run went on as
 
     template <class... A>
     void Trace(const char* format, A... args)
@@ -211,6 +221,17 @@ namespace fake::script
     inline bool  ObjectIsAlive(uint64_t object);
     inline Value ObjectValueOf(uint64_t object);
 
+    /// The value a list describes; nil, with one line, for a list that is not one whole value.
+    inline Value FromList(const WXL_ScriptValue& value)
+    {
+        const auto*               at  = reinterpret_cast<const WXL_LuaValue*>(value.bytes);
+        const WXL_LuaValue* const end = at + (at ? value.size : 0);
+        Value                     out;
+        if (at && ui::Build(at, end, 1, false, out) && at == end) return out;
+        Trace("a table that is not one whole value: nil is passed");
+        return ui::Nil();
+    }
+
     inline Value FromScriptValue(const WXL_ScriptValue& value)
     {
         switch (value.type)
@@ -220,6 +241,7 @@ namespace fake::script
         case 4: return ui::Bytes(std::string(value.bytes ? value.bytes : "", value.bytes ? value.size : 0));
         case WXL_SCRIPT_WIDGET: return Find(value.handle) ? WidgetValue(value.handle) : ui::Nil();
         case WXL_SCRIPT_OBJECT: return ObjectIsAlive(value.handle) ? ObjectValueOf(value.handle) : ui::Nil();
+        case WXL_SCRIPT_TABLE: return FromList(value);
         default: return ui::Nil();
         }
     }
@@ -237,6 +259,30 @@ namespace fake::script
         c.failed = true;
         c.error  = text ? text : "";
         c.results.clear();
+    }
+
+    /// The text of a global of g_globals; what an addon wrote has the caller go on as that addon's.
+    inline int __cdecl GlobalText(WXL_ScriptCall* call, const char* name, char* buffer, uint32_t capacity, uint32_t* size)
+    {
+        if (buffer && capacity) buffer[0] = '\0';
+        if (size) *size = 0;
+        const auto found = g_globals.find(name ? name : "");
+        if (!call || !name || found == g_globals.end()) return 0;
+        if (!found->second.taint.empty())
+        {
+            g_taint               = found->second.taint;
+            Of(call).state.secure = false;
+        }
+        const Value& value = found->second.value;
+        if (value.type != 4) return 0;
+        if (buffer && capacity)
+        {
+            const size_t copied = value.text.size() < capacity ? value.text.size() : capacity - 1;
+            std::memcpy(buffer, value.text.data(), copied);
+            buffer[copied] = '\0';
+        }
+        if (size) *size = uint32_t(value.text.size());
+        return 1;
     }
 
     inline int __cdecl         WidgetAlive(WXL_Widget widget) { return Find(widget) != nullptr; }
@@ -519,6 +565,7 @@ namespace fake::script
         &WidgetParent,         &WidgetShown,           &WidgetVisible, &WidgetRect, &WidgetScale,  &WidgetAlpha,
         &FunctionAlive,        &FunctionCall,          &FunctionDrop,  &ObjectType, &ObjectNew,   &ObjectOf,
         &ObjectSelf,           &ObjectAlive,           &ObjectHold,    &ObjectRelease, &FunctionIs, &FunctionForward,
+        &GlobalText,
     };
 
     inline bool Has(const std::string& name)
@@ -576,6 +623,7 @@ namespace fake::script
         ui::g_running             = &call.state;
         fn(&call.head);
         ui::g_running = running;
+        g_endedAs     = g_taint;
         g_taint       = found;
         // The function has returned, and every object it held is gone: only now is the result the script's.
         if (call.failed)
@@ -609,6 +657,8 @@ namespace fake::script
         g_added.clear();
         g_taint.clear();
         g_lastError.clear();
+        g_globals.clear();
+        g_endedAs.clear();
         g_errors = 0;
     }
 }

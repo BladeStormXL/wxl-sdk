@@ -8,6 +8,7 @@
 
 #include <stdint.h>
 
+#include "wxl/abi/LuaValues.h"
 #include "wxl/abi/Plugin.h"
 
 #ifdef __cplusplus
@@ -25,6 +26,11 @@ extern "C" {
 
 /// The type of a WXL_ScriptValue that is an object of a type made with ObjectType.
 #define WXL_SCRIPT_OBJECT 101
+
+/// The type of a WXL_ScriptValue that is a table: `bytes` is the address of a list of WXL_LuaValue, `size` how many.
+/// The list is exactly one value, as PushValue of wxl.lua-values takes it; one that ReadValue answered will do. A core
+/// serves it when its table holds GlobalText; one from before passes nil in its place.
+#define WXL_SCRIPT_TABLE 102
 
 /// An object an extension gave to the scripts, of a type made with ObjectType; 0 is none. A number and nothing more:
 /// it is never given again to another object.
@@ -45,8 +51,8 @@ typedef uint64_t WXL_KeptFunction;
 /// One call of a function added with AddFunction: valid until the function returns. The core's own record of the
 /// call follows these members. Only the call of the function that runs now, innermost, answers: a call kept and used
 /// from another added function that was reached from it (through a kept function it called) reads as a call without
-/// arguments, FunctionIs and FunctionForward answer 0 on it, and its Return and Fail are dropped; it answers again
-/// once that other function has returned.
+/// arguments, FunctionIs, FunctionForward and GlobalText answer 0 on it, and its Return and Fail are dropped; it
+/// answers again once that other function has returned.
 typedef struct WXL_ScriptCall
 {
     uint32_t structSize;
@@ -70,14 +76,19 @@ typedef struct WXL_ScriptMethod
 /// The end of an object: `self` is what ObjectNew was given.
 typedef void(__cdecl* WXL_ObjectEndFn)(void* self);
 
-/// One value of a result, or one argument of a kept function.
+/// One value of a result, or one argument of a kept function; several of one list may be tables. A table is copied at
+/// the call, its strings included, so its list may go as soon as the call has returned. It is made in the script state
+/// when the values are pushed, and takes, with all it holds, the security of the code that runs there, as when the
+/// function pushed it itself. A list PushValue would refuse, and a table there is no memory for, are passed as nil: the
+/// values after it keep their place. The log says it once for a function, with its name.
 typedef struct WXL_ScriptValue
 {
-    int32_t     type;    ///< 0 nil, 1 boolean, 3 number, 4 string, WXL_SCRIPT_WIDGET, WXL_SCRIPT_OBJECT
+    int32_t     type;    ///< 0 nil, 1 boolean, 3 number, 4 string, WXL_SCRIPT_WIDGET, WXL_SCRIPT_OBJECT,
+                         ///< WXL_SCRIPT_TABLE
     int32_t     boolean; ///< a boolean: 0 or 1
     double      number;  ///< a number
-    const char* bytes;   ///< a string's bytes; a zero byte is one of them
-    uint32_t    size;    ///< a string's length in bytes
+    const char* bytes;   ///< a string's bytes; a zero byte is one of them. A table: its list of WXL_LuaValue
+    uint32_t    size;    ///< a string's length in bytes; a table: how many WXL_LuaValue
     uint32_t    reserved;
     uint64_t    handle;  ///< a widget or an object; one that no longer answers is passed as nil
 } WXL_ScriptValue;
@@ -240,6 +251,22 @@ typedef struct WXL_ScriptApi
     /// FunctionForward answer 0, and what the call returns is dropped.
     int(__cdecl* FunctionForward)(WXL_KeptFunction function, const WXL_ScriptValue* values, uint32_t count,
                                   WXL_ScriptCall* call, int first);
+
+    // ---- a text of the interface --------------------------------------------------------------------------------
+    // This member came after the others: read `structSize` before it. A table that holds it says too that the core
+    // takes WXL_SCRIPT_TABLE.
+
+    /// Copies the text of the global `name` (LARGE_NUMBER_SEPERATOR, a text of GlobalStrings) into `buffer`, cut to
+    /// `capacity` - 1 bytes and ended by a zero, and gives its whole length in `size`; `buffer` and `size` may be null.
+    /// Nonzero when the global is a string, an empty one included. 0, with an empty string and a length of 0, for a
+    /// global that is absent or of another type: a number is not read as a string. The global is read raw: no
+    /// metamethod runs, and no script error is raised. 0 also on a client that cannot read a global.
+    /// The security is that of a script that reads the global itself: with a value an addon wrote, whatever its type,
+    /// Secure answers 0 from here on, what the call answers is that addon's, and the script that called goes on as that
+    /// addon's code. A value the client's own code wrote, and a global nobody wrote, change nothing. So read the text
+    /// at each call that uses it, and keep neither it nor what was made of it for another: kept as bytes it has lost
+    /// that security, and an addon's text would be handed to the client's own code as clean.
+    int(__cdecl* GlobalText)(WXL_ScriptCall* call, const char* name, char* buffer, uint32_t capacity, uint32_t* size);
 } WXL_ScriptApi;
 
 #ifdef __cplusplus

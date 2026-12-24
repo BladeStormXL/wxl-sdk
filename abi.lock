@@ -239,6 +239,7 @@ define WXL_SCRIPT_API_NAME "wxl.script"
 define WXL_SCRIPT_API_VERSION 1
 define WXL_SCRIPT_MAX_NAME 63
 define WXL_SCRIPT_OBJECT 101
+define WXL_SCRIPT_TABLE 102
 define WXL_SCRIPT_WIDGET 100
 define WXL_SDK_VERSION_MAJOR 1
 define WXL_SDK_VERSION_MINOR 2
@@ -3264,7 +3265,7 @@ struct WXL_SceneOcclusionApi size=40 align=4
   28 | void (*)(const float *, const float *, uint32_t) __attribute__((cdecl)) DebugBox
   32 | void (*)(uint32_t) __attribute__((cdecl)) GpuTimerBegin
   36 | void (*)(uint32_t) __attribute__((cdecl)) GpuTimerEnd
-struct WXL_ScriptApi size=144 align=4
+struct WXL_ScriptApi size=148 align=4
   0 | uint32_t structSize
   4 | uint32_t apiVersion
   8 | int (*)(const char *, WXL_ScriptFn) __attribute__((cdecl)) AddFunction
@@ -3301,6 +3302,7 @@ struct WXL_ScriptApi size=144 align=4
   132 | void (*)(WXL_Object) __attribute__((cdecl)) ObjectRelease
   136 | int (*)(WXL_KeptFunction, WXL_ScriptCall *, int) __attribute__((cdecl)) FunctionIs
   140 | int (*)(WXL_KeptFunction, const WXL_ScriptValue *, uint32_t, WXL_ScriptCall *, int) __attribute__((cdecl)) FunctionForward
+  144 | int (*)(WXL_ScriptCall *, const char *, char *, uint32_t, uint32_t *) __attribute__((cdecl)) GlobalText
 struct WXL_ScriptCall size=12 align=4
   0 | uint32_t structSize
   4 | uint32_t reserved
