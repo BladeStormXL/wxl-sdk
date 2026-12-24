@@ -76,7 +76,8 @@ typedef struct WXL_LuaApi
     uint32_t apiVersion;
 
     /// Adds a global function (name copied, 63 characters at most, prefix it) to every script context,
-    /// before the interface loads; 0 for a null argument or a full registry (256). Again: replaces it.
+    /// before the interface loads; 0 for a null argument or a name too long. There is no limit on their number. A
+    /// name added before, here or with wxl.script, is replaced.
     int(__cdecl* RegisterFunction)(const char* name, WXL_LuaFunction fn);
 
     /// Adds a settings set the WXL_Settings_* functions reach by name; 0 for a bad set or a full table (32).

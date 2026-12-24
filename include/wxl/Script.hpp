@@ -262,7 +262,8 @@ namespace wxl
 
         /// Whether the script code that called is the client's own, and not an addon's or reached from one.
         bool Secure() const { return m_api->Secure(m_call) != 0; }
-        /// The script state, for LuaValues::Read and LuaValues::Push.
+        /// The script state, for LuaValues::Read and LuaValues::Push. Raise a script error with Fail only: one raised
+        /// by hand on this state leaves the function by a jump, and no destructor of its frames runs.
         void* State() const { return m_api->State(m_call); }
 
         /// The call answers these values: numbers, booleans, texts, nullptr, widgets. They are copied now; the core

@@ -88,12 +88,14 @@ typedef struct WXL_ScriptApi
     /// The widget an argument is; 0 for anything else.
     WXL_Widget(__cdecl* Widget)(WXL_ScriptCall* call, int index);
     /// Keeps the script function an argument is, for the calling extension, until FunctionDrop; 0 for anything else.
-    /// Each call answers a new one. A 32-bit core keeps 16 at most in one call of a function, and answers 0 beyond.
+    /// Each call answers a new one; there is no limit on their number.
     WXL_KeptFunction(__cdecl* Function)(WXL_ScriptCall* call, int index);
     /// Nonzero while the script code that called is the client's own; 0 when it is an addon's, or was reached from
     /// one.
     int(__cdecl* Secure)(WXL_ScriptCall* call);
-    /// The script state of the call, for the wxl.lua-values service (a table read, a table given back).
+    /// The script state of the call, for the wxl.lua-values service (a table read, a table given back). A function
+    /// raises a script error with Fail only: one raised by hand on this state (wxl.lua's Error, a push that fails)
+    /// leaves the function by a jump, and what its frames held is lost.
     void*(__cdecl* State)(WXL_ScriptCall* call);
 
     /// The call answers `count` values, copied now. The last Return or Fail of a call is the one that counts; a call
