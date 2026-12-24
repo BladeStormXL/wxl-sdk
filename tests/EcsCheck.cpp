@@ -165,6 +165,16 @@ int main()
         g_opens      = 0;
     }
 
+    // A call the core denies, as from another thread, is not remembered: the next one asks again and gets the table.
+    {
+        g_openStatus = WXL_E_DENIED;
+        const Ecs denied(&g_service);
+        CHECK(!denied.Ready() && Code(denied.Status()) == Error::Denied && g_opens == 2);
+        g_openStatus = WXL_OK;
+        CHECK(denied.Ready() && denied.Table() == &g_table && denied.Status() && g_opens == 3 && denied.Ready() && g_opens == 3);
+        g_opens = 0;
+    }
+
     // The table: asked at the first call, once.
     CHECK(ecs->Ready() && ecs->Table() == &g_table && ecs->Status() && g_opens == 1);
     CHECK(ecs->Has(&WXL_EcsTable::FindTable));

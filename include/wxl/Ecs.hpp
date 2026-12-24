@@ -154,14 +154,16 @@ namespace wxl
         Ecs() = default;
         explicit Ecs(const WXL_EcsApi* api) : m_api(api) {}
 
-        /// The extension's table, opened at the first call; null when the core refused it, and Status says why.
+        /// The extension's table, opened at the first call; null when the core refused it, and Status says why. A
+        /// call the core denied, made from another thread than the main one, is not remembered: the next one asks
+        /// again.
         const WXL_EcsTable* Table() const
         {
             if (!m_asked && m_api)
             {
-                m_asked  = true;
                 m_status = m_api->Open(&m_table);
                 if (m_status != WXL_OK) m_table = nullptr;
+                m_asked = m_status != WXL_E_DENIED;
             }
             return m_table;
         }

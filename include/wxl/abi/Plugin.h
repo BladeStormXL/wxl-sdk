@@ -121,7 +121,8 @@ typedef struct WXL_Api
     void(__cdecl* PublishInterface)(const char* name, uint32_t version, void* iface);
     /// The service of that name with the highest published version >= `version`, or NULL. Extensions are unloaded the
     /// last loaded first: a service another extension published may be gone when this one stops, and must not be used there
-    /// (the end of its DLL, OnStop). The core's own services still answer then.
+    /// (the end of its DLL, OnStop). The core's own services still answer then, with one exception in a 64-bit host:
+    /// wxl.storage registers nothing more, and the redirects and providers are no longer asked (wxl/abi/Storage.h).
     void*(__cdecl* GetInterface)(const char* name, uint32_t version);
 
 #if defined(WXL_ARCH_X86)
