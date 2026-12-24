@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // The wxl.script service: script functions whose result is described and not pushed, objects with methods given to
-// the scripts, the widgets of the
-// interface as handles, and script functions kept to be called later. The same table in a 32-bit and a 64-bit core.
+// the scripts, the widgets of the interface as handles, and script functions kept to be called later. The same table
+// in a 32-bit and a 64-bit core.
 
 #ifndef WXL_SCRIPT_API_H
 #define WXL_SCRIPT_API_H

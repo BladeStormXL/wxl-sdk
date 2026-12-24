@@ -170,9 +170,9 @@ namespace wxl
         ///         return call.Return(box && box->width > 200);
         ///     });
         /// The name may be "Table.Name": a field of that global table, made when absent. A name is written once per
-        /// script state: what an addon puts in its place stays. A name added before is replaced; there is no limit on their number. A fault or an exception in `f`
-        /// disables this extension alone, and the script gets an error. Error::Unsupported on a core without the
-        /// wxl.script service.
+        /// script state: what an addon puts in its place stays. A name added before is replaced; there is no limit on
+        /// their number. A fault or an exception in `f` disables this extension alone, and the script gets an error.
+        /// Error::Unsupported on a core without the wxl.script service.
         template <class F>
         Result<void> AddFunction(const char* name, F f) const
         {
@@ -182,7 +182,7 @@ namespace wxl
         /// Makes a type of objects for the scripts out of the C++ type `T`, once per C++ type: `name` is the word
         /// of its error messages, each method a lambda without captures.
         ///     struct Timer { bool cancelled = false; };
-        ///     auto timers = ui->AddType<Timer>("timer",
+        ///     static const auto timers = ui->AddType<Timer>("timer",
         ///         ScriptMethod("Cancel", [](Timer& t, ScriptCall& call) { t.cancelled = true; return call.Return(); }));
         ///     ui->AddFunction("C_Timer.NewTimer", [](ScriptCall& call) { return call.Return(timers.New()); });
         /// A script sees a userdata with these methods. A method is entered only with a live object of the type as

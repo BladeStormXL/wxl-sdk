@@ -345,8 +345,8 @@ namespace wxl
         /// by hand on this state leaves the function by a jump, and no destructor of its frames runs.
         void* State() const { return m_api->State(m_call); }
 
-        /// The call answers these values: numbers, booleans, texts, nullptr, widgets, objects. They are copied now; the core
-        /// gives them to the script once the function has returned.
+        /// The call answers these values: numbers, booleans, texts, nullptr, widgets, objects. They are copied now; the
+        /// core gives them to the script once the function has returned.
         ///     return call.Return(frame.Name(), 3, true);
         template <detail::ScriptValue... A>
         ScriptResult Return(const A&... values)

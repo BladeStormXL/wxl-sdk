@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // A fake wxl.script: functions whose result is described, widgets made and destroyed by the test, and script functions
-// that are C++ here, each with the addon that wrote it, and objects whose collection the test runs by hand. There is no Lua behind it; the security of the code that runs
-// is one name, empty for the client's own. Every step is a line of the fake core's log under the tag "script".
+// that are C++ here, each with the addon that wrote it, and objects whose collection the test runs by hand. There is no
+// Lua behind it; the security of the code that runs is one name, empty for the client's own. Every step is a line of the
+// fake core's log under the tag "script".
 
 #pragma once
 
