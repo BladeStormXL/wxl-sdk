@@ -105,23 +105,65 @@ namespace
     const WXL_SettingsApi g_settingsApi = { sizeof(WXL_SettingsApi), WXL_SETTINGS_API_VERSION, &SettingsDeclare,
                                             &SettingsGet, &SettingsSet, &SettingsVisit, &SettingsSetOf };
 
-    // --- wxl.storage: registrations, reported --------------------------------------------------------
+    // --- wxl.storage: registrations, reported; a read through wxl.files asks the redirects, then the providers ---
+    std::vector<WXL_RedirectFn>* g_redirects = new std::vector<WXL_RedirectFn>; // left to the process exit
+    std::vector<WXL_ProvideFn>*  g_providers = new std::vector<WXL_ProvideFn>;
+
     void __cdecl StorageProvider(WXL_ProvideFn fn)
     {
         CHECK(fn != nullptr);
+        if (fn) g_providers->push_back(fn);
         std::printf("storage: a provider\n");
     }
 
     void __cdecl StorageTransform(const char* suffix, WXL_TransformFn fn)
     {
         CHECK(suffix && *suffix && fn);
+#if defined(WXL_ARCH_X86)
         std::printf("storage: a transform for '%s'\n", suffix ? suffix : "?");
+#else
+        std::printf("storage: a transform for '%s': refused, a 64-bit host has none\n", suffix ? suffix : "?");
+#endif
     }
 
     void __cdecl StorageRedirect(WXL_RedirectFn fn)
     {
         CHECK(fn != nullptr);
+        if (fn) g_redirects->push_back(fn);
         std::printf("storage: a redirect\n");
+    }
+
+    bool StorageServed(std::string& name, std::vector<uint8_t>& bytes)
+    {
+        // What a redirect or a provider reads itself is not offered to them again.
+        static bool asking = false;
+        if (asking) return false;
+        struct Asking
+        {
+            Asking() { asking = true; }
+            ~Asking() { asking = false; }
+        } scope;
+        for (const WXL_RedirectFn redirect : *g_redirects)
+        {
+            char other[260] = {};
+            if (!redirect(name.c_str(), other, sizeof other)) continue;
+            other[sizeof other - 1] = 0;
+            if (!other[0]) continue; // a claim with an empty name is a decline
+            name = other;
+            break;
+        }
+        const WXL_ByteSink sink{ &bytes, [](void* ctx, const void* data, unsigned int size) {
+                                    auto&      out  = *static_cast<std::vector<uint8_t>*>(ctx);
+                                    const auto from = static_cast<const uint8_t*>(data);
+                                    out.insert(out.end(), from, from + size);
+                                } };
+        for (const WXL_ProvideFn provide : *g_providers)
+        {
+            bytes.clear();
+            if (provide(name.c_str(), &sink)) return true;
+        }
+        bytes.clear();
+        return false;
     }
 
     const WXL_StorageApi g_storageApi = { sizeof(WXL_StorageApi), WXL_STORAGE_API_VERSION, &StorageProvider,
@@ -271,6 +313,7 @@ int main(int argc, char** argv)
     fake::Publish("wxl.storage", WXL_STORAGE_API_VERSION, const_cast<WXL_StorageApi*>(&g_storageApi));
     fake::ui::PublishServices();
     fake::ui::PublishLuaValues();
+    fake::files::g_served = &StorageServed;
     fake::files::PublishFiles();
     const size_t ours = fake::g_services.size();
 

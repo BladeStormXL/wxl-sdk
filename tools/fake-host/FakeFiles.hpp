@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // A fake wxl.files: a file is the bytes a check set under its name, else the file of that name in one folder. Every
-// read is a line of the fake core's log, under the tag "files".
+// read is a line of the fake core's log, under the tag "files". A host that keeps redirects and providers has them
+// asked first (g_served).
 
 #pragma once
 
@@ -18,6 +19,10 @@ namespace fake::files
 {
     inline std::map<std::string, std::vector<uint8_t>> g_set;    // by the name as the client compares it
     inline std::string                                 g_folder; // empty: none
+
+    /// Asked before the bytes that were set and the folder: it may put another name in `name`, and answers true once
+    /// `bytes` holds the file. Null: none.
+    inline bool (*g_served)(std::string& name, std::vector<uint8_t>& bytes) = nullptr;
 
     /// A name as the client compares it: lowercase, with backslashes.
     inline std::string Key(const char* name)
@@ -70,10 +75,12 @@ namespace fake::files
     inline int __cdecl Read(const char* name, uint32_t maxSize, const WXL_ByteSink* sink)
     {
         if (!name || !*name || !sink || !sink->Write) return WXL_E_INVALID_ARGUMENT;
-        const std::string    key = Key(name);
+        std::string          asked = name;
         std::vector<uint8_t> read;
-        const auto           set    = g_set.find(key);
-        const int            status = set != g_set.end() ? WXL_OK : FromFolder(key, read);
+        const bool           served = g_served && g_served(asked, read);
+        const std::string    key    = Key(asked.c_str());
+        const auto           set    = served ? g_set.end() : g_set.find(key);
+        const int            status = served || set != g_set.end() ? WXL_OK : FromFolder(key, read);
         if (status != WXL_OK)
         {
             fake::Log(WXL_LOG_INFO, "files", "%s: %s", name, status == WXL_E_NOT_FOUND ? "no such file" : "not read whole");

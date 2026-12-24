@@ -54,6 +54,11 @@ if(NOT WXL_ARCH STREQUAL "x86")
              COMMAND ${CMAKE_COMMAND} "-DCOMPILER=${CMAKE_CXX_COMPILER}" "-DTARGET_FLAG=${wxl_x86_only_target}"
                      "-DINCLUDE=${PROJECT_SOURCE_DIR}/include" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/x86-only"
                      -P "${CMAKE_CURRENT_SOURCE_DIR}/X86OnlyHeaders.cmake")
+    # A transform is the 32-bit client's: a call of Storage::AddTransform does not compile.
+    add_test(NAME storage-no-transform
+             COMMAND ${CMAKE_COMMAND} "-DCOMPILER=${CMAKE_CXX_COMPILER}" "-DTARGET_FLAG=${wxl_x86_only_target}"
+                     "-DINCLUDE=${PROJECT_SOURCE_DIR}/include" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/x86-only"
+                     -P "${CMAKE_CURRENT_SOURCE_DIR}/StorageNoTransform.cmake")
 endif()
 
 # --- the checks: Windows executables against the fake core (tools/fake-host/FakeCore.hpp) -----------------

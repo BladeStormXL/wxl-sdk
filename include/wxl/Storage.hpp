@@ -30,7 +30,10 @@ namespace wxl
     };
 
     /// The core's file opens (the "wxl.storage" service): `Service<Storage> storage;`. The callbacks are
-    /// lambdas without captures, called for every file the client opens: keep them cheap.
+    /// lambdas without captures, called for every file the client opens: keep them cheap. In an x64 build they are
+    /// registered on the main thread and called on any thread of the client, two at once, also when the client only
+    /// asks whether a file exists; they do not block, and read through wxl.files only on the main thread
+    /// (wxl/abi/Storage.h).
     class Storage
     {
     public:
@@ -48,8 +51,10 @@ namespace wxl
             });
         }
 
+#if defined(WXL_ARCH_X86)
         /// Reshapes every file ending in `suffix` (lowercase, ".blp"): transform(name, bytes, ByteSink&)
-        /// -> true when it wrote a replacement.
+        /// -> true when it wrote a replacement. The 32-bit client's: a 64-bit client reads its files as they are, and
+        /// an x64 build has no such function.
         template <class F>
         void AddTransform(const char* suffix, F)
         {
@@ -60,6 +65,7 @@ namespace wxl
                 return F{}(name, std::span<const uint8_t>(raw, size), out) ? 1 : 0;
             });
         }
+#endif
 
         /// Opens another name: redirect(name, std::span<char> out) -> true when it wrote one in `out`.
         /// It must decline the names it produces itself.

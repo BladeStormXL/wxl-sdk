@@ -8,6 +8,7 @@ enable_testing() # each example adds a load test in the fake host
 add_subdirectory(events)    # overrides and handlers: priority, once, a filter, answers
 add_subdirectory(service)   # publish a service and use it
 add_subdirectory(lua)       # a global script function, an interface event and a script around the load
+add_subdirectory(storage)   # a file name answered with another, a file that is on no disk, both read back
 
 # The world of entities is a 64-bit client's: this one builds in x64 only.
 if(CMAKE_SIZEOF_VOID_P EQUAL 8)
