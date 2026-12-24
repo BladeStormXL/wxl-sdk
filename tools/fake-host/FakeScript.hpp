@@ -86,6 +86,8 @@ namespace fake::script
     };
     inline std::map<std::string, Global> g_globals;
     inline std::string                   g_endedAs; ///< whose code the caller of the last Run went on as
+    /// The extension faulted in a function, a method or the end of an object: as in the core, it is not entered any more.
+    inline bool g_disabled = false;
 
     template <class... A>
     void Trace(const char* format, A... args)
@@ -499,7 +501,12 @@ namespace fake::script
             const MadeType& type = g_types[made.type - 1];
             made.ended           = true;
             Trace("object %llu of %s ends", static_cast<unsigned long long>(object), type.name.c_str());
-            if (type.end) type.end(made.self);
+            if (!type.end || g_disabled) continue;
+            if (const DWORD code = fake::FaultOf([end = type.end, self = made.self] { end(self); }))
+            {
+                g_disabled = true;
+                Trace("%s faulted in the end of an object: 0x%08lX", type.name.c_str(), code);
+            }
         }
     }
 
@@ -606,6 +613,11 @@ namespace fake::script
                 }
             }
         }
+        if (fn && g_disabled)
+        {
+            if (error) *error = name + ": its extension is disabled";
+            return false;
+        }
         const std::string shown = name + "(" + ui::Show(args) + ")" + (taint.empty() ? "" : " from " + taint);
         if (!fn)
         {
@@ -621,10 +633,17 @@ namespace fake::script
         ui::State* const  running = ui::g_running;
         g_taint                   = taint;
         ui::g_running             = &call.state;
-        fn(&call.head);
+        const DWORD code = fake::FaultOf([fn, &call] { fn(&call.head); });
         ui::g_running = running;
         g_endedAs     = g_taint;
         g_taint       = found;
+        if (code)
+        {
+            g_disabled = true;
+            Trace("%s faulted: 0x%08lX", shown.c_str(), code);
+            if (error) *error = name + ": its extension faulted and is disabled";
+            return false;
+        }
         // The function has returned, and every object it held is gone: only now is the result the script's.
         if (call.failed)
         {
@@ -659,6 +678,7 @@ namespace fake::script
         g_lastError.clear();
         g_globals.clear();
         g_endedAs.clear();
+        g_disabled = false;
         g_errors = 0;
     }
 }

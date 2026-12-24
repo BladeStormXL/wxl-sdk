@@ -13,6 +13,7 @@
 #include <cstdio>
 #include <limits>
 #include <optional>
+#include <stdexcept>
 #include <string>
 #include <vector>
 
@@ -500,6 +501,86 @@ int main()
     fs::Frame();
     CHECK(g_destroyed == 1 && !held.Get());
     held.Release();
+
+    // ---- a C++ exception out of the extension's code: a fault for the core's guard, and never the end of the process
+    struct Bomb
+    {
+        int  fuse = 0;
+        bool ends = false;
+        explicit Bomb(int given) : fuse(given)
+        {
+            if (given < 0) throw given;
+        }
+        ~Bomb() noexcept(false)
+        {
+            if (ends) throw 7;
+        }
+    };
+    static ScriptType<Bomb> bombs;
+    bombs = ui->AddType<Bomb>("bomb", ScriptMethod("Throw", [](Bomb& b, ScriptCall&) -> ScriptResult {
+                                  const Counted counted;
+                                  throw b.fuse;
+                              }));
+    CHECK(bombs && ui->AddFunction("Check_Throw", [](ScriptCall&) -> ScriptResult {
+        const Counted counted;
+        throw 7;
+    }));
+    CHECK(ui->AddFunction("Check_ThrowStd", [](ScriptCall& call) -> ScriptResult {
+        (void)call.Return("described before");
+        throw std::runtime_error("seven");
+    }));
+    CHECK(ui->AddFunction("Check_Bomb", [](ScriptCall& call) {
+        const Counted counted;
+        const auto    made = bombs.New(static_cast<int>(call.Number(1)));
+        made->ends         = call.Bool(2);
+        return call.Return(made);
+    }));
+    CHECK(ui->AddFunction("Check_Caught", [](ScriptCall& call) {
+        try
+        {
+            (void)bombs.New(-1);
+        }
+        catch (int thrown)
+        {
+            return call.Return(thrown);
+        }
+        return call.Return();
+    }));
+    // The code the core's guard gets, and what a script then hears, now and at the next call.
+    const auto throws = [&](const char* name, const std::vector<Value>& args) {
+        g_destroyed    = 0;
+        fs::g_disabled = false;
+        CHECK(!fs::Run(name, args, nullptr, "", &error) && error == std::string(name) + ": its extension faulted and is disabled");
+        CHECK(fake::g_log.back().find("faulted: 0xE06D7363") != std::string::npos && fs::g_disabled);
+        CHECK(!fs::Run("Check_Many1", {}, nullptr, "", &error) && error == "Check_Many1: its extension is disabled");
+        fs::g_disabled = false;
+        CHECK(fs::Run("Check_Many1", { fake::ui::Number(1) }, &results) && results[0].number == 2);
+    };
+    throws("Check_Throw", {});
+    CHECK(g_destroyed == 1); // the function's object ended with the exception
+    throws("Check_ThrowStd", {});
+    CHECK(fs::Run("Check_Bomb", { fake::ui::Number(5) }, &results) && results[0].type == 7);
+    const Value bomb = results[0];
+    fs::Keep(bomb);
+    throws("bomb:Throw", { bomb });
+    CHECK(g_destroyed == 1);
+    // A constructor that throws: in New, so in the function that called it, which may catch it.
+    const size_t made = fs::g_made.size();
+    throws("Check_Bomb", { fake::ui::Number(-1) });
+    CHECK(g_destroyed == 1 && fs::g_made.size() == made);
+    CHECK(fs::Run("Check_Caught", {}, &results) && results.size() == 1 && results[0].number == -1 && fs::g_made.size() == made);
+    // The end of an object, in the frame: the ends due after it are the disabled extension's, and are not called.
+    CHECK(fs::Run("Check_Bomb", { fake::ui::Number(1), fake::ui::Boolean(true) }));
+    CHECK(fs::Run("Check_Bomb", { fake::ui::Number(2) }));
+    CHECK(fs::Collect() == 2);
+    fs::Frame();
+    CHECK(fs::g_disabled && fake::g_log.back().find("ends") != std::string::npos &&
+          fake::g_log[fake::g_log.size() - 2].find("bomb faulted in the end of an object: 0xE06D7363") != std::string::npos);
+    fs::g_disabled = false;
+    fs::Forget(bomb);
+    CHECK(fs::Collect() == 1);
+    fs::Frame();
+    CHECK(!fs::g_disabled);
 
     for (const std::string& why : fake::g_refused)
     {

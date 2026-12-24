@@ -3,6 +3,7 @@
 
 #pragma once
 
+#include "wxl/Common.hpp"
 #include "wxl/Events.hpp"
 #include "wxl/abi/Plugin.h"
 
@@ -223,6 +224,28 @@ namespace fake
 #endif
 
     inline uint32_t __cdecl Self() { return 1; }
+
+    /// Runs fn(context) under a guard, as the core runs an extension's code: 0 when it returned, else the code of the
+    /// fault that left it. No object with a destructor lives here.
+    inline DWORD Faulted(void (*fn)(void*), void* context)
+    {
+        WXL_SEH_TRY(wxl::seh::Catch::Any)
+        {
+            wxl::seh::Called(fn, context);
+            return 0;
+        }
+        WXL_SEH_EXCEPT
+        {
+            return WXL_SEH_FAULT().code;
+        }
+    }
+
+    /// Faulted, for a lambda with captures.
+    template <class F>
+    DWORD FaultOf(F f)
+    {
+        return Faulted([](void* p) { (*static_cast<F*>(p))(); }, &f);
+    }
 
     inline int __cdecl Run(uint32_t, void(__cdecl* fn)(void*), void* context)
     {

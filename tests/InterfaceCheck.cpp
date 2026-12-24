@@ -21,6 +21,8 @@ namespace
 
     constexpr size_t kNone = size_t(-1);
 
+    bool g_throwAtLoad = false; ///< whether the load handler that throws does
+
     /// Where a line is in the fake core's log, the last one when it is there several times.
     size_t Line(const std::string& line)
     {
@@ -144,6 +146,23 @@ int main()
         })) == Error::InvalidArgument);
         CHECK(after == 0 && Logged("interface: CHECK_BOTH not raised, its arguments raised: no"));
         CHECK(fake::g_refused.empty());
+    }
+
+    // A C++ exception out of a push, of a value that converts, of the load handler: a fault for the core's guard.
+    {
+        struct Bad
+        {
+            operator const char*() const { throw 7; }
+        };
+        const DWORD thrown = wxl::seh::kCppException;
+        CHECK(fake::FaultOf([&] { (void)both.Raise([](void*) -> int { throw 7; }); }) == thrown);
+        CHECK(fake::FaultOf([&] { (void)both.Raise(1, Bad{}); }) == thrown);
+        CHECK(ui->OnLoad(Interface::Glue, [](const WXL_InterfaceLoad&) { if (g_throwAtLoad) throw 7; }));
+        g_throwAtLoad = true;
+        CHECK(fake::FaultOf([] { fake::ui::Load(WXL_INTERFACE_GLUE); }) == thrown);
+        g_throwAtLoad       = false;
+        fake::ui::g_running = nullptr;
+        CHECK(both.Raise(1)); // and the process goes on
     }
 
     // The next load gives the late event to its interface, and takes the glue-only one away in game.

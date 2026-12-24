@@ -421,9 +421,10 @@ namespace wxl
             return whole;
         }
 
-        /// Whether this core takes a LuaList in Return, ScriptFunction::Call and ScriptFunction::Forward, and serves
+        /// Whether this core takes a LuaList in Return, ScriptFunction::Call and ScriptFunction::Forward, and has
         /// GlobalText. On a core published before them a LuaList is nil and GlobalText answers nothing: ask once at
-        /// start, and keep another way for then.
+        /// start, and keep another way for then. True does not say that GlobalText answers: on a client that cannot
+        /// read a global it answers nothing, as for a global that is absent.
         static bool CanReturnTables() { return detail::ScriptTables(detail::ScriptApi()); }
 
         /// The call answers these values: numbers, booleans, texts, nullptr, widgets, objects, tables. They are copied
@@ -502,6 +503,7 @@ namespace wxl
 
         /// Makes an object: a `T` built from `args`, which the core has destroyed once the object ended, from the
         /// frame. Empty when there is no script state; nothing is then kept.
+        /// A constructor that throws throws from New, in the code that called it: nothing is made then.
         template <class... A>
         ScriptObject<T> New(A&&... args) const
         {
@@ -528,12 +530,15 @@ namespace wxl
                           "AddType: a method takes the object and the call, `T&, ScriptCall&`, and returns call.Return(...) "
                           "or call.Fail(...)");
             return { method.name, [](WXL_ScriptCall* raw) {
-                        const WXL_ScriptApi* api = ScriptApi();
-                        ScriptCall           call(api, raw);
-                        // The core has checked argument 1: it is a live object of this type.
-                        auto* const self = static_cast<T*>(api->ObjectSelf(api->Object(raw, 1, g_scriptType<T>), g_scriptType<T>));
-                        if (self) (void)F{}(*self, call);
-                        else (void)call.Fail("the object is gone");
+                        Boundary([raw] {
+                            const WXL_ScriptApi* api = ScriptApi();
+                            ScriptCall           call(api, raw);
+                            // The core has checked argument 1: it is a live object of this type.
+                            auto* const self =
+                                static_cast<T*>(api->ObjectSelf(api->Object(raw, 1, g_scriptType<T>), g_scriptType<T>));
+                            if (self) (void)F{}(*self, call);
+                            else (void)call.Fail("the object is gone");
+                        });
                     } };
         }
 
@@ -545,7 +550,7 @@ namespace wxl
             if (!api || g_scriptType<T>) return {};
             const WXL_ScriptMethod list[] = { ToScriptMethod<T>(methods)..., WXL_ScriptMethod{ nullptr, nullptr } };
             g_scriptType<T> = api->ObjectType(name, list, static_cast<uint32_t>(sizeof...(F)),
-                                              [](void* self) { delete static_cast<T*>(self); });
+                                              [](void* self) { Boundary([self] { delete static_cast<T*>(self); }); });
             return ScriptType<T>(api, g_scriptType<T>);
         }
     }
@@ -564,8 +569,10 @@ namespace wxl
             const WXL_ScriptApi* api = ScriptApi();
             if (!api) return Error::Unsupported;
             const int status = api->AddFunction(name, [](WXL_ScriptCall* raw) {
-                ScriptCall call(ScriptApi(), raw);
-                (void)F{}(call);
+                Boundary([raw] {
+                    ScriptCall call(ScriptApi(), raw);
+                    (void)F{}(call);
+                });
             });
             return status == WXL_OK ? Result<void>() : Result<void>(static_cast<Error>(status));
         }

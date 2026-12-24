@@ -84,9 +84,11 @@ namespace wxl
                 Pack pack{ detail::InterfaceLua(), std::tuple<const A&...>(values...) };
                 if (!pack.lua) return Error::Unsupported;
                 return detail::InterfaceStatus(m_api->Signal(m_event, [](void* user, void* state) -> int {
-                    const Pack& p = *static_cast<const Pack*>(user);
-                    std::apply([&](const A&... value) { (detail::PushInterfaceValue(*p.lua, state, value), ...); },
-                               p.values);
+                    detail::Boundary([user, state] {
+                        const Pack& p = *static_cast<const Pack*>(user);
+                        std::apply([&](const A&... value) { (detail::PushInterfaceValue(*p.lua, state, value), ...); },
+                                   p.values);
+                    });
                     return static_cast<int>(sizeof...(A));
                 }, &pack));
             }
@@ -102,7 +104,9 @@ namespace wxl
             if (!m_event) return Error::InvalidArgument;
             using Fn = std::remove_reference_t<F>;
             return detail::InterfaceStatus(m_api->Signal(m_event, [](void* user, void* state) -> int {
-                return (*static_cast<Fn*>(user))(state);
+                int pushed = 0;
+                detail::Boundary([&] { pushed = (*static_cast<Fn*>(user))(state); });
+                return pushed;
             }, const_cast<void*>(static_cast<const void*>(&push))));
         }
 
@@ -157,7 +161,7 @@ namespace wxl
             static_assert(std::is_invocable_v<F, const WXL_InterfaceLoad&>,
                           "Interface: the load handler takes the load, `const WXL_InterfaceLoad&`");
             return detail::InterfaceStatus(m_api->OnLoad(where, [](void*, const WXL_InterfaceLoad* load) {
-                F{}(*load);
+                detail::Boundary([load] { F{}(*load); });
             }, nullptr));
         }
 
@@ -188,6 +192,9 @@ namespace wxl
         /// A script sees a userdata with these methods. A method is entered only with a live object of the type as
         /// its argument 1; anything else is the script error "Usage: timer:Cancel()". The `T` of an object is destroyed
         /// by the core, from the frame, once neither a ScriptObject nor a script holds it, or the interface was reloaded.
+        /// A fault or an exception in a method, or in the end of a `T`, disables this extension alone. A destructor is
+        /// noexcept unless declared otherwise: an exception leaves one declared noexcept(false) only, any other ends the
+        /// process where it is thrown.
         /// An empty type on a core, or a client, without script objects.
         template <class T, class... F>
         ScriptType<T> AddType(const char* name, const ScriptMethodOf<F>&... methods) const
