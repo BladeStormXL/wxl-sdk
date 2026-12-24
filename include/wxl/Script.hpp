@@ -20,11 +20,12 @@ namespace wxl
 {
     class Widget;
     class ScriptFunction;
+    class ScriptCall;
 
     namespace detail
     {
         /// The wxl.script table, kept once found; null while the core does not publish it, or publishes one that ends
-        /// before the members this header calls.
+        /// before ObjectRelease. The members that came later are asked through ScriptForwards.
         inline const WXL_ScriptApi* ScriptApi()
         {
             static const WXL_ScriptApi* script = nullptr;
@@ -32,9 +33,15 @@ namespace wxl
             {
                 const auto* found =
                     static_cast<const WXL_ScriptApi*>(Api()->GetInterface(WXL_SCRIPT_API_NAME, WXL_SCRIPT_API_VERSION));
-                if (found && found->structSize >= sizeof(WXL_ScriptApi)) script = found;
+                if (found && found->structSize >= offsetof(WXL_ScriptApi, FunctionIs)) script = found;
             }
             return script;
+        }
+
+        /// Whether `api` has FunctionIs and FunctionForward: a core published before them has a shorter table.
+        inline bool ScriptForwards(const WXL_ScriptApi* api)
+        {
+            return api && api->structSize >= offsetof(WXL_ScriptApi, FunctionForward) + sizeof api->FunctionForward;
         }
 
         inline WXL_ScriptValue ScriptNil()
@@ -239,8 +246,9 @@ namespace wxl
         }
     }
 
-    /// A script function the core keeps alive, from ScriptCall::Function. It moves and does not copy, and lets the
-    /// function go when it is destroyed or assigned. Main thread only.
+    /// A script function the core keeps alive, from ScriptCall::Function: a function, or a value that can be called
+    /// (a table or a userdata whose metatable has `__call`). It moves and does not copy, and lets the function go when
+    /// it is destroyed or assigned. Main thread only.
     class ScriptFunction
     {
     public:
@@ -287,6 +295,31 @@ namespace wxl
             }
         }
 
+        /// Whether this core serves Is and Forward. On a core published before them the rest of this class works, Is
+        /// answers false and Forward answers false without calling: ask once at start, and keep another way for then.
+        static bool CanForward() { return detail::ScriptForwards(detail::ScriptApi()); }
+
+        /// Whether argument `index` of `call` is the very value kept: the same function, the same callable table.
+        /// Two closures of one piece of code are two, and so are two tables that hold the same. The security of the
+        /// caller is not changed, whoever made either value. False for an empty function.
+        bool Is(const ScriptCall& call, int index) const;
+
+        /// Call, with the arguments of `call` from `first` on passed after `values`, as they are: of any type, the
+        /// same tables and functions. `first` counts from 1; one past the last argument passes none.
+        ///     ui->AddFunction("MyAddon_Each", [](ScriptCall& call) {   // MyAddon_Each(event, ...)
+        ///         for (const ScriptFunction& heard : listeners) heard.Forward(call, 2, nullptr);
+        ///         return call.Return();
+        ///     });
+        /// The security is Call's, and an argument an addon made has the function run as that addon's unless it
+        /// was kept with a security of its own. The arguments of `call` are not changed: Forward may be called again
+        /// on it. A call made by a coroutine is served too; the function runs on the interface in place. False, with
+        /// nothing called, for a `first` below 1, for more arguments than the script stack takes (about 2000 in a
+        /// 32-bit client), and on a core without it (CanForward); false also when the function raised. A function
+        /// that reloads the interface ends `call`: it then reads as a call without arguments, and Is and Forward
+        /// answer false on it.
+        template <detail::ScriptValue... A>
+        bool Forward(const ScriptCall& call, int first, const A&... values) const;
+
         /// Lets the function go now.
         void Drop() { *this = ScriptFunction(); }
 
@@ -329,7 +362,8 @@ namespace wxl
         }
         /// The widget an argument is.
         wxl::Widget Widget(int index) const { return wxl::Widget(m_api, m_api->Widget(m_call, index)); }
-        /// Keeps the script function an argument is: alive until the object answered is destroyed.
+        /// Keeps the script function an argument is, or the table or userdata that can be called (its metatable has
+        /// a `__call` that is a function): alive until the object answered is destroyed. Empty for anything else.
         ScriptFunction Function(int index) const { return ScriptFunction(m_api, m_api->Function(m_call, index)); }
         /// The object of the C++ type `T` an argument is, held; empty for anything else.
         template <class T>
@@ -369,9 +403,27 @@ namespace wxl
         }
 
     private:
+        friend class ScriptFunction;
         const WXL_ScriptApi* m_api;
         WXL_ScriptCall*      m_call;
     };
+
+    inline bool ScriptFunction::Is(const ScriptCall& call, int index) const
+    {
+        return m_id && detail::ScriptForwards(m_api) && m_api->FunctionIs(m_id, call.m_call, index) != 0;
+    }
+
+    template <detail::ScriptValue... A>
+    bool ScriptFunction::Forward(const ScriptCall& call, int first, const A&... values) const
+    {
+        if (!m_id || !detail::ScriptForwards(m_api)) return false;
+        if constexpr (sizeof...(A) == 0) return m_api->FunctionForward(m_id, nullptr, 0, call.m_call, first) != 0;
+        else
+        {
+            const WXL_ScriptValue list[] = { detail::ToScriptValue(values)... };
+            return m_api->FunctionForward(m_id, list, static_cast<uint32_t>(sizeof...(A)), call.m_call, first) != 0;
+        }
+    }
 
     /// One method of a type, for Interface::AddType: `f` is a lambda without captures, f(T&, ScriptCall&).
     template <class F>

@@ -3264,7 +3264,7 @@ struct WXL_SceneOcclusionApi size=40 align=4
   28 | void (*)(const float *, const float *, uint32_t) __attribute__((cdecl)) DebugBox
   32 | void (*)(uint32_t) __attribute__((cdecl)) GpuTimerBegin
   36 | void (*)(uint32_t) __attribute__((cdecl)) GpuTimerEnd
-struct WXL_ScriptApi size=136 align=4
+struct WXL_ScriptApi size=144 align=4
   0 | uint32_t structSize
   4 | uint32_t apiVersion
   8 | int (*)(const char *, WXL_ScriptFn) __attribute__((cdecl)) AddFunction
@@ -3299,6 +3299,8 @@ struct WXL_ScriptApi size=136 align=4
   124 | int (*)(WXL_Object) __attribute__((cdecl)) ObjectAlive
   128 | int (*)(WXL_Object) __attribute__((cdecl)) ObjectHold
   132 | void (*)(WXL_Object) __attribute__((cdecl)) ObjectRelease
+  136 | int (*)(WXL_KeptFunction, WXL_ScriptCall *, int) __attribute__((cdecl)) FunctionIs
+  140 | int (*)(WXL_KeptFunction, const WXL_ScriptValue *, uint32_t, WXL_ScriptCall *, int) __attribute__((cdecl)) FunctionForward
 struct WXL_ScriptCall size=12 align=4
   0 | uint32_t structSize
   4 | uint32_t reserved

@@ -46,6 +46,7 @@ namespace fake::script
     struct Kept
     {
         int         function = 0;
+        uint64_t    identity = 0; ///< of a callable table: which one
         std::string taint;       ///< the addon it runs as; "": the security in place at the call
         uint32_t    interface = 0;
         bool        dropped   = false;
@@ -125,6 +126,18 @@ namespace fake::script
         return value;
     }
 
+    /// A table a script can call, as one with `__call` in its metatable: each is another value, whatever it holds.
+    inline Value Callable(const std::string& name, std::function<bool(const std::vector<Value>&)> body,
+                          const std::string& taint = "")
+    {
+        static uint64_t last = 0;
+        g_functions.push_back({ name, taint, std::move(body) });
+        Value value    = ui::Table();
+        value.function = int(g_functions.size());
+        value.identity = ++last;
+        return value;
+    }
+
     inline bool SameType(const std::string& a, const char* b) { return _stricmp(a.c_str(), b) == 0; }
 
     // ---- the table ----------------------------------------------------------------------------------------------
@@ -182,10 +195,13 @@ namespace fake::script
     inline WXL_KeptFunction __cdecl FunctionOf(WXL_ScriptCall* call, int index)
     {
         const Value* v = At(call, index);
-        if (!v || v->type != 6 || v->function < 1 || size_t(v->function) > g_functions.size()) return 0;
+        // A function, or a table that can be called.
+        if (!v || (v->type != 6 && !(v->type == 5 && v->identity)) || v->function < 1 ||
+            size_t(v->function) > g_functions.size())
+            return 0;
         // What an addon wrote is the addon's; what an addon hands over is the addon's too.
         const std::string& own = g_functions[size_t(v->function) - 1].taint;
-        g_kept.push_back({ v->function, own.empty() ? g_taint : own, g_interface, false });
+        g_kept.push_back({ v->function, v->identity, own.empty() ? g_taint : own, g_interface, false });
         return g_kept.size();
     }
     inline int __cdecl   Secure(WXL_ScriptCall*) { return g_taint.empty(); }
@@ -307,7 +323,15 @@ namespace fake::script
         return kept.dropped || kept.interface != g_interface ? nullptr : &kept;
     }
     inline int __cdecl FunctionAlive(WXL_KeptFunction function) { return FindKept(function) != nullptr; }
-    inline int __cdecl FunctionCall(WXL_KeptFunction function, const WXL_ScriptValue* values, uint32_t count)
+    /// A value an addon made, for a test of FunctionForward: the fake has no security in a value, so a text that
+    /// starts with "tainted:" stands for one made by the addon named after it.
+    inline std::string TaintOf(const Value& value)
+    {
+        return value.type == 4 && value.text.rfind("tainted:", 0) == 0 ? value.text.substr(8) : std::string();
+    }
+
+    inline int CallKept(WXL_KeptFunction function, const WXL_ScriptValue* values, uint32_t count,
+                        const std::vector<Value>& forwarded)
     {
         const Kept* kept = FindKept(function);
         if (!kept) return 0;
@@ -316,6 +340,12 @@ namespace fake::script
         const std::string  found  = g_taint;
         std::vector<Value> args;
         for (uint32_t i = 0; values && i < count; ++i) args.push_back(FromScriptValue(values[i]));
+        // What an argument tells, for a function kept without a security of its own.
+        for (const Value& value : forwarded)
+        {
+            if (kept->taint.empty() && !TaintOf(value).empty()) g_taint = TaintOf(value);
+            args.push_back(value);
+        }
         if (!kept->taint.empty()) g_taint = kept->taint;
         Trace("%s(%s) called as %s", called.name.c_str(), ui::Show(args).c_str(),
               g_taint.empty() ? "the client's own code" : g_taint.c_str());
@@ -328,6 +358,27 @@ namespace fake::script
             Trace("%s raised: to the error handler", called.name.c_str());
         }
         return returned;
+    }
+    inline int __cdecl FunctionCall(WXL_KeptFunction function, const WXL_ScriptValue* values, uint32_t count)
+    {
+        return CallKept(function, values, count, {});
+    }
+    inline int __cdecl FunctionIs(WXL_KeptFunction function, WXL_ScriptCall* call, int index)
+    {
+        const Kept*  kept = FindKept(function);
+        const Value* v    = At(call, index);
+        if (!kept || !v || v->function != kept->function) return 0;
+        return v->type == 6 ? kept->identity == 0 : v->type == 5 && v->identity == kept->identity;
+    }
+    inline int __cdecl FunctionForward(WXL_KeptFunction function, const WXL_ScriptValue* values, uint32_t count,
+                                       WXL_ScriptCall* call, int first)
+    {
+        if (first < 1 || !call) return 0;
+        // Copied before the call: the arguments of `call` stay as they are whatever the function does.
+        const auto&        stack = Of(call).state.stack;
+        std::vector<Value> forwarded;
+        for (size_t i = size_t(first) - 1; i < stack.size(); ++i) forwarded.push_back(stack[i]);
+        return CallKept(function, values, count, forwarded);
     }
     inline void __cdecl FunctionDrop(WXL_KeptFunction function)
     {
@@ -467,7 +518,7 @@ namespace fake::script
         &Return,               &Fail,                  &WidgetAlive,  &WidgetType,  &WidgetIs,     &WidgetName,
         &WidgetParent,         &WidgetShown,           &WidgetVisible, &WidgetRect, &WidgetScale,  &WidgetAlpha,
         &FunctionAlive,        &FunctionCall,          &FunctionDrop,  &ObjectType, &ObjectNew,   &ObjectOf,
-        &ObjectSelf,           &ObjectAlive,           &ObjectHold,    &ObjectRelease,
+        &ObjectSelf,           &ObjectAlive,           &ObjectHold,    &ObjectRelease, &FunctionIs, &FunctionForward,
     };
 
     inline bool Has(const std::string& name)

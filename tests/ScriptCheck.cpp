@@ -33,6 +33,8 @@ namespace
     };
 
     ScriptFunction g_kept;
+    ScriptFunction g_heard;         // what Check_Hear keeps, for Is and Forward
+    std::vector<Value> g_got;       // what the function forwarded to was given
     Widget         g_widget;
     int            g_ran = 0;
     std::string    g_ranAs;
@@ -72,7 +74,38 @@ int main()
     fake::Publish(WXL_SCRIPT_API_NAME, WXL_SCRIPT_API_VERSION, &older);
     CHECK(Code(ui->AddFunction("Check_Older", [](ScriptCall& call) { return call.Return(); })) == Error::Unsupported);
     fake::g_services.pop_back();
-    fs::Publish();
+
+    // A core published before FunctionIs and FunctionForward: everything else is served, the query says so, Is and
+    // Forward answer false and neither member is read.
+    static WXL_ScriptApi table = fs::g_api;
+    table.structSize           = offsetof(WXL_ScriptApi, FunctionIs);
+    table.FunctionIs           = [](WXL_KeptFunction, WXL_ScriptCall*, int) -> int {
+        std::printf("FAIL FunctionIs of a table that ends before it was called\n");
+        ++g_failures;
+        return 1;
+    };
+    table.FunctionForward = [](WXL_KeptFunction, const WXL_ScriptValue*, uint32_t, WXL_ScriptCall*, int) -> int {
+        std::printf("FAIL FunctionForward of a table that ends before it was called\n");
+        ++g_failures;
+        return 1;
+    };
+    fake::Publish(WXL_SCRIPT_API_NAME, WXL_SCRIPT_API_VERSION, &table);
+    CHECK(ui->AddFunction("Check_Hear", [](ScriptCall& call) {
+        g_heard = call.Function(1);
+        return call.Return(g_heard.Alive(), g_heard.Is(call, 1), g_heard.Forward(call, 1), g_heard.Call(1));
+    }));
+    CHECK(!ScriptFunction::CanForward());
+    {
+        std::vector<Value> answered;
+        g_ran = 0;
+        CHECK(fs::Run("Check_Hear", { Fn("before") }, &answered) && answered.size() == 4 && answered[0].number == 1 &&
+              answered[1].number == 0 && answered[2].number == 0 && answered[3].number == 1 && g_ran == 1);
+        g_heard.Drop();
+        g_ran = 0;
+    }
+    // The same table, whole from here on.
+    table                 = fs::g_api;
+    CHECK(ScriptFunction::CanForward());
 
     // ---- 600 functions, and one replaced ------------------------------------------------------------------------
     for (int i = 0; i < 600; ++i)
@@ -82,9 +115,9 @@ int main()
     }
     std::vector<Value> results;
     CHECK(fs::Run("Check_Many599", { fake::ui::Number(41) }, &results) && results.size() == 1 && results[0].number == 42);
-    CHECK(fs::g_added.size() == 600);
+    CHECK(fs::g_added.size() == 601); // and Check_Hear
     CHECK(ui->AddFunction("Check_Many0", [](ScriptCall& call) { return call.Return("replaced"); }));
-    CHECK(fs::g_added.size() == 600);
+    CHECK(fs::g_added.size() == 601); // and Check_Hear
     CHECK(fs::Run("Check_Many0", {}, &results) && results.size() == 1 && results[0].text == "replaced");
     CHECK(Code(ui->AddFunction("", [](ScriptCall& call) { return call.Return(); })) == Error::InvalidArgument);
 
@@ -222,6 +255,96 @@ int main()
     g_ran = 0;
     CHECK(!g_kept && !g_kept.Call() && g_ran == 0);
     g_kept.Drop();
+
+    // ---- Is and Forward ----------------------------------------------------------------------------------------
+    const auto noting = [](const char* name, const std::string& taint = "", bool raises = false) {
+        return fs::FunctionValue(
+            name,
+            [raises](const std::vector<Value>& args) {
+                ++g_ran;
+                g_ranAs = fs::g_taint;
+                g_got   = args;
+                return !raises;
+            },
+            taint);
+    };
+    CHECK(ui->AddFunction("Check_Is", [](ScriptCall& call) {
+        return call.Return(g_heard.Is(call, 1), g_heard.Is(call, 2), g_heard.Is(call, 0), g_heard.Is(call, 9), call.Secure());
+    }));
+    // Check_Tell(word, ...): the function kept hears nil, then what follows the word, twice; the call is as it was.
+    CHECK(ui->AddFunction("Check_Tell", [](ScriptCall& call) {
+        const int  before = call.Count();
+        const bool once   = g_heard.Forward(call, 2, nullptr);
+        const bool twice  = g_heard.Forward(call, 2, "again", 7);
+        return call.Return(once, twice, call.Count() == before, std::string(call.Text(1)), g_heard.Forward(call, 0),
+                           g_heard.Forward(call, -3));
+    }));
+    CHECK(ui->AddFunction("Check_Past", [](ScriptCall& call) { return call.Return(g_heard.Forward(call, call.Count() + 1, 5)); }));
+    {
+        // The same function, another closure of the same code, a callable table, another table that holds the same.
+        const Value one = noting("one"), other = noting("one");
+        const Value box = fs::Callable("box", [](const std::vector<Value>& args) {
+            ++g_ran;
+            g_got = args;
+            return true;
+        });
+        Value twin    = box;
+        twin.identity = box.identity + 1000;
+        CHECK(!g_heard.Is(ScriptCall(detail::ScriptApi(), nullptr), 1)); // an empty function is nothing
+        CHECK(fs::Run("Check_Hear", { one }, &results) && results[0].number == 1 && results[1].number == 1);
+        CHECK(fs::Run("Check_Is", { one, other }, &results) && results[0].number == 1 && results[1].number == 0 &&
+              results[2].number == 0 && results[3].number == 0);
+        CHECK(fs::Run("Check_Is", { box, fake::ui::Table() }, &results) && results[0].number == 0 && results[1].number == 0);
+        // Compared by an addon's code and by the client's own: the answer is the same, and so is the caller.
+        CHECK(fs::Run("Check_Is", { other, one }, &results, "Addon") && results[1].number == 1 && results[4].number == 0);
+        CHECK(fs::g_taint.empty());
+        // A table without `__call` is not kept; one with it is, and is itself only.
+        g_heard.Drop();
+        CHECK(fs::Run("Check_Hear", { fake::ui::Table() }, &results) && results[0].number == 0 && !g_heard);
+        CHECK(fs::Run("Check_Hear", { box }, &results) && results[0].number == 1 && results[1].number == 1);
+        CHECK(fs::Run("Check_Is", { box, twin }, &results) && results[0].number == 1 && results[1].number == 0);
+        g_ran = 0;
+        CHECK(fs::Run("Check_Tell", { fake::ui::String("word"), fake::ui::Number(1) }, &results) && g_ran == 2 &&
+              g_got.size() == 3 && g_got[2].number == 1);
+
+        // 0, 1 and 20 arguments, nil in the middle and at the end, a table that arrives as the same table.
+        CHECK(fs::Run("Check_Hear", { one }));
+        g_ran = 0;
+        CHECK(fs::Run("Check_Tell", { fake::ui::String("word") }, &results) && results.size() == 6);
+        CHECK(results[0].number == 1 && results[1].number == 1 && results[2].number == 1 && results[3].text == "word" &&
+              results[4].number == 0 && results[5].number == 0 && g_ran == 2);
+        CHECK(g_got.size() == 2 && g_got[0].text == "again" && g_got[1].number == 7);
+        std::vector<Value> many = { fake::ui::String("word"), fake::ui::Number(1), fake::ui::Nil(), box, fake::ui::Nil() };
+        CHECK(fs::Run("Check_Tell", many, &results) && g_got.size() == 6 && g_got[2].number == 1 && g_got[3].type == 0 &&
+              g_got[4].type == 5 && g_got[4].identity == box.identity && g_got[5].type == 0);
+        many.assign(21, fake::ui::Number(4));
+        many[0] = fake::ui::String("word");
+        CHECK(fs::Run("Check_Tell", many, &results) && g_got.size() == 22 && g_got[21].number == 4);
+        // Past the last argument: none is passed, and the function is called.
+        g_ran = 0;
+        CHECK(fs::Run("Check_Past", { fake::ui::Number(1), fake::ui::Number(2) }, &results) && results[0].number == 1 &&
+              g_ran == 1 && g_got.size() == 1 && g_got[0].number == 5);
+
+        // A value an addon made, in a call of the client's own code: the function runs as that addon's, and the
+        // caller is as before. One kept with a security of its own runs under it whatever the arguments are.
+        CHECK(fs::Run("Check_Tell", { fake::ui::String("word"), fake::ui::String("tainted:Their") }, &results));
+        CHECK(g_ranAs == "Their" && fs::g_taint.empty());
+        CHECK(fs::Run("Check_Hear", { noting("theirs", "Addon") }));
+        CHECK(fs::Run("Check_Tell", { fake::ui::String("word"), fake::ui::String("tainted:Their") }, &results));
+        CHECK(g_ranAs == "Addon" && fs::g_taint.empty());
+        // One that raises between two that do not: the error goes to the error handler, each call has its answer.
+        CHECK(fs::Run("Check_Hear", { noting("raises", "", true) }));
+        const uint32_t raised = fs::g_errors;
+        CHECK(fs::Run("Check_Tell", { fake::ui::String("word") }, &results) && results[0].number == 0 && results[1].number == 0 &&
+              fs::g_errors == raised + 2);
+        // Dropped, and across a reload: nothing is called.
+        CHECK(fs::Run("Check_Hear", { one }));
+        fs::Reload();
+        g_ran = 0;
+        CHECK(fs::Run("Check_Tell", { fake::ui::String("word") }, &results) && results[0].number == 0 && g_ran == 0);
+        CHECK(fs::Run("Check_Is", { one, one }, &results) && results[0].number == 0);
+        g_heard.Drop();
+    }
 
     // ---- objects: a type with methods, an object held, given to scripts, collected, ended by a reload ----------
     struct Timer

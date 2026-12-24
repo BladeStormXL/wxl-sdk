@@ -113,8 +113,11 @@ typedef struct WXL_ScriptApi
     const char*(__cdecl* Text)(WXL_ScriptCall* call, int index, uint32_t* size);
     /// The widget an argument is; 0 for anything else.
     WXL_Widget(__cdecl* Widget)(WXL_ScriptCall* call, int index);
-    /// Keeps the script function an argument is, for the calling extension, until FunctionDrop; 0 for anything else.
-    /// Each call answers a new one; there is no limit on their number.
+    /// Keeps the value an argument is, for the calling extension, until FunctionDrop: a script function, or a table
+    /// or a userdata whose metatable has a `__call` that is a function; 0 for anything else. The metatable is read
+    /// raw, one hidden behind `__metatable` too, and only now: a `__call` that is gone when the value is called is
+    /// a script error of that call, as any other. The search leaves the security of the caller as it found it. Each
+    /// call answers a new one; there is no limit on their number.
     WXL_KeptFunction(__cdecl* Function)(WXL_ScriptCall* call, int index);
     /// Nonzero while the script code that called is the client's own; 0 when it is an addon's, or was reached from
     /// one.
@@ -209,6 +212,29 @@ typedef struct WXL_ScriptApi
     int(__cdecl* ObjectHold)(WXL_Object object);
     /// Lets go of one hold. Without a hold left, the object ends when no script holds it any more.
     void(__cdecl* ObjectRelease)(WXL_Object object);
+
+    // ---- kept functions and the arguments of a call -------------------------------------------------------------
+    // These members came after the objects: read `structSize` before them.
+
+    /// Nonzero when the argument is the very value the function keeps: the same function, the same callable table.
+    /// Two closures of one piece of code are two functions, and a table equal to another is another. The security
+    /// of the caller is left as it was, whoever made either value. 0 for a function that is dropped or whose
+    /// interface was reloaded, and for an index that names no argument.
+    int(__cdecl* FunctionIs)(WXL_KeptFunction function, WXL_ScriptCall* call, int index);
+    /// FunctionCall, with the arguments of `call` from `first` on passed after the `count` values, as they are: of
+    /// any type, the same tables and functions. `first` counts from 1; one past the last argument passes none, and
+    /// the function is called all the same. The security is FunctionCall's: a function kept with an addon's
+    /// security runs as that addon's whatever the arguments are; one kept from the client's own code runs with the
+    /// security in place at the call, and as an addon's when an argument is that addon's. The copies change neither
+    /// each other's security nor the caller's, which is put back when the call returns, after an error too. The
+    /// arguments of `call` stay as they were: it may be called again on the same call. A call made by a coroutine
+    /// is served too: the function runs on the interface in place, not in the coroutine. 0, with nothing called,
+    /// for a `first` below 1, a call of another script context, and more arguments than the script stack takes
+    /// (about 2000 in a 32-bit client); 0 also when the function raised. A function that reloads the interface
+    /// ends the call it was forwarded from: Count then answers 0, every read answers empty, FunctionIs and
+    /// FunctionForward answer 0, and what the call returns is dropped.
+    int(__cdecl* FunctionForward)(WXL_KeptFunction function, const WXL_ScriptValue* values, uint32_t count,
+                                  WXL_ScriptCall* call, int first);
 } WXL_ScriptApi;
 
 #ifdef __cplusplus

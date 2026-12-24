@@ -31,6 +31,7 @@ namespace fake::ui
         uint64_t           widget   = 0; // a table that is a widget: its handle (FakeScript.hpp)
         uint64_t           object   = 0; // a userdata that is a script object: its number (FakeScript.hpp)
         int                function = 0; // a function: its number (FakeScript.hpp)
+        uint64_t           identity = 0; // a table a script holds as one value, when a test tells two apart (FakeScript.hpp)
     };
 
     inline Value Nil() { return {}; }
