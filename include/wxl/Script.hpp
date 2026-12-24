@@ -283,6 +283,7 @@ namespace wxl
         /// security in place at the call, and the caller's is put back afterwards. True when it returned; false for an
         /// empty function, and when it raised a script error, which goes where the client sends script errors. The
         /// function may do anything, a reload and the drop of this very object included: it then runs to its end.
+        /// False, with nothing called, for more values than the script stack takes (about 2000 in a 32-bit client).
         template <detail::ScriptValue... A>
         bool Call(const A&... values) const
         {
@@ -295,8 +296,9 @@ namespace wxl
             }
         }
 
-        /// Whether this core serves Is and Forward. On a core published before them the rest of this class works, Is
-        /// answers false and Forward answers false without calling: ask once at start, and keep another way for then.
+        /// Whether this core serves Is and Forward. On a core published before them, and on a client that keeps no
+        /// script function, Is answers false and Forward answers false without calling: ask once at start, and keep
+        /// another way for then.
         static bool CanForward() { return detail::ScriptForwards(detail::ScriptApi()); }
 
         /// Whether argument `index` of `call` is the very value kept: the same function, the same callable table.
@@ -337,7 +339,10 @@ namespace wxl
 
     /// One call of a function added with Interface::AddFunction: its arguments, numbered from 1, and its result.
     /// A value of another type than the one asked reads as empty: 0, false, no text, an empty widget or function.
-    /// Valid until the function returns.
+    /// Valid until the function returns, and it answers only while its function is the one that runs, innermost: used
+    /// from another added function that was reached from it, it reads as a call without arguments and its Return and
+    /// Fail are dropped. Return with more values than the script stack takes (about 2000 in a 32-bit client) is a
+    /// script error of the call.
     class ScriptCall
     {
     public:

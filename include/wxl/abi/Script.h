@@ -43,7 +43,10 @@ typedef uint64_t WXL_Widget;
 typedef uint64_t WXL_KeptFunction;
 
 /// One call of a function added with AddFunction: valid until the function returns. The core's own record of the
-/// call follows these members.
+/// call follows these members. Only the call of the function that runs now, innermost, answers: a call kept and used
+/// from another added function that was reached from it (through a kept function it called) reads as a call without
+/// arguments, FunctionIs and FunctionForward answer 0 on it, and its Return and Fail are dropped; it answers again
+/// once that other function has returned.
 typedef struct WXL_ScriptCall
 {
     uint32_t structSize;
@@ -129,7 +132,8 @@ typedef struct WXL_ScriptApi
 
     /// The call answers `count` values, copied now. The last Return or Fail of a call is the one that counts; a call
     /// with neither answers nothing. A widget that no longer answers, and a value of an unknown type, are passed as
-    /// nil.
+    /// nil. More values than the script stack takes (about 2000 in a 32-bit client) are a script error of the call,
+    /// raised once the function has returned.
     void(__cdecl* Return)(WXL_ScriptCall* call, const WXL_ScriptValue* values, uint32_t count);
     /// The call ends in a script error, with `text` (copied now) after the place of the script that called.
     void(__cdecl* Fail)(WXL_ScriptCall* call, const char* text);
@@ -171,7 +175,8 @@ typedef struct WXL_ScriptApi
     /// any script, as an addon's when an addon's code led to the call. The security of the caller is put back when
     /// the call returns, after an error too. A script error in it goes where the client sends script errors, and the
     /// answer is 0; nonzero when the function returned. It may run anything: a reload, the drop of this very function,
-    /// the end of any widget.
+    /// the end of any widget. With more values than the script stack takes (about 2000 in a 32-bit client) the
+    /// function is not called and the answer is 0.
     int(__cdecl* FunctionCall)(WXL_KeptFunction function, const WXL_ScriptValue* values, uint32_t count);
     /// Lets go of the function. One that is running goes on to its end. A value that is not a kept function of the
     /// caller does nothing.
@@ -229,8 +234,8 @@ typedef struct WXL_ScriptApi
     /// each other's security nor the caller's, which is put back when the call returns, after an error too. The
     /// arguments of `call` stay as they were: it may be called again on the same call. A call made by a coroutine
     /// is served too: the function runs on the interface in place, not in the coroutine. 0, with nothing called,
-    /// for a `first` below 1, a call of another script context, and more arguments than the script stack takes
-    /// (about 2000 in a 32-bit client); 0 also when the function raised. A function that reloads the interface
+    /// for a `first` below 1, a call of another script context, and more values and arguments together than the
+    /// script stack takes (about 2000 in a 32-bit client); 0 also when the function raised. A function that reloads the interface
     /// ends the call it was forwarded from: Count then answers 0, every read answers empty, FunctionIs and
     /// FunctionForward answer 0, and what the call returns is dropped.
     int(__cdecl* FunctionForward)(WXL_KeptFunction function, const WXL_ScriptValue* values, uint32_t count,
