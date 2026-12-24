@@ -92,7 +92,10 @@ class ScriptExample : public Extension
         }
         // WxlScript_Sum(...): the sum of its numbers; a script error for anything else, raised once the function
         // has returned and its objects are gone.
-        ui->AddFunction("WxlScript_Sum", [](ScriptCall& call) {
+        const auto add = [](const char* name, auto f) {
+            if (auto taken = ui->AddFunction(name, f); !taken) Log::Warn("{} is not added: {}", name, taken.Message());
+        };
+        add("WxlScript_Sum", [](ScriptCall& call) {
             const Counted counted;
             std::string   seen;
             double        sum = 0;
@@ -110,20 +113,21 @@ class ScriptExample : public Extension
             return call.Return(sum);
         });
         // WxlScript_Later(function): keeps the function and calls it once, at the next frame.
-        ui->AddFunction("WxlScript_Later", [](ScriptCall& call) {
+        add("WxlScript_Later", [](ScriptCall& call) {
             later = call.Function(1);
             if (!later) return call.Fail("a function is expected");
             Step("later: a function kept, given by {}", call.Secure() ? "the client's own code" : "an addon");
             return call.Return();
         });
         // WxlScript_Watch(widget): follows the widget until it is gone.
-        ui->AddFunction("WxlScript_Watch", [](ScriptCall& call) {
+        add("WxlScript_Watch", [](ScriptCall& call) {
             watched = call.Widget(1);
             if (!watched) return call.Fail("a widget is expected");
             Step("watch: {} followed", watched.Name());
             return call.Return(true);
         });
-        ui->AddScript("wxl-script", kTour, Interface::Glue | Interface::Game, Interface::AfterLoad);
+        if (auto run = ui->AddScript("wxl-script", kTour, Interface::Glue | Interface::Game, Interface::AfterLoad); !run)
+            Log::Warn("no script: {}", run.Message());
         Step("start: four functions added");
     }
 
