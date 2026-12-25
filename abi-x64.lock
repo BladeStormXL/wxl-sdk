@@ -3195,7 +3195,7 @@ struct WXL_ModelFileData size=40 align=4
   8 | uint32_t lodCount
   12 | uint32_t modelResourcesId
   16 | float[6] geoBox
-struct WXL_NetApi size=48 align=8
+struct WXL_NetApi size=56 align=8
   0 | uint32_t structSize
   4 | uint32_t apiVersion
   8 | uint32_t (*)(void) __attribute__((cdecl)) FirstOpcode
@@ -3203,6 +3203,7 @@ struct WXL_NetApi size=48 align=8
   24 | int (*)(uint32_t) __attribute__((cdecl)) ClearHandler
   32 | int (*)(void) __attribute__((cdecl)) Connected
   40 | int (*)(uint32_t, const void *, uint32_t) __attribute__((cdecl)) Send
+  48 | int (*)(WXL_NetCreateHandler, void *) __attribute__((cdecl)) SetCharacterCreate
 struct WXL_ObjectsApi size=40 align=8
   0 | uint32_t structSize
   4 | uint32_t apiVersion
