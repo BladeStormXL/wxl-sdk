@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// The wxl.net service: server messages past the client's handler table, and client messages of any opcode.
+// The wxl.net service: server messages past the client's handler table, client messages of any opcode, and the moment
+// before the client asks for a new character.
 
 #ifndef WXL_NET_API_H
 #define WXL_NET_API_H
@@ -20,6 +21,9 @@ extern "C" {
 /// main thread, inside the client's message dispatch; `timeReceived` is the client's receive time stamp.
 typedef void(__cdecl* WXL_NetHandler)(void* user, uint32_t opcode, uint32_t timeReceived, const uint8_t* data,
                                       uint32_t size);
+
+/// The client is about to ask its server for a new character. Runs on the main thread.
+typedef void(__cdecl* WXL_NetCreateHandler)(void* user);
 
 typedef struct WXL_NetApi
 {
@@ -47,6 +51,17 @@ typedef struct WXL_NetApi
     /// over 0x7FFB bytes, the most a size on two bytes can say with the opcode), WXL_E_NOT_FOUND (no
     /// world server connection).
     int(__cdecl* Send)(uint32_t opcode, const void* data, uint32_t size);
+
+    // This member came after the others: read `structSize` before it.
+
+    /// Calls `handler` each time the client is about to ask the server for a new character, on the main thread, before
+    /// the client builds and sends its own message (CMSG_CHAR_CREATE): what `handler` sends goes first. It says that
+    /// the request is made, not that it leaves: the client gives up right after when it is not connected, so Connected
+    /// may answer 0 in `handler`. Every extension may have one, called in the order they first asked; again: replaces
+    /// the caller's own, in its place; null: gives it back. Taken back when the extension is disabled or unloaded. A
+    /// fault or an exception in one disables its extension alone: the others are still called, and the client goes on.
+    /// WXL_OK, or WXL_E_NOT_FOUND for a null `handler` when the caller has none.
+    int(__cdecl* SetCharacterCreate)(WXL_NetCreateHandler handler, void* user);
 } WXL_NetApi;
 
 #ifdef __cplusplus
