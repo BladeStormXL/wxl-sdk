@@ -27,15 +27,23 @@ extern "C" {
 #define WXL_XML_BLOCK     1u
 
 /// When a word runs.
+/// BASE: once for each level that says it, the templates first, then the element, as soon as the client has read
+/// what every region reads of the level: its name, its size, its anchors, parentKey and its animations. What the
+/// class of the widget reads of it is not read yet: whether a frame is hidden, its strata, its layers and the
+/// regions in them, its scripts. So a region made in the same level, and its OnLoad, find what a word at BASE wrote
+/// on the frame. This is the moment for a word that writes fields, and the one a declaration has when it names
+/// none. Frames, textures and font strings have it; for an animation group and an animation BASE is AFTER. A 32-bit
+/// core has no word at all for a title region, which that client reads in a function of its own.
 /// AFTER: once for each level that says it, the templates first, then the element. Everything the client reads of
 /// the level is read, the part of the widget's class included.
 /// WHOLE: once for the widget, with what the last level that said it said. Every level is read; the OnLoad of the
 /// widget has not run.
 /// DONE: once for each level that says it, when the outermost element being made is made: everything inside it
 /// exists and the OnLoad scripts have run. A level whose widget is gone by then is dropped.
-#define WXL_XML_AFTER 0u
-#define WXL_XML_WHOLE 1u
-#define WXL_XML_DONE  2u
+#define WXL_XML_BASE  0u
+#define WXL_XML_AFTER 1u
+#define WXL_XML_WHOLE 2u
+#define WXL_XML_DONE  3u
 
 /// The word is one the client reads itself: the client still reads it, and the word runs as well. Without this flag
 /// such a word is refused.
@@ -56,6 +64,13 @@ extern "C" {
 #define WXL_XML_MIXIN_KEEP 1u
 /// Append: a value the array already holds (the same widget, an equal number or text) is not added again.
 #define WXL_XML_APPEND_ONCE 1u
+/// CallMethod: the method of the widget's type is called, even when a field of the widget has its name.
+#define WXL_XML_CALL_OF_TYPE 1u
+
+/// A `type` of WXL_ScriptValue that only this table takes: the global a path leads to. `bytes` and `size` are the
+/// path: "A" is the global A, "A.B.C" its field B's field C, nil as soon as a step is no table. Where the call
+/// takes a `scope`, the first name of the path is looked for there before the globals.
+#define WXL_XML_GLOBAL 110
 
 /// An element of an interface file, with its attributes and children; null is none. Read only, and good during the
 /// call of the word it was given to: never kept.
@@ -91,7 +106,7 @@ typedef struct WXL_XmlWord
     /// of child elements separated by '/' ("Anchors/Anchor"). The word then runs once for each such child.
     const char* path;
     const char* name;  ///< the attribute, or the element name of the block; compared without case
-    uint32_t    when;  ///< WXL_XML_AFTER, WXL_XML_WHOLE or WXL_XML_DONE
+    uint32_t    when;  ///< WXL_XML_BASE, WXL_XML_AFTER, WXL_XML_WHOLE or WXL_XML_DONE
     uint32_t    flags; ///< WXL_XML_TAKES_OVER, WXL_XML_EARLY
     /// The names of words that run before this one in the same moment, whoever declared them; may be null. A name
     /// nobody declared is one line in the log and is ignored.
@@ -136,41 +151,54 @@ typedef struct WXL_XmlApi
     // ---- what a word does on a widget ---------------------------------------------------------------------------
     // Through the call, and only while its function runs: on a call that is over each answers 0. `widget` is any
     // widget that answers, the call's own or another. Fields are read and written raw: no metamethod runs, and no
-    // script error is raised. A key or a value is a WXL_ScriptValue that is nil, a boolean, a number, a string or a
-    // widget; a table or an object is nil.
+    // script error is raised. A key or a value is a WXL_ScriptValue that is nil, a boolean, a number, a string, a
+    // widget or a WXL_XML_GLOBAL; a table or an object is nil.
+    //
+    // A `scope` (may be null) is one or more names of global tables, separated by ','. The first of them that is a
+    // table is the scope: the first name of a path is looked for in it, and in the tables its `__index` chain leads
+    // to, before the globals.
     //
     // Security. The function runs with the security of the level that said the word, kept from the time the level
     // was read: that of the template when the level is a template's, else the one in place then, a calling script's
     // included. It is the same at WHOLE and at DONE, which run later. What the function writes takes that security;
     // once it has read a value an addon wrote, what it writes afterwards in this call is that addon's. The security
     // in place before the call is put back after it. One case differs, as for the client's own reading of the
-    // element: at AFTER on the element itself, when a script made the element, a read of an addon's value leaves
-    // the rest of that script the addon's.
+    // element: at BASE and AFTER on the element itself, when a script made the element, a read of an addon's value
+    // leaves the rest of that script the addon's.
 
     /// Nonzero while the code the function runs as is the client's own.
     int(__cdecl* Secure)(WXL_XmlCall* call);
-    /// widget[key] = value. A nil key is refused. Nonzero when written.
-    int(__cdecl* SetField)(WXL_XmlCall* call, WXL_Widget widget, const WXL_ScriptValue* key, const WXL_ScriptValue* value);
-    /// widget[key] = the global `path` leads to: "A" is the global A, "A.B.C" its field B's field C, nil as soon as
-    /// a step is no table. With `scope` (may be null), the first name is looked for in the global table of that
-    /// name before the globals, and in the tables its `__index` chain leads to. Nonzero when written, nil included.
-    int(__cdecl* SetFieldGlobal)(WXL_XmlCall* call, WXL_Widget widget, const WXL_ScriptValue* key, const char* path,
-                                 const char* scope);
-    /// Copies every field of the table `path` leads to (as SetFieldGlobal finds it) into the widget, over the fields
-    /// it has, or beside them with WXL_XML_MIXIN_KEEP. How many were written; -1 when the path leads to no table.
+    /// widget[key] = value. A key that is nil, a global that is nil included, is refused. Nonzero when written.
+    int(__cdecl* SetField)(WXL_XmlCall* call, WXL_Widget widget, const WXL_ScriptValue* key, const WXL_ScriptValue* value,
+                           const char* scope);
+    /// Copies every field of the table `path` leads to (as a WXL_XML_GLOBAL finds it) into the widget, over the
+    /// fields it has, or beside them with WXL_XML_MIXIN_KEEP. How many were written; -1 when the path leads to no
+    /// table.
     int(__cdecl* Mixin)(WXL_XmlCall* call, WXL_Widget widget, const char* path, const char* scope, uint32_t flags);
     /// Adds `value` at the end of the array widget[field], made when the field holds no table. 1 when added, 0 when
-    /// it was there already (WXL_XML_APPEND_ONCE), -1 when refused.
+    /// it was there already (WXL_XML_APPEND_ONCE), -1 when refused. A global is read without a scope.
     int(__cdecl* Append)(WXL_XmlCall* call, WXL_Widget widget, const char* field, const WXL_ScriptValue* value,
                          uint32_t flags);
     /// The widget that widget[key] is; 0 for anything else.
     WXL_Widget(__cdecl* FieldWidget)(WXL_XmlCall* call, WXL_Widget widget, const char* key);
     /// Calls widget:method(values...). The method is the field of that name of the widget when it has one, else the
-    /// method of its type; a field an addon wrote runs as that addon's code. Its results are dropped. A script error
-    /// in it goes where the client sends script errors, and the answer is 0; 0 also when there is no such function;
-    /// nonzero when it returned. The method may run anything, the end of any widget included.
+    /// method of its type; with WXL_XML_CALL_OF_TYPE, the method of its type in every case. A function an addon
+    /// wrote, on the widget or in the place of the type's own, runs as that addon's code. Its results are dropped. A
+    /// script error in it goes where the client sends script errors, and the answer is 0; 0 also when there is no
+    /// such function; nonzero when it returned. The method may run anything, the end of any widget included. A
+    /// global among the values is read without a scope.
     int(__cdecl* CallMethod)(WXL_XmlCall* call, WXL_Widget widget, const char* method, const WXL_ScriptValue* values,
-                             uint32_t count);
+                             uint32_t count, uint32_t flags);
+    /// One more level for the widget of the call: the template `name`, one name, for a template the client was not
+    /// given (the second name of an `inherits` it reads one name of). Only in a call at BASE or AFTER, and only for
+    /// a texture, a font string, an animation group or an animation: a frame reads every name itself. The words the
+    /// template says run before this returns, the ones of the templates it inherits first, each with the security
+    /// of its template; a word at WHOLE it says holds only when no level said it before, and one at DONE waits as
+    /// any other. 1, or 0: another moment or kind of widget, no such template, or one that is being read.
+    ///
+    /// A 64-bit core has the client read the level as well, as if the element inherited it. A 32-bit core runs the
+    /// words and nothing else: the client reads nothing of that template.
+    int(__cdecl* Template)(WXL_XmlCall* call, const char* name);
 } WXL_XmlApi;
 
 #ifdef __cplusplus

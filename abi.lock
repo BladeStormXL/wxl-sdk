@@ -252,20 +252,23 @@ define WXL_SETTING_KIND_TEXT 3
 define WXL_SOUND_API_NAME "wxl.sound"
 define WXL_SOUND_API_VERSION 1
 define WXL_STORAGE_API_VERSION 1
-define WXL_XML_AFTER 0u
+define WXL_XML_AFTER 1u
 define WXL_XML_API_NAME "wxl.xml"
 define WXL_XML_API_VERSION 1
 define WXL_XML_APPEND_ONCE 1u
 define WXL_XML_ATTRIBUTE 0u
+define WXL_XML_BASE 0u
 define WXL_XML_BLOCK 1u
 define WXL_XML_CALL_LAST 1u
-define WXL_XML_DONE 2u
+define WXL_XML_CALL_OF_TYPE 1u
+define WXL_XML_DONE 3u
 define WXL_XML_EARLY 2u
+define WXL_XML_GLOBAL 110
 define WXL_XML_HANDLED 0
 define WXL_XML_MAX_NAME 127
 define WXL_XML_MIXIN_KEEP 1u
 define WXL_XML_TAKES_OVER 1u
-define WXL_XML_WHOLE 1u
+define WXL_XML_WHOLE 2u
 event 0 OnFrame FrameArgs
 event 1 OnEndScene EndSceneArgs
 event 2 OnDeviceLost DeviceResetArgs
@@ -3413,12 +3416,12 @@ struct WXL_XmlApi size=68 align=4
   32 | WXL_XmlNode (*)(WXL_XmlNode) __attribute__((cdecl)) NodeFirstChild
   36 | WXL_XmlNode (*)(WXL_XmlNode) __attribute__((cdecl)) NodeNext
   40 | int (*)(WXL_XmlCall *) __attribute__((cdecl)) Secure
-  44 | int (*)(WXL_XmlCall *, WXL_Widget, const WXL_ScriptValue *, const WXL_ScriptValue *) __attribute__((cdecl)) SetField
-  48 | int (*)(WXL_XmlCall *, WXL_Widget, const WXL_ScriptValue *, const char *, const char *) __attribute__((cdecl)) SetFieldGlobal
-  52 | int (*)(WXL_XmlCall *, WXL_Widget, const char *, const char *, uint32_t) __attribute__((cdecl)) Mixin
-  56 | int (*)(WXL_XmlCall *, WXL_Widget, const char *, const WXL_ScriptValue *, uint32_t) __attribute__((cdecl)) Append
-  60 | WXL_Widget (*)(WXL_XmlCall *, WXL_Widget, const char *) __attribute__((cdecl)) FieldWidget
-  64 | int (*)(WXL_XmlCall *, WXL_Widget, const char *, const WXL_ScriptValue *, uint32_t) __attribute__((cdecl)) CallMethod
+  44 | int (*)(WXL_XmlCall *, WXL_Widget, const WXL_ScriptValue *, const WXL_ScriptValue *, const char *) __attribute__((cdecl)) SetField
+  48 | int (*)(WXL_XmlCall *, WXL_Widget, const char *, const char *, uint32_t) __attribute__((cdecl)) Mixin
+  52 | int (*)(WXL_XmlCall *, WXL_Widget, const char *, const WXL_ScriptValue *, uint32_t) __attribute__((cdecl)) Append
+  56 | WXL_Widget (*)(WXL_XmlCall *, WXL_Widget, const char *) __attribute__((cdecl)) FieldWidget
+  60 | int (*)(WXL_XmlCall *, WXL_Widget, const char *, const WXL_ScriptValue *, uint32_t, uint32_t) __attribute__((cdecl)) CallMethod
+  64 | int (*)(WXL_XmlCall *, const char *) __attribute__((cdecl)) Template
 struct WXL_XmlCall size=32 align=8
   0 | uint32_t structSize
   4 | uint32_t flags

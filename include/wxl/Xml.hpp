@@ -20,11 +20,15 @@
 
 namespace wxl
 {
-    /// When a word runs. After: once for each level that says it, templates first, once everything the client reads
-    /// of the level is read. Whole: once for the widget, with the last value said, before its OnLoad. Done: once for
-    /// each level, when the outermost element being made is made and the OnLoad scripts have run.
+    /// When a word runs. Base, the default: once for each level that says it, templates first, as soon as the client
+    /// has read what every region reads of it (size, anchors, parentKey, animations) and before what the widget's
+    /// class reads (layers and their regions, scripts): the moment to write fields, which the regions of the same
+    /// level then find. For an animation group and an animation Base is After. After: the same, once everything the
+    /// client reads of the level is read. Whole: once for the widget, with the last value said, before its OnLoad.
+    /// Done: once for each level, when the outermost element being made is made and the OnLoad scripts have run.
     enum class When : uint32_t
     {
+        Base  = WXL_XML_BASE,
         After = WXL_XML_AFTER,
         Whole = WXL_XML_WHOLE,
         Done  = WXL_XML_DONE,
@@ -46,6 +50,34 @@ namespace wxl
     struct Early
     {
     };
+
+    /// A key or a value of XmlCall::Set, a value of Append and Call: the global the path leads to ("A", "A.B.C"), nil
+    /// as soon as a step is no table. The text is read during the call it is given to.
+    struct Global
+    {
+        std::string_view path;
+        explicit constexpr Global(std::string_view where) : path(where) {}
+    };
+
+    namespace detail
+    {
+        template <class T>
+        concept XmlValue = ScriptValue<T> || std::is_same_v<T, Global>;
+
+        template <XmlValue T>
+        WXL_ScriptValue ToXmlValue(const T& value)
+        {
+            if constexpr (std::is_same_v<T, Global>)
+            {
+                WXL_ScriptValue out{};
+                out.type  = WXL_XML_GLOBAL;
+                out.bytes = value.path.data();
+                out.size  = static_cast<uint32_t>(value.path.size());
+                return out;
+            }
+            else return ToScriptValue(value);
+        }
+    }
 
     /// An element of an interface file. Read only, and good during the call of the word it was given to.
     class XmlNode
@@ -127,7 +159,7 @@ namespace wxl
     /// returns. Fields are read and written raw, and nothing here raises a script error.
     ///
     /// The function runs with the security of the level that said the word (its template's, else the one in place
-    /// when the level was read), also at Whole and Done. What it writes takes that security, and an addon's once it
+    /// when the level was read), at every moment. What it writes takes that security, and an addon's once it
     /// has read a value an addon wrote.
     class XmlCall
     {
@@ -152,34 +184,27 @@ namespace wxl
         /// Whether the code the function runs as is the client's own.
         bool Secure() const { return m_api->Secure(m_call) != 0; }
 
-        /// widget[key] = value: a number, a boolean, a text, nullptr or a Widget. The key is a text, a number or a
-        /// boolean.
-        template <detail::ScriptValue K, detail::ScriptValue V>
-        bool Set(const Widget& widget, const K& key, const V& value)
+        /// widget[key] = value: a number, a boolean, a text, nullptr, a Widget or a Global. The key is a text, a
+        /// number, a boolean or a Global. `scope` names one or more global tables, separated by ',': the first that
+        /// is a table is where the first name of a Global is looked for, along its `__index`, before the globals.
+        template <detail::XmlValue K, detail::XmlValue V>
+        bool Set(const Widget& widget, const K& key, const V& value, const char* scope = nullptr)
         {
-            const WXL_ScriptValue k = detail::ToScriptValue(key), v = detail::ToScriptValue(value);
-            return m_api->SetField(m_call, widget.Id(), &k, &v) != 0;
-        }
-        /// widget[key] = the global `path` leads to ("A", "A.B.C"), nil when a step is no table. With `scope`, the
-        /// first name is looked for in the global table of that name, and along its `__index`, before the globals.
-        template <detail::ScriptValue K>
-        bool SetGlobal(const Widget& widget, const K& key, std::string_view path, const char* scope = nullptr)
-        {
-            const WXL_ScriptValue k = detail::ToScriptValue(key);
-            return m_api->SetFieldGlobal(m_call, widget.Id(), &k, std::string(path).c_str(), scope) != 0;
+            const WXL_ScriptValue k = detail::ToXmlValue(key), v = detail::ToXmlValue(value);
+            return m_api->SetField(m_call, widget.Id(), &k, &v, scope) != 0;
         }
         /// Copies the fields of the global table `path` leads to into the widget; with Keep, only the ones it does
-        /// not have. How many were written; -1 when there is no such table.
+        /// not have. How many were written; -1 when there is no such table. `scope` as for Set.
         int Mixin(const Widget& widget, std::string_view path, uint32_t flags = 0, const char* scope = nullptr)
         {
             return m_api->Mixin(m_call, widget.Id(), std::string(path).c_str(), scope, flags);
         }
         /// Adds `value` at the end of the array widget[field], made when needed. With Once, a value already there is
         /// not added again. True when it is there afterwards.
-        template <detail::ScriptValue V>
+        template <detail::XmlValue V>
         bool Append(const Widget& widget, std::string_view field, const V& value, uint32_t flags = 0)
         {
-            const WXL_ScriptValue v = detail::ToScriptValue(value);
+            const WXL_ScriptValue v = detail::ToXmlValue(value);
             return m_api->Append(m_call, widget.Id(), std::string(field).c_str(), &v, flags) >= 0;
         }
         /// The widget that widget[key] is; empty for anything else.
@@ -189,18 +214,34 @@ namespace wxl
         }
         /// Calls widget:method(values...): the field of that name when the widget has one, else the method of its
         /// type. False when there is none, and when it raised a script error, which goes where the client sends them.
-        template <detail::ScriptValue... A>
+        template <detail::XmlValue... A>
         bool Call(const Widget& widget, const char* method, const A&... values)
         {
-            if constexpr (sizeof...(A) == 0) return m_api->CallMethod(m_call, widget.Id(), method, nullptr, 0) != 0;
+            return CallWith(0, widget, method, values...);
+        }
+        /// The same with the method of the widget's type in every case, whatever field of the widget has its name.
+        template <detail::XmlValue... A>
+        bool CallOfType(const Widget& widget, const char* method, const A&... values)
+        {
+            return CallWith(WXL_XML_CALL_OF_TYPE, widget, method, values...);
+        }
+        /// One more level for the widget of this call: the words of the template `name`, a template the client was
+        /// not given. In a call at Base or After, for a texture, a font string, an animation group or an animation.
+        /// A 64-bit core has the client read the level too; a 32-bit core runs the words only.
+        bool Template(std::string_view name) { return m_api->Template(m_call, std::string(name).c_str()) != 0; }
+
+    private:
+        template <class... A>
+        bool CallWith(uint32_t flags, const Widget& widget, const char* method, const A&... values)
+        {
+            if constexpr (sizeof...(A) == 0) return m_api->CallMethod(m_call, widget.Id(), method, nullptr, 0, flags) != 0;
             else
             {
-                const WXL_ScriptValue list[] = { detail::ToScriptValue(values)... };
-                return m_api->CallMethod(m_call, widget.Id(), method, list, static_cast<uint32_t>(sizeof...(A))) != 0;
+                const WXL_ScriptValue list[] = { detail::ToXmlValue(values)... };
+                return m_api->CallMethod(m_call, widget.Id(), method, list, static_cast<uint32_t>(sizeof...(A)), flags) != 0;
             }
         }
 
-    private:
         const WXL_XmlApi* m_api;
         WXL_XmlCall*      m_call;
     };
@@ -209,7 +250,7 @@ namespace wxl
     {
         struct XmlOptions
         {
-            uint32_t    when  = WXL_XML_AFTER;
+            uint32_t    when  = WXL_XML_BASE;
             uint32_t    flags = 0;
             const char* after[8]{};
             uint32_t    afterCount = 0;
@@ -254,7 +295,7 @@ namespace wxl
     /// client reads the word itself and the declaration has no TakesOver; Error::InvalidArgument for a bad name and
     /// for an After that would make a loop.
     ///
-    /// The function is a lambda without captures. Options, in any order after it: a When (After by default),
+    /// The function is a lambda without captures. Options, in any order after it: a When (Base by default),
     /// After("word"), TakesOver(), Early().
     class Xml
     {

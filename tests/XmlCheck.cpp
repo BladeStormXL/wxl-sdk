@@ -57,15 +57,14 @@ namespace
     WXL_XmlNode __cdecl NodeFirstChild(WXL_XmlNode node) { return Raw(Of(node)->child); }
     WXL_XmlNode __cdecl NodeNext(WXL_XmlNode node) { return Raw(Of(node)->next); }
     int __cdecl         Secure(WXL_XmlCall*) { return 1; }
-    int __cdecl SetField(WXL_XmlCall*, WXL_Widget widget, const WXL_ScriptValue* key, const WXL_ScriptValue* value)
+    std::string Told(const WXL_ScriptValue* value)
     {
-        g_did += "set " + std::to_string(widget) + " " + std::string(key->bytes, key->size) + "=" +
-                 (value->type == 4 ? std::string(value->bytes, value->size) : std::to_string(value->number)) + ";";
-        return 1;
+        if (value->type == WXL_XML_GLOBAL) return "global " + std::string(value->bytes, value->size);
+        return value->type == 4 ? std::string(value->bytes, value->size) : std::to_string(value->number);
     }
-    int __cdecl SetFieldGlobal(WXL_XmlCall*, WXL_Widget, const WXL_ScriptValue*, const char* path, const char* scope)
+    int __cdecl SetField(WXL_XmlCall*, WXL_Widget widget, const WXL_ScriptValue* key, const WXL_ScriptValue* value, const char* scope)
     {
-        g_did += std::string("global ") + path + (scope ? std::string(" in ") + scope : "") + ";";
+        g_did += "set " + std::to_string(widget) + " " + Told(key) + "=" + Told(value) + (scope ? std::string(" in ") + scope : "") + ";";
         return 1;
     }
     int __cdecl Mixin(WXL_XmlCall*, WXL_Widget, const char* path, const char*, uint32_t flags)
@@ -80,15 +79,20 @@ namespace
         return 1;
     }
     WXL_Widget __cdecl FieldWidget(WXL_XmlCall*, WXL_Widget, const char*) { return 9; }
-    int __cdecl        CallMethod(WXL_XmlCall*, WXL_Widget, const char* method, const WXL_ScriptValue*, uint32_t count)
+    int __cdecl        CallMethod(WXL_XmlCall*, WXL_Widget, const char* method, const WXL_ScriptValue*, uint32_t count, uint32_t flags)
     {
-        g_did += std::string("call ") + method + " " + std::to_string(count) + ";";
+        g_did += std::string("call ") + method + " " + std::to_string(count) + (flags & WXL_XML_CALL_OF_TYPE ? " of type;" : ";");
+        return 1;
+    }
+    int __cdecl Template(WXL_XmlCall*, const char* name)
+    {
+        g_did += std::string("template ") + name + ";";
         return 1;
     }
 
     const WXL_XmlApi g_table = { sizeof(WXL_XmlApi), WXL_XML_API_VERSION, &Declare, &NodeName, &NodeText, &NodeAttribute,
                                  &NodeAttributeAt,   &NodeParent,         &NodeFirstChild, &NodeNext, &Secure, &SetField,
-                                 &SetFieldGlobal,    &Mixin,              &Append,  &FieldWidget, &CallMethod };
+                                 &Mixin,             &Append,             &FieldWidget, &CallMethod, &Template };
 
     int Run(const Declared& declared, WXL_XmlNode level, WXL_XmlNode node, const char* value, uint32_t flags = 0)
     {
@@ -108,19 +112,23 @@ int main()
     CHECK(xml.Block("Region", "KeyValues", [](XmlCall& call, XmlNode block) {
         for (XmlNode pair : block.Children())
             if (pair.Is("keyvalue")) call.Set(call.Self(), pair.Attribute("key"), pair.Name());
-        call.SetGlobal(call.Self(), "g", "A.B", "Scope");
+        call.Set(call.Self(), "g", Global("A.B"), "Scope, Other");
+        call.Set(call.Self(), Global("K"), 2.0);
         call.Mixin(call.Self(), "M", XmlCall::Keep);
+        call.Template("Extra");
     }, After("mixin"), After("other")).HasValue());
     CHECK(xml.Attribute("Region", "Anchors/Anchor", "relativeKey", [](XmlCall& call, std::string_view value) -> bool {
         if (!call.Last() && value == "later") return false;
+        if (value == "typed") return call.CallOfType(call.Self(), "SetPoint", "LEFT");
         return call.Call(call.Field(call.Self(), "k"), "SetPoint", "LEFT", call.Self(), 1.5, true, nullptr);
     }, When::Done, Early(), TakesOver()).HasValue());
     CHECK(xml.Block("Frame", "Layers/Layer", [](XmlCall&, XmlNode) {}, When::Whole).HasValue());
+    CHECK(xml.Attribute("Frame", "late", [](XmlCall&, std::string_view) {}, When::After).HasValue());
 
-    CHECK(g_declared.size() == 4);
+    CHECK(g_declared.size() == 5 && g_declared[4].word.when == WXL_XML_AFTER);
     const Declared &array = g_declared[0], &keys = g_declared[1], &anchor = g_declared[2], &layer = g_declared[3];
     CHECK(array.word.kind == WXL_XML_ATTRIBUTE && array.type == "Region" && array.path.empty() && array.name == "parentArray" &&
-          array.word.when == WXL_XML_AFTER && array.word.flags == 0 && array.after.empty() && array.word.structSize == sizeof(WXL_XmlWord));
+          array.word.when == WXL_XML_BASE && array.word.flags == 0 && array.after.empty() && array.word.structSize == sizeof(WXL_XmlWord));
     CHECK(keys.word.kind == WXL_XML_BLOCK && keys.name == "KeyValues" && keys.path.empty() && keys.after.size() == 2 &&
           keys.after[0] == "mixin" && keys.after[1] == "other");
     CHECK(anchor.path == "Anchors/Anchor" && anchor.name == "relativeKey" && anchor.word.when == WXL_XML_DONE &&
@@ -132,16 +140,18 @@ int main()
     CHECK(Run(array, Raw(&block), Raw(&block), "Parts") == WXL_XML_HANDLED && g_did == "append Parts widget once;");
     g_did.clear();
     CHECK(Run(keys, Raw(&block), Raw(&block), nullptr) == WXL_XML_HANDLED &&
-          g_did == "set 7 a=KeyValue;set 7 b=KeyValue;global A.B in Scope;mixin M keep;");
+          g_did == "set 7 a=KeyValue;set 7 b=KeyValue;set 7 g=global A.B in Scope, Other;set 7 global K=2.000000;mixin M keep;template Extra;");
     g_did.clear();
     // A function that returns bool: false is "not yet", and the last try is told.
     CHECK(Run(anchor, Raw(&block), Raw(&first), "later") == WXL_XML_NOT_YET && g_did.empty());
     CHECK(Run(anchor, Raw(&block), Raw(&first), "later", WXL_XML_CALL_LAST) == WXL_XML_HANDLED && g_did == "call SetPoint 5;");
     CHECK(Run(anchor, Raw(&block), Raw(&first), "now") == WXL_XML_HANDLED);
+    g_did.clear();
+    CHECK(Run(anchor, Raw(&block), Raw(&first), "typed") == WXL_XML_HANDLED && g_did == "call SetPoint 1 of type;");
 
     // What the core refuses comes back as an error.
     g_status = WXL_E_DENIED;
-    CHECK(xml.Attribute("Frame", "mixin", [](XmlCall&, std::string_view) {}).Code() == Error::Denied && g_declared.size() == 4);
+    CHECK(xml.Attribute("Frame", "mixin", [](XmlCall&, std::string_view) {}).Code() == Error::Denied && g_declared.size() == 5);
 
     std::printf("%d failure(s)\n", g_failures);
     return g_failures ? 1 : 0;
