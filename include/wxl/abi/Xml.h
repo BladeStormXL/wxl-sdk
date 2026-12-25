@@ -190,11 +190,13 @@ typedef struct WXL_XmlApi
     int(__cdecl* CallMethod)(WXL_XmlCall* call, WXL_Widget widget, const char* method, const WXL_ScriptValue* values,
                              uint32_t count, uint32_t flags);
     /// One more level for the widget of the call: the template `name`, one name, for a template the client was not
-    /// given (the second name of an `inherits` it reads one name of). Only in a call at BASE or AFTER, and only for
-    /// a texture, a font string, an animation group or an animation: a frame reads every name itself. The words the
-    /// template says run before this returns, the ones of the templates it inherits first, each with the security
-    /// of its template; a word at WHOLE it says holds only when no level said it before, and one at DONE waits as
-    /// any other. 1, or 0: another moment or kind of widget, no such template, or one that is being read.
+    /// given. Only in a call at BASE or AFTER, and only for a texture, a font string, an animation group or an
+    /// animation. A frame reads every name of its `inherits` itself; for these four the client looks the whole text
+    /// up as one name, so of "A, B" it finds no template at all, not even A: a word that reads such a list asks for
+    /// each of its names. The words the template says run before this returns, the ones of the templates it inherits
+    /// first, each with the security of its template; a word at WHOLE it says holds only when no level said it
+    /// before, and one at DONE waits as any other. 1, or 0: another moment or kind of widget, no such template, or
+    /// one that is being read.
     ///
     /// A 64-bit core has the client read the level as well, as if the element inherited it. A 32-bit core runs the
     /// words and nothing else: the client reads nothing of that template.
