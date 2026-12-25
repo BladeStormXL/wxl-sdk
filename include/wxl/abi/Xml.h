@@ -51,6 +51,8 @@ extern "C" {
 /// A word at DONE is tried earlier too: when its level is read, then before the OnLoad of each frame made while it
 /// waits. An early try that answers WXL_XML_NOT_YET is asked again; the last try is the one at DONE, and has
 /// WXL_XML_CALL_LAST. A try that answers WXL_XML_HANDLED is the last one.
+/// All the tries of one such word for one level are given the same `node` and `level`, the first try included: a word
+/// may keep the address to compare it with that of a later try, and still reads the node inside the call only.
 #define WXL_XML_EARLY 2u
 
 /// What a word's function answers.
