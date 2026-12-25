@@ -175,6 +175,11 @@ define WXL_FILES_API_NAME "wxl.files"
 define WXL_FILES_API_VERSION 1
 define WXL_GRAPHICS_DEVICE_API_NAME "wxl.graphics.device"
 define WXL_GRAPHICS_DEVICE_API_VERSION 2
+define WXL_GX_GROUND_API_NAME "wxl.gxground"
+define WXL_GX_GROUND_API_VERSION 1
+define WXL_GX_GROUND_MAX_FOGS 4u
+define WXL_GX_GROUND_MAX_LAYERS 8u
+define WXL_GX_GROUND_WEIGHTS_PACKED 2u
 define WXL_GX_NATIVE_API_MIN_VERSION 1
 define WXL_GX_NATIVE_API_NAME "wxl.gxnative"
 define WXL_GX_NATIVE_API_VERSION 4
@@ -2772,6 +2777,87 @@ struct WXL_GraphicsDeviceApi size=40 align=8
   16 | void (*)(WXL_DeviceCreateFn) __attribute__((cdecl)) UnregisterFactory
   24 | void (*)(void *) __attribute__((cdecl)) InitBaseDevice
   32 | const void *const *(*)(void) __attribute__((cdecl)) GetBaseVTable
+struct WXL_GxGroundApi size=72 align=8
+  0 | uint32_t structSize
+  4 | uint32_t apiVersion
+  8 | uint32_t (*)(void) __attribute__((cdecl)) Available
+  16 | uint32_t (*)(void) __attribute__((cdecl)) Session
+  24 | uint32_t (*)(void) __attribute__((cdecl)) Clear
+  32 | uint32_t (*)(const WXL_GxGroundChunk *) __attribute__((cdecl)) ChunkMade
+  40 | uint32_t (*)(uint32_t) __attribute__((cdecl)) ChunkGone
+  48 | uint32_t (*)(const WXL_GxGroundFrame *) __attribute__((cdecl)) Frame
+  56 | uint32_t (*)(uint32_t *, uint32_t) __attribute__((cdecl)) Ready
+  64 | const char *(*)(void) __attribute__((cdecl)) LastError
+struct WXL_GxGroundChunk size=88 align=8
+  0 | uint32_t structSize
+  4 | uint32_t number
+  8 | uint32_t row
+  12 | uint32_t column
+  16 | uint32_t mix
+  20 | uint32_t flags
+  24 | uint32_t weightSide
+  28 | uint32_t layerCount
+  32 | float baseHeight
+  36 | uint8_t[8] holes
+  44 | uint32_t layerBytes
+  48 | const float * heights
+  56 | const int8_t * normals
+  64 | const uint8_t * colours
+  72 | const uint8_t * bakedShadow
+  80 | const WXL_GxGroundLayer * layers
+struct WXL_GxGroundFog size=180 align=4
+  0 | uint32_t flags
+  4 | float weight
+  8 | float start
+  12 | float end
+  16 | float power
+  20 | float density
+  24 | float offset
+  28 | float planeHeight
+  32 | float planeRange
+  36 | float planeSlack
+  40 | float[4] planeCurve
+  56 | float upperDensity
+  60 | float[3] nearColour
+  72 | float[3] farColour
+  84 | float[3] upperNearColour
+  96 | float[3] upperFarColour
+  108 | float colourStart
+  112 | float colourDistance
+  116 | float[3] sunColour
+  128 | float sunCone
+  132 | float sunStrength
+  136 | float endFar
+  140 | float endNear
+  144 | float endShare
+  148 | float[4] endCurve
+  164 | float[4] upperEndCurve
+struct WXL_GxGroundFrame size=104 align=8
+  0 | uint32_t structSize
+  4 | uint32_t flags
+  8 | float[3] sunDirection
+  20 | float[3] sunColour
+  32 | float[3] skyAmbient
+  44 | float[3] horizonAmbient
+  56 | float[3] groundAmbient
+  68 | uint32_t fogCount
+  72 | uint32_t fogBytes
+  76 | uint32_t visibleCount
+  80 | uint32_t drawCount
+  84 | uint32_t untoldCount
+  88 | const WXL_GxGroundFog * fogs
+  96 | const uint32_t * visible
+struct WXL_GxGroundLayer size=56 align=8
+  0 | const char * colour
+  8 | const char * height
+  16 | const uint8_t * weights
+  24 | uint32_t weightBytes
+  28 | uint32_t weightForm
+  32 | uint32_t flags
+  36 | float repeats
+  40 | float heightScale
+  44 | float heightOffset
+  48 | float[2] move
 struct WXL_GxNativeApi size=56 align=8
   0 | uint32_t structSize
   4 | uint32_t apiVersion
