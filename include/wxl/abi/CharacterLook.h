@@ -85,9 +85,10 @@
 //   - A character of a 3.3.5 model is WXL_LOOK_STATE_CHARACTER without RETAIL. It never gets READY, its shownRevision
 //     stays 0 and no listener is told of it: do not wait for it.
 //   - For a subject of revision 0 READY is set as soon as its retail character is there: the client does not tell its
-//     first look apart from one still being made. The listeners are told when it is whole, with revision 0.
+//     first look apart from one still being made. The listeners are told when it is whole, with revision 0; that of the
+//     active player between two maps may not be told. With a list it is.
 //   - The listeners are told between two frames, never from inside a call of this service. Of two lists set quickly the
-//     last alone may be told.
+//     last alone may be told. The character may have left just before: GetShown then answers 0, inside the listener too.
 //   - A player's corpse has the look of its owner's list.
 //   - The lists go when the client closes.
 //
@@ -223,6 +224,7 @@ typedef struct WXL_CharacterLookApi
     int(__cdecl* GetState)(uint64_t subject, WXL_LookState* out, uint32_t outSize);
 
     /// Adds a listener of looks shown whole (at most 16). @return its token, 0 when none could be added.
+    /// It is not told of the characters that already show theirs whole: GetState says it of those.
     /// On a 64-bit client Listen, Unlisten, Set and Clear may be called from inside a listener: one added there hears
     /// the next look, one taken off there and not called yet is not called. The listeners of an extension that is
     /// disabled or unloaded are taken off by the core. On the 32-bit client an extension takes its own off before it
