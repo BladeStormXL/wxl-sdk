@@ -81,7 +81,8 @@ namespace
     WXL_Widget __cdecl FieldWidget(WXL_XmlCall*, WXL_Widget, const char*) { return 9; }
     int __cdecl        CallMethod(WXL_XmlCall*, WXL_Widget, const char* method, const WXL_ScriptValue*, uint32_t count, uint32_t flags)
     {
-        g_did += std::string("call ") + method + " " + std::to_string(count) + (flags & WXL_XML_CALL_OF_TYPE ? " of type;" : ";");
+        g_did += std::string("call ") + method + " " + std::to_string(count) + (flags & WXL_XML_CALL_OF_TYPE ? " of type" : "") +
+                 (flags & WXL_XML_CALL_LOGS ? " logged;" : ";");
         return 1;
     }
     int __cdecl Template(WXL_XmlCall*, const char* name)
@@ -100,6 +101,10 @@ namespace
         return declared.word.fn(&call);
     }
 }
+
+/// Eight After in a declaration and no more: a ninth does not compile.
+static_assert(detail::XmlAftersFit<After, After, After, After, When, After, After, After, After, TakesOver>);
+static_assert(!detail::XmlAftersFit<After, After, After, After, After, After, After, After, After>);
 
 int main()
 {
@@ -120,6 +125,8 @@ int main()
     CHECK(xml.Attribute("Region", "Anchors/Anchor", "relativeKey", [](XmlCall& call, std::string_view value) -> bool {
         if (!call.Last() && value == "later") return false;
         if (value == "typed") return call.CallOfType(call.Self(), "SetPoint", "LEFT");
+        if (value == "typed logged") return call.CallOfType(Logged(), call.Self(), "SetPoint", "LEFT", 2);
+        if (value == "logged") return call.Call(Logged(), call.Self(), "SetPoint");
         return call.Call(call.Field(call.Self(), "k"), "SetPoint", "LEFT", call.Self(), 1.5, true, nullptr);
     }, When::Done, Early(), TakesOver()).HasValue());
     CHECK(xml.Block("Frame", "Layers/Layer", [](XmlCall&, XmlNode) {}, When::Whole).HasValue());
@@ -148,6 +155,9 @@ int main()
     CHECK(Run(anchor, Raw(&block), Raw(&first), "now") == WXL_XML_HANDLED);
     g_did.clear();
     CHECK(Run(anchor, Raw(&block), Raw(&first), "typed") == WXL_XML_HANDLED && g_did == "call SetPoint 1 of type;");
+    g_did.clear();
+    CHECK(Run(anchor, Raw(&block), Raw(&first), "typed logged") == WXL_XML_HANDLED && Run(anchor, Raw(&block), Raw(&first), "logged") == WXL_XML_HANDLED &&
+          g_did == "call SetPoint 2 of type logged;call SetPoint 0 logged;");
 
     // What the core refuses comes back as an error.
     g_status = WXL_E_DENIED;

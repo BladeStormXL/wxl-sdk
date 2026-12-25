@@ -36,10 +36,15 @@ extern "C" {
 /// core has no word at all for a title region, which that client reads in a function of its own.
 /// AFTER: once for each level that says it, the templates first, then the element. Everything the client reads of
 /// the level is read, the part of the widget's class included.
+/// The words at AFTER of an animation run before those of the element of its group on a 64-bit core, after them on a
+/// 32-bit one.
 /// WHOLE: once for the widget, with what the last level that said it said. Every level is read; the OnLoad of the
 /// widget has not run.
 /// DONE: once for each level that says it, when the outermost element being made is made: everything inside it
-/// exists and the OnLoad scripts have run. A level whose widget is gone by then is dropped.
+/// exists and the OnLoad scripts have run. A level whose widget is gone by then is dropped. When a script error stops the
+/// making of the outermost element, no word at WHOLE or DONE of it runs afterwards: a 64-bit core drops them there, a 32-bit
+/// one when the next element is made. When it stops an element made inside another one that goes on, the words at DONE of
+/// the levels it had read run with those of that one if their widget lives, and those at WHOLE are dropped.
 #define WXL_XML_BASE  0u
 #define WXL_XML_AFTER 1u
 #define WXL_XML_WHOLE 2u
@@ -51,8 +56,11 @@ extern "C" {
 /// A word at DONE is tried earlier too: when its level is read, then before the OnLoad of each frame made while it
 /// waits. An early try that answers WXL_XML_NOT_YET is asked again; the last try is the one at DONE, and has
 /// WXL_XML_CALL_LAST. A try that answers WXL_XML_HANDLED is the last one.
-/// All the tries of one such word for one level are given the same `node` and `level`, the first try included: a word
-/// may keep the address to compare it with that of a later try, and still reads the node inside the call only.
+/// The try before the OnLoad of a frame comes before its child frames are made on a 32-bit core, and after on a 64-bit one:
+/// each child frame has a try of its own before its OnLoad on both.
+/// All the tries of one such word for one level are given the same `node` and `level`, the first try included, and no
+/// other level has them while it waits: a word may keep the address to compare it with that of a later try, and still
+/// reads the node inside the call only.
 #define WXL_XML_EARLY 2u
 
 /// What a word's function answers.
@@ -68,6 +76,9 @@ extern "C" {
 #define WXL_XML_APPEND_ONCE 1u
 /// CallMethod: the method of the widget's type is called, even when a field of the widget has its name.
 #define WXL_XML_CALL_OF_TYPE 1u
+/// CallMethod: a script error the method raises does not reach the client's error handler. It is one line in the log, with
+/// the method, the widget and the text of the error; the same line is said once.
+#define WXL_XML_CALL_LOGS 2u
 
 /// A `type` of WXL_ScriptValue that only this table takes: the global a path leads to. `bytes` and `size` are the
 /// path: "A" is the global A, "A.B.C" its field B's field C, nil as soon as a step is no table. Where the call
@@ -75,7 +86,8 @@ extern "C" {
 #define WXL_XML_GLOBAL 110
 
 /// An element of an interface file, with its attributes and children; null is none. Read only, and good during the
-/// call of the word it was given to: never kept.
+/// call of the word it was given to: never kept. At BASE and AFTER it is the client's own. At WHOLE and DONE it is a copy of
+/// the level with all that is under it, made while the level was read: the level has no parent and no next element there.
 typedef const struct WXL_XmlNodeData* WXL_XmlNode;
 
 /// One call of a word's function: valid until the function returns. The core's own record follows these members.
@@ -153,20 +165,22 @@ typedef struct WXL_XmlApi
     // ---- what a word does on a widget ---------------------------------------------------------------------------
     // Through the call, and only while its function runs: on a call that is over each answers 0. `widget` is any
     // widget that answers, the call's own or another. Fields are read and written raw: no metamethod runs, and no
-    // script error is raised. A key or a value is a WXL_ScriptValue that is nil, a boolean, a number, a string, a
-    // widget or a WXL_XML_GLOBAL; a table or an object is nil.
+    // script error is raised. A flag the core does not know is ignored. A key or a value is a WXL_ScriptValue that is nil,
+    // a boolean, a number, a string, a widget or a WXL_XML_GLOBAL; a table or an object is nil.
     //
     // A `scope` (may be null) is one or more names of global tables, separated by ','. The first of them that is a
     // table is the scope: the first name of a path is looked for in it, and in the tables its `__index` chain leads
     // to, before the globals.
     //
     // Security. The function runs with the security of the level that said the word, kept from the time the level
-    // was read: that of the template when the level is a template's, else the one in place then, a calling script's
-    // included. It is the same at WHOLE and at DONE, which run later. What the function writes takes that security;
-    // once it has read a value an addon wrote, what it writes afterwards in this call is that addon's. The security
-    // in place before the call is put back after it. One case differs, as for the client's own reading of the
-    // element: at BASE and AFTER on the element itself, when a script made the element, a read of an addon's value
-    // leaves the rest of that script the addon's.
+    // was read: that of the addon when the level is a template an addon's file made, or an element inside one; else the one
+    // in place then, a calling script's included. The client puts it aside to read a template of its own into a frame, and
+    // leaves it in place to read one into a texture, a font string, an animation group or an animation: such a level in an
+    // addon's file or script is that addon's. It is the same at WHOLE and at DONE, which run later. What the function
+    // writes takes that security; once it has read a value an addon wrote, what it writes afterwards in this call is that
+    // addon's. The security in place before the call is put back after it. One case differs, as for the client's
+    // own reading of the element: on a 32-bit core, at BASE and AFTER on the element itself, when a script made the
+    // element, a read of an addon's value leaves the rest of that script the addon's. A 64-bit core puts back what it found in every case.
 
     /// Nonzero while the code the function runs as is the client's own.
     int(__cdecl* Secure)(WXL_XmlCall* call);
@@ -186,8 +200,9 @@ typedef struct WXL_XmlApi
     /// Calls widget:method(values...). The method is the field of that name of the widget when it has one, else the
     /// method of its type; with WXL_XML_CALL_OF_TYPE, the method of its type in every case. A function an addon
     /// wrote, on the widget or in the place of the type's own, runs as that addon's code. Its results are dropped. A
-    /// script error in it goes where the client sends script errors, and the answer is 0; 0 also when there is no
-    /// such function; nonzero when it returned. The method may run anything, the end of any widget included. A
+    /// script error in it goes where the client sends script errors, or with WXL_XML_CALL_LOGS in the log alone, and the
+    /// answer is 0; 0 also when there is no such function; nonzero when it returned. What the function writes after an error
+    /// has the security the error was raised under. The method may run anything, the end of any widget included. A
     /// global among the values is read without a scope.
     int(__cdecl* CallMethod)(WXL_XmlCall* call, WXL_Widget widget, const char* method, const WXL_ScriptValue* values,
                              uint32_t count, uint32_t flags);
@@ -196,12 +211,14 @@ typedef struct WXL_XmlApi
     /// animation. A frame reads every name of its `inherits` itself; for these four the client looks the whole text
     /// up as one name, so of "A, B" it finds no template at all, not even A: a word that reads such a list asks for
     /// each of its names. The words the template says run before this returns, the ones of the templates it inherits
-    /// first, each with the security of its template; a word at WHOLE it says holds only when no level said it
-    /// before, and one at DONE waits as any other. 1, or 0: another moment or kind of widget, no such template, or
-    /// one that is being read.
+    /// first, each with the security of its template, or that of the level that asks for it when the template is the
+    /// client's; a word at WHOLE it says holds only when no level said it before, and one at DONE waits as any other. 1, or
+    /// 0: another moment or kind of widget, no such template, or one that is being read. A template looks its own `inherits`
+    /// up as the client does, as one name: a list in it is asked for by the word that reads such lists.
     ///
     /// A 64-bit core has the client read the level as well, as if the element inherited it. A 32-bit core runs the
-    /// words and nothing else: the client reads nothing of that template.
+    /// words and nothing else: the client reads nothing of that template. At BASE of a texture or a font string a 64-bit core
+    /// answers 0: a word that asks for one there is declared at AFTER.
     int(__cdecl* Template)(WXL_XmlCall* call, const char* name);
 } WXL_XmlApi;
 

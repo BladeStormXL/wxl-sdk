@@ -51,6 +51,12 @@ namespace wxl
     {
     };
 
+    /// An option of XmlCall::Call and CallOfType, before the widget: a script error the method raises is one line in the log, with
+    /// the method, the widget and the text, and does not reach the client's error handler.
+    struct Logged
+    {
+    };
+
     /// A key or a value of XmlCall::Set, a value of Append and Call: the global the path leads to ("A", "A.B.C"), nil
     /// as soon as a step is no table. The text is read during the call it is given to.
     struct Global
@@ -175,7 +181,7 @@ namespace wxl
 
         /// The widget the level belongs to.
         Widget Self() const { return Widget(detail::ScriptApi(), m_call->widget); }
-        /// The element or the template whose level says the word.
+        /// The element or the template whose level says the word. At Whole and Done it has no parent and no next element.
         XmlNode Level() const { return XmlNode(m_api, m_call->level); }
         /// The element that holds the attribute (the level, or the child the path leads to); a block: the block.
         XmlNode Node() const { return XmlNode(m_api, m_call->node); }
@@ -219,15 +225,27 @@ namespace wxl
         {
             return CallWith(0, widget, method, values...);
         }
+        /// The same with its script error in the log alone.
+        template <detail::XmlValue... A>
+        bool Call(Logged, const Widget& widget, const char* method, const A&... values)
+        {
+            return CallWith(WXL_XML_CALL_LOGS, widget, method, values...);
+        }
         /// The same with the method of the widget's type in every case, whatever field of the widget has its name.
         template <detail::XmlValue... A>
         bool CallOfType(const Widget& widget, const char* method, const A&... values)
         {
             return CallWith(WXL_XML_CALL_OF_TYPE, widget, method, values...);
         }
+        template <detail::XmlValue... A>
+        bool CallOfType(Logged, const Widget& widget, const char* method, const A&... values)
+        {
+            return CallWith(WXL_XML_CALL_OF_TYPE | WXL_XML_CALL_LOGS, widget, method, values...);
+        }
         /// One more level for the widget of this call: the words of the template `name`, a template the client was
         /// not given. In a call at Base or After, for a texture, a font string, an animation group or an animation.
-        /// A 64-bit core has the client read the level too; a 32-bit core runs the words only.
+        /// A 64-bit core has the client read the level too, and takes none at Base for a texture or a font string; a 32-bit
+        /// core runs the words only.
         bool Template(std::string_view name) { return m_api->Template(m_call, std::string(name).c_str()) != 0; }
 
     private:
@@ -248,17 +266,22 @@ namespace wxl
 
     namespace detail
     {
+        /// The most After a declaration may have.
+        inline constexpr size_t kXmlAfters = 8;
+        template <class... O>
+        inline constexpr bool XmlAftersFit = (size_t{ 0 } + ... + size_t{ std::is_same_v<O, wxl::After> }) <= kXmlAfters;
+
         struct XmlOptions
         {
             uint32_t    when  = WXL_XML_BASE;
             uint32_t    flags = 0;
-            const char* after[8]{};
+            const char* after[kXmlAfters]{};
             uint32_t    afterCount = 0;
 
             void Take(When when_) { when = static_cast<uint32_t>(when_); }
             void Take(wxl::After option)
             {
-                if (afterCount < 8) after[afterCount++] = option.name;
+                after[afterCount++] = option.name;
             }
             void Take(TakesOver) { flags |= WXL_XML_TAKES_OVER; }
             void Take(Early) { flags |= WXL_XML_EARLY; }
@@ -296,7 +319,7 @@ namespace wxl
     /// for an After that would make a loop.
     ///
     /// The function is a lambda without captures. Options, in any order after it: a When (Base by default),
-    /// After("word"), TakesOver(), Early().
+    /// After("word"), eight at most, TakesOver(), Early().
     class Xml
     {
     public:
@@ -355,6 +378,7 @@ namespace wxl
         Result<void> Declare(uint32_t kind, const char* type, const char* path, const char* name, WXL_XmlWordFn fn,
                              O... options) const
         {
+            static_assert(detail::XmlAftersFit<O...>, "a word runs after eight others at most");
             if (!m_api) return Error::Unsupported;
             Table() = m_api;
             detail::XmlOptions taken;

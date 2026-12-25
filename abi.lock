@@ -260,6 +260,7 @@ define WXL_XML_ATTRIBUTE 0u
 define WXL_XML_BASE 0u
 define WXL_XML_BLOCK 1u
 define WXL_XML_CALL_LAST 1u
+define WXL_XML_CALL_LOGS 2u
 define WXL_XML_CALL_OF_TYPE 1u
 define WXL_XML_DONE 3u
 define WXL_XML_EARLY 2u
