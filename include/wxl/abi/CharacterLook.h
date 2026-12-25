@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // The wxl.character-look service: the retail customization choices of one character, set and read by another
-// module. The wxl-modern-m2 extension publishes it; it draws the characters.
+// module. On the 32-bit client the wxl-modern-m2 extension publishes it; it draws the characters. On a 64-bit client
+// that draws them itself the core publishes it, over the client's own lists, and the core's is then the one found, also
+// when an extension publishes one of the same version; a client that does not leaves the service to an extension. What
+// is written below holds on both, but for what ON A 64-BIT CLIENT says.
 //
 // A retail character (a chunked model whose race and sex the retail tables pair with a ChrModel) is drawn from one
 // ChrCustomizationChoice per option of its ChrModel. Without this service those choices come from the client's five
@@ -65,6 +68,28 @@
 //
 // NOT IN THIS VERSION
 //   A player's corpse keeps its own five bytes' look (its owner's list is not asked).
+//
+// WHOSE LISTS THEY ARE
+//   A list belongs to its subject, not to the extension that set it: one that is disabled or unloaded leaves its lists
+//   as they are, and what they draw. A listener belongs to its extension (Unlisten).
+//
+// ON A 64-BIT CLIENT
+//   - Set answers 0 until the client has read its tables: after the extensions of the engine's start have loaded, before
+//     the login screen loads. It always does with data that has no newer looks. Clear answers 0 then too.
+//   - Set changes nothing when the list leaves every option the choice it has now, in whatever order and with or without
+//     the options named; GetSet then answers the entries first given.
+//   - GetSet does not know the option of an entry set with optionId 0 when the look does not have its choice: a left out
+//     entry (or one not judged) then keeps 0, and its shownChoice is 0. A kept one has both.
+//   - No choice is forced: WXL_LOOK_STATE_FORCED is never set. A choice that names another model has the model made
+//     again on every screen: WXL_LOOK_STATE_MODEL_PENDING is never set, READY comes once the new model shows the look.
+//   - A character of a 3.3.5 model is WXL_LOOK_STATE_CHARACTER without RETAIL. It never gets READY, its shownRevision
+//     stays 0 and no listener is told of it: do not wait for it.
+//   - For a subject of revision 0 READY is set as soon as its retail character is there: the client does not tell its
+//     first look apart from one still being made. The listeners are told when it is whole, with revision 0.
+//   - The listeners are told between two frames, never from inside a call of this service. Of two lists set quickly the
+//     last alone may be told.
+//   - A player's corpse has the look of its owner's list.
+//   - The lists go when the client closes.
 //
 // Every function is called on the main thread (a script function, a packet handler, an event), at any time after
 // the extensions have loaded, on a glue screen or in the world. Nothing here faults on an unknown subject or id.
@@ -198,6 +223,10 @@ typedef struct WXL_CharacterLookApi
     int(__cdecl* GetState)(uint64_t subject, WXL_LookState* out, uint32_t outSize);
 
     /// Adds a listener of looks shown whole (at most 16). @return its token, 0 when none could be added.
+    /// On a 64-bit client Listen, Unlisten, Set and Clear may be called from inside a listener: one added there hears
+    /// the next look, one taken off there and not called yet is not called. The listeners of an extension that is
+    /// disabled or unloaded are taken off by the core. On the 32-bit client an extension takes its own off before it
+    /// goes, and one taken off from inside a call may still be told of the look being told.
     uint32_t(__cdecl* Listen)(WXL_LookShownFn shown, void* user);
     void(__cdecl* Unlisten)(uint32_t token);
 } WXL_CharacterLookApi;
