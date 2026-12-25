@@ -258,6 +258,20 @@ define WXL_SETTING_KIND_TEXT 3
 define WXL_SOUND_API_NAME "wxl.sound"
 define WXL_SOUND_API_VERSION 1
 define WXL_STORAGE_API_VERSION 1
+define WXL_XML_AFTER 0u
+define WXL_XML_API_NAME "wxl.xml"
+define WXL_XML_API_VERSION 1
+define WXL_XML_APPEND_ONCE 1u
+define WXL_XML_ATTRIBUTE 0u
+define WXL_XML_BLOCK 1u
+define WXL_XML_CALL_LAST 1u
+define WXL_XML_DONE 2u
+define WXL_XML_EARLY 2u
+define WXL_XML_HANDLED 0
+define WXL_XML_MAX_NAME 127
+define WXL_XML_MIXIN_KEEP 1u
+define WXL_XML_TAKES_OVER 1u
+define WXL_XML_WHOLE 1u
 event 0 OnFrame FrameArgs
 event 1 OnEndScene EndSceneArgs
 event 2 OnDeviceLost DeviceResetArgs
@@ -3467,6 +3481,44 @@ struct WXL_TextureSection size=24 align=4
   12 | uint32_t width
   16 | uint32_t height
   20 | uint32_t overlapMask
+struct WXL_XmlApi size=128 align=8
+  0 | uint32_t structSize
+  4 | uint32_t apiVersion
+  8 | int (*)(const WXL_XmlWord *) __attribute__((cdecl)) Declare
+  16 | const char *(*)(WXL_XmlNode) __attribute__((cdecl)) NodeName
+  24 | const char *(*)(WXL_XmlNode) __attribute__((cdecl)) NodeText
+  32 | const char *(*)(WXL_XmlNode, const char *) __attribute__((cdecl)) NodeAttribute
+  40 | int (*)(WXL_XmlNode, uint32_t, const char **, const char **) __attribute__((cdecl)) NodeAttributeAt
+  48 | WXL_XmlNode (*)(WXL_XmlNode) __attribute__((cdecl)) NodeParent
+  56 | WXL_XmlNode (*)(WXL_XmlNode) __attribute__((cdecl)) NodeFirstChild
+  64 | WXL_XmlNode (*)(WXL_XmlNode) __attribute__((cdecl)) NodeNext
+  72 | int (*)(WXL_XmlCall *) __attribute__((cdecl)) Secure
+  80 | int (*)(WXL_XmlCall *, WXL_Widget, const WXL_ScriptValue *, const WXL_ScriptValue *) __attribute__((cdecl)) SetField
+  88 | int (*)(WXL_XmlCall *, WXL_Widget, const WXL_ScriptValue *, const char *, const char *) __attribute__((cdecl)) SetFieldGlobal
+  96 | int (*)(WXL_XmlCall *, WXL_Widget, const char *, const char *, uint32_t) __attribute__((cdecl)) Mixin
+  104 | int (*)(WXL_XmlCall *, WXL_Widget, const char *, const WXL_ScriptValue *, uint32_t) __attribute__((cdecl)) Append
+  112 | WXL_Widget (*)(WXL_XmlCall *, WXL_Widget, const char *) __attribute__((cdecl)) FieldWidget
+  120 | int (*)(WXL_XmlCall *, WXL_Widget, const char *, const WXL_ScriptValue *, uint32_t) __attribute__((cdecl)) CallMethod
+struct WXL_XmlCall size=48 align=8
+  0 | uint32_t structSize
+  4 | uint32_t flags
+  8 | WXL_Widget widget
+  16 | WXL_XmlNode level
+  24 | WXL_XmlNode node
+  32 | const char * value
+  40 | void * user
+struct WXL_XmlWord size=72 align=8
+  0 | uint32_t structSize
+  4 | uint32_t kind
+  8 | const char * type
+  16 | const char * path
+  24 | const char * name
+  32 | uint32_t when
+  36 | uint32_t flags
+  40 | const char *const * after
+  48 | uint32_t afterCount
+  56 | WXL_XmlWordFn fn
+  64 | void * user
 struct WXL_ZoneLightHit size=16 align=4
   0 | uint32_t zoneId
   4 | uint32_t lightId

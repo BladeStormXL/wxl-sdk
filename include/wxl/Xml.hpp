@@ -1,0 +1,346 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Words of the interface files in C++, over the core's wxl.xml service: an attribute or a block the client does not
+// read, declared with the type of widgets it holds for and a function. No hook, no address, no script stack, and the
+// same source for the 32-bit and the 64-bit client.
+//
+//     wxl::Service<wxl::Xml> xml;
+//     xml->Attribute("Region", "parentArray", [](wxl::XmlCall& call, std::string_view value) {
+//         call.Append(call.Self().Parent(), value, call.Self(), wxl::XmlCall::Once);
+//     });
+//     xml->Block("Region", "KeyValues", [](wxl::XmlCall& call, wxl::XmlNode block) { ... }, wxl::After("mixin"));
+
+#pragma once
+
+#include "wxl/Script.hpp"
+#include "wxl/abi/Xml.h"
+
+#include <string>
+#include <string_view>
+#include <type_traits>
+
+namespace wxl
+{
+    /// When a word runs. After: once for each level that says it, templates first, once everything the client reads
+    /// of the level is read. Whole: once for the widget, with the last value said, before its OnLoad. Done: once for
+    /// each level, when the outermost element being made is made and the OnLoad scripts have run.
+    enum class When : uint32_t
+    {
+        After = WXL_XML_AFTER,
+        Whole = WXL_XML_WHOLE,
+        Done  = WXL_XML_DONE,
+    };
+
+    /// An option of a declaration: the word runs after the words of this name in the same moment.
+    struct After
+    {
+        const char* name;
+        explicit constexpr After(const char* word) : name(word) {}
+    };
+    /// An option of a declaration: the client reads the word itself, and this one runs as well.
+    struct TakesOver
+    {
+    };
+    /// An option of a word at When::Done: it is tried earlier too, when its level is read and before the OnLoad of
+    /// each frame made while it waits. Its function returns bool: false is "not yet, ask again". XmlCall::Last says
+    /// that the try is the last one.
+    struct Early
+    {
+    };
+
+    /// An element of an interface file. Read only, and good during the call of the word it was given to.
+    class XmlNode
+    {
+    public:
+        XmlNode() = default;
+        XmlNode(const WXL_XmlApi* api, WXL_XmlNode node) : m_api(api), m_node(node) {}
+
+        explicit operator bool() const { return m_api && m_node; }
+        WXL_XmlNode Raw() const { return m_node; }
+
+        std::string_view Name() const { return View(m_node ? m_api->NodeName(m_node) : nullptr); }
+        std::string_view Text() const { return View(m_node ? m_api->NodeText(m_node) : nullptr); }
+        /// The text of an attribute, its name compared without case; empty when the element does not say it.
+        std::string_view Attribute(const char* name) const { return View(m_node ? m_api->NodeAttribute(m_node, name) : nullptr); }
+        bool             Has(const char* name) const { return m_node && m_api->NodeAttribute(m_node, name) != nullptr; }
+        /// Whether the element is called `name`, without case.
+        bool Is(std::string_view name) const
+        {
+            const std::string_view own = Name();
+            if (own.size() != name.size()) return false;
+            for (size_t i = 0; i < own.size(); ++i)
+                if ((own[i] | 0x20) != (name[i] | 0x20)) return false;
+            return true;
+        }
+
+        XmlNode Parent() const { return m_node ? XmlNode(m_api, m_api->NodeParent(m_node)) : XmlNode(); }
+        XmlNode First() const { return m_node ? XmlNode(m_api, m_api->NodeFirstChild(m_node)) : XmlNode(); }
+        XmlNode Next() const { return m_node ? XmlNode(m_api, m_api->NodeNext(m_node)) : XmlNode(); }
+        /// The first child called `name`; an empty node when there is none.
+        XmlNode Child(std::string_view name) const
+        {
+            for (XmlNode child = First(); child; child = child.Next())
+                if (child.Is(name)) return child;
+            return {};
+        }
+
+        /// The children, for a range for: `for (XmlNode pair : block.Children())`.
+        class Range;
+        Range Children() const;
+
+        friend bool operator==(const XmlNode& a, const XmlNode& b) { return a.m_node == b.m_node; }
+
+    private:
+        static std::string_view View(const char* text) { return text ? std::string_view(text) : std::string_view(); }
+
+        const WXL_XmlApi* m_api  = nullptr;
+        WXL_XmlNode       m_node = nullptr;
+    };
+
+    class XmlNode::Range
+    {
+    public:
+        class Iterator
+        {
+        public:
+            explicit Iterator(XmlNode at) : m_at(at) {}
+            XmlNode   operator*() const { return m_at; }
+            Iterator& operator++()
+            {
+                m_at = m_at.Next();
+                return *this;
+            }
+            bool operator!=(const Iterator& other) const { return m_at.Raw() != other.m_at.Raw(); }
+
+        private:
+            XmlNode m_at;
+        };
+        explicit Range(XmlNode first) : m_first(first) {}
+        Iterator begin() const { return Iterator(m_first); }
+        Iterator end() const { return Iterator(XmlNode()); }
+
+    private:
+        XmlNode m_first;
+    };
+    inline XmlNode::Range XmlNode::Children() const { return Range(First()); }
+
+    /// One call of a word: the widget, the node, and what the word may do on widgets. Valid until the function
+    /// returns. Fields are read and written raw, and nothing here raises a script error.
+    ///
+    /// The function runs with the security of the level that said the word (its template's, else the one in place
+    /// when the level was read), also at Whole and Done. What it writes takes that security, and an addon's once it
+    /// has read a value an addon wrote.
+    class XmlCall
+    {
+    public:
+        /// For Append: a value the array already holds is not added again.
+        static constexpr uint32_t Once = WXL_XML_APPEND_ONCE;
+        /// For Mixin: a field the widget already has is kept.
+        static constexpr uint32_t Keep = WXL_XML_MIXIN_KEEP;
+
+        XmlCall(const WXL_XmlApi* api, WXL_XmlCall* call) : m_api(api), m_call(call) {}
+        XmlCall(const XmlCall&)            = delete;
+        XmlCall& operator=(const XmlCall&) = delete;
+
+        /// The widget the level belongs to.
+        Widget Self() const { return Widget(detail::ScriptApi(), m_call->widget); }
+        /// The element or the template whose level says the word.
+        XmlNode Level() const { return XmlNode(m_api, m_call->level); }
+        /// The element that holds the attribute (the level, or the child the path leads to); a block: the block.
+        XmlNode Node() const { return XmlNode(m_api, m_call->node); }
+        /// A word with Early: whether this try is the last one.
+        bool Last() const { return (m_call->flags & WXL_XML_CALL_LAST) != 0; }
+        /// Whether the code the function runs as is the client's own.
+        bool Secure() const { return m_api->Secure(m_call) != 0; }
+
+        /// widget[key] = value: a number, a boolean, a text, nullptr or a Widget. The key is a text, a number or a
+        /// boolean.
+        template <detail::ScriptValue K, detail::ScriptValue V>
+        bool Set(const Widget& widget, const K& key, const V& value)
+        {
+            const WXL_ScriptValue k = detail::ToScriptValue(key), v = detail::ToScriptValue(value);
+            return m_api->SetField(m_call, widget.Id(), &k, &v) != 0;
+        }
+        /// widget[key] = the global `path` leads to ("A", "A.B.C"), nil when a step is no table. With `scope`, the
+        /// first name is looked for in the global table of that name, and along its `__index`, before the globals.
+        template <detail::ScriptValue K>
+        bool SetGlobal(const Widget& widget, const K& key, std::string_view path, const char* scope = nullptr)
+        {
+            const WXL_ScriptValue k = detail::ToScriptValue(key);
+            return m_api->SetFieldGlobal(m_call, widget.Id(), &k, std::string(path).c_str(), scope) != 0;
+        }
+        /// Copies the fields of the global table `path` leads to into the widget; with Keep, only the ones it does
+        /// not have. How many were written; -1 when there is no such table.
+        int Mixin(const Widget& widget, std::string_view path, uint32_t flags = 0, const char* scope = nullptr)
+        {
+            return m_api->Mixin(m_call, widget.Id(), std::string(path).c_str(), scope, flags);
+        }
+        /// Adds `value` at the end of the array widget[field], made when needed. With Once, a value already there is
+        /// not added again. True when it is there afterwards.
+        template <detail::ScriptValue V>
+        bool Append(const Widget& widget, std::string_view field, const V& value, uint32_t flags = 0)
+        {
+            const WXL_ScriptValue v = detail::ToScriptValue(value);
+            return m_api->Append(m_call, widget.Id(), std::string(field).c_str(), &v, flags) >= 0;
+        }
+        /// The widget that widget[key] is; empty for anything else.
+        Widget Field(const Widget& widget, std::string_view key) const
+        {
+            return Widget(detail::ScriptApi(), m_api->FieldWidget(m_call, widget.Id(), std::string(key).c_str()));
+        }
+        /// Calls widget:method(values...): the field of that name when the widget has one, else the method of its
+        /// type. False when there is none, and when it raised a script error, which goes where the client sends them.
+        template <detail::ScriptValue... A>
+        bool Call(const Widget& widget, const char* method, const A&... values)
+        {
+            if constexpr (sizeof...(A) == 0) return m_api->CallMethod(m_call, widget.Id(), method, nullptr, 0) != 0;
+            else
+            {
+                const WXL_ScriptValue list[] = { detail::ToScriptValue(values)... };
+                return m_api->CallMethod(m_call, widget.Id(), method, list, static_cast<uint32_t>(sizeof...(A))) != 0;
+            }
+        }
+
+    private:
+        const WXL_XmlApi* m_api;
+        WXL_XmlCall*      m_call;
+    };
+
+    namespace detail
+    {
+        struct XmlOptions
+        {
+            uint32_t    when  = WXL_XML_AFTER;
+            uint32_t    flags = 0;
+            const char* after[8]{};
+            uint32_t    afterCount = 0;
+
+            void Take(When when_) { when = static_cast<uint32_t>(when_); }
+            void Take(wxl::After option)
+            {
+                if (afterCount < 8) after[afterCount++] = option.name;
+            }
+            void Take(TakesOver) { flags |= WXL_XML_TAKES_OVER; }
+            void Take(Early) { flags |= WXL_XML_EARLY; }
+        };
+
+        template <class T>
+        concept XmlOption = std::is_same_v<T, When> || std::is_same_v<T, wxl::After> || std::is_same_v<T, TakesOver> ||
+                            std::is_same_v<T, Early>;
+
+        /// What a word's function is given: the text of an attribute, or the block.
+        template <class F>
+        concept XmlAttributeFn = std::is_invocable_v<F, XmlCall&, std::string_view>;
+        template <class F>
+        concept XmlBlockFn = std::is_invocable_v<F, XmlCall&, XmlNode>;
+
+        /// Runs `F` on a call: a function that returns bool answers "not yet" with false, any other is handled.
+        template <class F, class Arg>
+        int RunXmlWord(const WXL_XmlApi* api, WXL_XmlCall* raw, Arg&& arg)
+        {
+            XmlCall call(api, raw);
+            if constexpr (std::is_same_v<std::invoke_result_t<F, XmlCall&, Arg>, bool>)
+                return F{}(call, std::forward<Arg>(arg)) ? WXL_XML_HANDLED : WXL_XML_NOT_YET;
+            else
+            {
+                F{}(call, std::forward<Arg>(arg));
+                return WXL_XML_HANDLED;
+            }
+        }
+    }
+
+    /// The core's service of words ("wxl.xml"): `Service<Xml> xml;`, used from the extension's start. Main thread
+    /// only. A declaration holds for the whole session. Refused, it answers an error: Error::Denied when another
+    /// extension holds the word for this type, one of its bases or one made from it (the log names it), or when the
+    /// client reads the word itself and the declaration has no TakesOver; Error::InvalidArgument for a bad name and
+    /// for an After that would make a loop.
+    ///
+    /// The function is a lambda without captures. Options, in any order after it: a When (After by default),
+    /// After("word"), TakesOver(), Early().
+    class Xml
+    {
+    public:
+        Xml() = default;
+        explicit Xml(const WXL_XmlApi* api) : m_api(api) {}
+
+        /// An attribute of the element of every widget of `type`: f(XmlCall&, std::string_view value).
+        template <detail::XmlAttributeFn F, detail::XmlOption... O>
+        Result<void> Attribute(const char* type, const char* name, F f, O... options) const
+        {
+            return Attribute(type, nullptr, name, f, options...);
+        }
+        /// An attribute of a child element, by its path from the element of the widget ("Anchors/Anchor"): the
+        /// function runs once for each such child that says it, and XmlCall::Node is that child.
+        template <detail::XmlAttributeFn F, detail::XmlOption... O>
+        Result<void> Attribute(const char* type, const char* path, const char* name, F, O... options) const
+        {
+            static_assert(std::is_empty_v<F> && std::is_default_constructible_v<F>,
+                          "Attribute: the function captures nothing (the core keeps a plain function)");
+            return Declare(WXL_XML_ATTRIBUTE, type, path, name, [](WXL_XmlCall* raw) -> int {
+                int answer = WXL_XML_HANDLED;
+                detail::Boundary([raw, &answer] {
+                    answer = detail::RunXmlWord<F>(Table(), raw, std::string_view(raw->value ? raw->value : ""));
+                });
+                return answer;
+            }, options...);
+        }
+
+        /// A child element of the element of every widget of `type`, with all it holds: f(XmlCall&, XmlNode block).
+        /// `name` may be a path ("Layers/Layer"): the last name is the block's.
+        template <detail::XmlBlockFn F, detail::XmlOption... O>
+        Result<void> Block(const char* type, const char* name, F, O... options) const
+        {
+            static_assert(std::is_empty_v<F> && std::is_default_constructible_v<F>,
+                          "Block: the function captures nothing (the core keeps a plain function)");
+            const std::string_view whole = name ? name : "";
+            const size_t           cut   = whole.rfind('/');
+            const std::string      path(cut == std::string_view::npos ? std::string_view() : whole.substr(0, cut));
+            const std::string      last(cut == std::string_view::npos ? whole : whole.substr(cut + 1));
+            return Declare(WXL_XML_BLOCK, type, path.c_str(), last.c_str(), [](WXL_XmlCall* raw) -> int {
+                int answer = WXL_XML_HANDLED;
+                detail::Boundary([raw, &answer] { answer = detail::RunXmlWord<F>(Table(), raw, XmlNode(Table(), raw->node)); });
+                return answer;
+            }, options...);
+        }
+
+    private:
+        /// The table the functions of this extension's words use: the one its first declaration went to.
+        static const WXL_XmlApi*& Table()
+        {
+            static const WXL_XmlApi* table = nullptr;
+            return table;
+        }
+
+        template <class... O>
+        Result<void> Declare(uint32_t kind, const char* type, const char* path, const char* name, WXL_XmlWordFn fn,
+                             O... options) const
+        {
+            if (!m_api) return Error::Unsupported;
+            Table() = m_api;
+            detail::XmlOptions taken;
+            (taken.Take(options), ...);
+            WXL_XmlWord word{};
+            word.structSize = sizeof word;
+            word.kind       = kind;
+            word.type       = type;
+            word.path       = path;
+            word.name       = name;
+            word.when       = taken.when;
+            word.flags      = taken.flags;
+            word.after      = taken.afterCount ? taken.after : nullptr;
+            word.afterCount = taken.afterCount;
+            word.fn         = fn;
+            const int status = m_api->Declare(&word);
+            return status == WXL_OK ? Result<void>() : Result<void>(static_cast<Error>(status));
+        }
+
+        const WXL_XmlApi* m_api = nullptr;
+    };
+
+    template <>
+    struct ServiceTraits<Xml>
+    {
+        using Table                           = WXL_XmlApi;
+        static constexpr const char* kName    = WXL_XML_API_NAME;
+        static constexpr uint32_t    kVersion = WXL_XML_API_VERSION;
+    };
+}
