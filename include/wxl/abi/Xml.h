@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // The wxl.xml service: words of the interface files. An extension declares an attribute or a block the client does
 // not read, with the type of widgets it holds for, and a function the core calls for each level of each widget that
-// says it. The same table in a 32-bit and a 64-bit core. A core that does not publish the service has no words: an
-// extension that finds none goes on without them.
+// says it. The files themselves: an extension hears each interface file before it is loaded, and may change its tree, and
+// each script file before it is compiled, and may give another text. The same table in a 32-bit and a 64-bit core. A core
+// that does not publish the service has no words: an extension that finds none goes on without them.
 
 #ifndef WXL_XML_API_H
 #define WXL_XML_API_H
@@ -85,9 +86,10 @@ extern "C" {
 /// takes a `scope`, the first name of the path is looked for there before the globals.
 #define WXL_XML_GLOBAL 110
 
-/// An element of an interface file, with its attributes and children; null is none. Read only, and good during the
-/// call of the word it was given to: never kept. At BASE and AFTER it is the client's own. At WHOLE and DONE it is a copy of
-/// the level with all that is under it, made while the level was read: the level has no parent and no next element there.
+/// An element of an interface file, with its attributes and children; null is none. Good during the call it was given
+/// to: never kept, and outside every call of this service each function answers 0 or null for it. In a word it is read
+/// only: at BASE and AFTER it is the client's own, at WHOLE and DONE a copy of the level with all that is under it, made while
+/// the level was read, and the level has no parent and no next element there. In a function of OnFile it may be changed.
 typedef const struct WXL_XmlNodeData* WXL_XmlNode;
 
 /// One call of a word's function: valid until the function returns. The core's own record follows these members.
@@ -102,6 +104,30 @@ typedef struct WXL_XmlCall
     const char* value;     ///< an attribute: its text, ended by a zero; a block: null
     void*       user;      ///< what the declaration gave
 } WXL_XmlCall;
+
+/// One interface file, read and parsed, before anything of it is loaded: valid until the function returns.
+typedef struct WXL_XmlFile
+{
+    uint32_t    structSize;
+    uint32_t    reserved;
+    const char* file; ///< the name the client opened ("Interface\\FrameXML\\UIParent.xml")
+    WXL_XmlNode root; ///< the outermost element of the file (Ui)
+    void*       user; ///< what OnFile was given
+} WXL_XmlFile;
+
+/// One script file, read and not compiled yet: valid until the function returns. The core's own record follows these
+/// members.
+typedef struct WXL_XmlSource
+{
+    uint32_t    structSize;
+    uint32_t    size; ///< of `text`, in bytes
+    const char* file; ///< the name the client opened ("Interface\\FrameXML\\UIParent.lua")
+    const char* text; ///< the bytes of the file, or what a function before this one gave; no zero need follow them
+    void*       user; ///< what OnSource was given
+} WXL_XmlSource;
+
+typedef void(__cdecl* WXL_XmlFileFn)(WXL_XmlFile* file);
+typedef void(__cdecl* WXL_XmlSourceFn)(WXL_XmlSource* source);
 
 /// A word's function. It reads the node and acts on widgets through the table, with `call`. A fault or an exception
 /// in it disables the calling extension alone, and its words go with it.
@@ -148,7 +174,7 @@ typedef struct WXL_XmlApi
     int(__cdecl* Declare)(const WXL_XmlWord* word);
 
     // ---- a node -------------------------------------------------------------------------------------------------
-    // Texts are valid during the call of the word. Every read answers null or 0 for a null node.
+    // Texts are valid during the call. Every read answers null or 0 for a null node.
 
     /// The name of the element.
     const char*(__cdecl* NodeName)(WXL_XmlNode node);
@@ -220,6 +246,62 @@ typedef struct WXL_XmlApi
     /// words and nothing else: the client reads nothing of that template. At BASE of a texture or a font string a 64-bit core
     /// answers 0: a word that asks for one there is declared at AFTER.
     int(__cdecl* Template)(WXL_XmlCall* call, const char* name);
+
+    // ---- the files ----------------------------------------------------------------------------------------------
+    // These members came after the others: read `structSize` before them.
+    //
+    // The functions given to OnFile and OnSource are called in the order they were given, whoever gave them, and each sees
+    // what the one before left. They are kept for the whole session: a reload of the interface keeps them. A fault or an
+    // exception in one disables its extension alone; the others are called, and the file is loaded with what was changed
+    // until then. A file loaded from inside such a function (one that has an addon loaded) is told as any other.
+    //
+    // Security. Such a function runs as the client's own code, whatever the security of the file: the one in place is set
+    // aside and put back after it. A script it runs has the rules of its own call (FunctionCall of wxl.script, Execute of
+    // wxl.interface) and nothing of an addon runs as the client's own through it. A script error raised by hand on the
+    // script state ends the function, with one line in the log, and the file goes on. On a 32-bit core a function that
+    // reads by hand, through that state, a value an addon wrote goes on as that addon's code to its end; on a 64-bit core
+    // it does not.
+
+    /// Calls `fn` for each interface file: those of the tables of contents, those they include, those of the addons. Not the
+    /// key bindings and not the text of an html frame. Declared by nobody, it costs a load nothing. The tree may be
+    /// changed with the functions below, and what is put there is loaded with the security of the file, as the rest of it.
+    /// WXL_OK; WXL_E_INVALID_ARGUMENT without a function; WXL_E_DENIED; WXL_E_UNSUPPORTED for a client whose files the core
+    /// does not see.
+    int(__cdecl* OnFile)(WXL_XmlFileFn fn, void* user);
+
+    // The changes: in the function of OnFile that runs, innermost, on the elements of its own file. Anywhere else, and for an
+    // element of another file, one that was removed, or the copy a word is given, each answers 0 or null and changes
+    // nothing. Names and texts are copied. A text or a value read before is good until its element changes.
+
+    /// 0 for an empty name.
+    int(__cdecl* NodeSetName)(WXL_XmlNode node, const char* name);
+    /// The text of the element: the body of a script written in the file. Null or empty takes it away.
+    int(__cdecl* NodeSetText)(WXL_XmlNode node, const char* text);
+    /// Replaces the attribute, its name compared without case, or adds it after the others. A null value takes it away; the
+    /// answer is 1 when there was none. 0 for an empty name.
+    int(__cdecl* NodeSetAttribute)(WXL_XmlNode node, const char* name, const char* value);
+    // A place is a parent and one of its children, `before`, null for the last place. A `before` that is no child of
+    // `parent` is refused.
+    /// A new element without attributes; null for an empty name.
+    WXL_XmlNode(__cdecl* NodeAdd)(WXL_XmlNode parent, WXL_XmlNode before, const char* name);
+    /// A copy of the element with all that is under it. It may go under the element itself.
+    WXL_XmlNode(__cdecl* NodeCopy)(WXL_XmlNode node, WXL_XmlNode parent, WXL_XmlNode before);
+    /// 0 for the root, and for a place under the element itself.
+    int(__cdecl* NodeMove)(WXL_XmlNode node, WXL_XmlNode parent, WXL_XmlNode before);
+    /// 0 for the root. The element and all under it may be read until the function returns, in this one and in those called
+    /// after it for this file, and have no other use; its own parent and next are null.
+    int(__cdecl* NodeRemove)(WXL_XmlNode node);
+
+    /// Calls `fn` for each script file: a line of a table of contents, a Script or an Include element. Never for a file
+    /// under the WTF folder, where the saved variables are, however its name is written, nor for a text that is no file:
+    /// what a script, the core or an extension runs, and a script written in an interface file, which is the text of an
+    /// element of OnFile. The answers are OnFile's.
+    int(__cdecl* OnSource)(WXL_XmlSourceFn fn, void* user);
+    /// Gives another text for the file, copied now; the last one counts, and `source` then names it. It is compiled under
+    /// the name of the file and runs with its security, and the checksum of the interface stays the one of the file as it
+    /// was read. An empty text is a script that does nothing. 1; 0 for a null text and outside the call `source` was given
+    /// to.
+    int(__cdecl* SourceSetText)(WXL_XmlSource* source, const char* text, uint32_t size);
 } WXL_XmlApi;
 
 #ifdef __cplusplus

@@ -411,6 +411,15 @@ namespace fake::script
     {
         return CallKept(function, values, count, {});
     }
+    /// The security of the caller is set aside for the call, and put back after it.
+    inline int __cdecl FunctionCallOwn(WXL_KeptFunction function, const WXL_ScriptValue* values, uint32_t count)
+    {
+        const std::string found = g_taint;
+        g_taint.clear();
+        const int returned = CallKept(function, values, count, {});
+        g_taint            = found;
+        return returned;
+    }
     inline int __cdecl FunctionIs(WXL_KeptFunction function, WXL_ScriptCall* call, int index)
     {
         const Kept*  kept = FindKept(function);
@@ -572,7 +581,7 @@ namespace fake::script
         &WidgetParent,         &WidgetShown,           &WidgetVisible, &WidgetRect, &WidgetScale,  &WidgetAlpha,
         &FunctionAlive,        &FunctionCall,          &FunctionDrop,  &ObjectType, &ObjectNew,   &ObjectOf,
         &ObjectSelf,           &ObjectAlive,           &ObjectHold,    &ObjectRelease, &FunctionIs, &FunctionForward,
-        &GlobalText,
+        &GlobalText,           &FunctionCallOwn,
     };
 
     inline bool Has(const std::string& name)

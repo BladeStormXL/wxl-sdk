@@ -124,9 +124,29 @@ int main()
         CHECK(fs::Run("Check_Text", { fake::ui::String("CHECK_TEXT") }, &answered) && answered.size() == 3 &&
               answered[0].number == 0 && answered[1].text == "none");
     }
+    // A core published before FunctionCallOwn: the query says so, CallOwn answers false and the member is not read.
+    table.structSize      = offsetof(WXL_ScriptApi, FunctionCallOwn);
+    table.GlobalText      = fs::g_api.GlobalText;
+    table.FunctionCallOwn = [](WXL_KeptFunction, const WXL_ScriptValue*, uint32_t) -> int {
+        std::printf("FAIL FunctionCallOwn of a table that ends before it was called\n");
+        ++g_failures;
+        return 1;
+    };
+    CHECK(ScriptCall::CanReturnTables() && !ScriptFunction::CanCallOwn());
+    CHECK(ui->AddFunction("Check_Own", [](ScriptCall& call) {
+        g_heard = call.Function(1);
+        return call.Return(g_heard.CallOwn(), g_heard.CallOwn(1, "two"));
+    }));
+    {
+        std::vector<Value> answered;
+        g_ran = 0;
+        CHECK(fs::Run("Check_Own", { Fn("before") }, &answered) && answered.size() == 2 && answered[0].number == 0 &&
+              answered[1].number == 0 && g_ran == 0);
+        g_heard.Drop();
+    }
     // The same table, whole from here on.
     table                 = fs::g_api;
-    CHECK(ScriptFunction::CanForward());
+    CHECK(ScriptFunction::CanForward() && ScriptFunction::CanCallOwn());
 
     // ---- 600 functions, and one replaced ------------------------------------------------------------------------
     for (int i = 0; i < 600; ++i)
@@ -136,9 +156,9 @@ int main()
     }
     std::vector<Value> results;
     CHECK(fs::Run("Check_Many599", { fake::ui::Number(41) }, &results) && results.size() == 1 && results[0].number == 42);
-    CHECK(fs::g_added.size() == 602); // and Check_Hear, Check_Text
+    CHECK(fs::g_added.size() == 603); // and Check_Hear, Check_Text, Check_Own
     CHECK(ui->AddFunction("Check_Many0", [](ScriptCall& call) { return call.Return("replaced"); }));
-    CHECK(fs::g_added.size() == 602); // and Check_Hear, Check_Text
+    CHECK(fs::g_added.size() == 603); // and Check_Hear, Check_Text, Check_Own
     CHECK(fs::Run("Check_Many0", {}, &results) && results.size() == 1 && results[0].text == "replaced");
     CHECK(Code(ui->AddFunction("", [](ScriptCall& call) { return call.Return(); })) == Error::InvalidArgument);
     // The longest name, a table's with its dot included, and one character more.
@@ -247,6 +267,21 @@ int main()
     // A function of the client's own code handed over by an addon runs as the addon's.
     CHECK(fs::Run("Check_Keep", { Fn("handed") }, &results, "Addon") && results[1].number == 0);
     CHECK(g_kept.Call() && g_ranAs == "Addon" && fs::g_taint.empty());
+
+    // CallOwn: the client's own function runs as the client's own whoever leads to it, the addon's as the addon's, and
+    // the caller's security is put back, after an error too.
+    CHECK(fs::Run("Check_Keep", { Fn("own") }));
+    fs::g_taint = "Caller";
+    g_ran       = 0;
+    CHECK(g_kept.CallOwn() && g_ranAs.empty() && g_kept.CallOwn(1, "two", true, nullptr) && g_ran == 2 && g_ranAs.empty() &&
+          fs::g_taint == "Caller");
+    CHECK(fs::Run("Check_Keep", { Fn("theirs", "Addon") }) && g_kept.CallOwn() && g_ranAs == "Addon" && fs::g_taint == "Caller");
+    fs::g_taint.clear();
+    CHECK(fs::Run("Check_Keep", { Fn("raises", "", true) }));
+    fs::g_taint = "Caller";
+    CHECK(!g_kept.CallOwn() && g_ranAs.empty() && fs::g_taint == "Caller");
+    fs::g_taint.clear();
+    CHECK(!ScriptFunction().CallOwn());
 
     // Kept, dropped, called.
     CHECK(fs::Run("Check_Keep", { Fn("dropped") }));

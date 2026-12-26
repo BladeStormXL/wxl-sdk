@@ -91,9 +91,71 @@ namespace
         return 1;
     }
 
+    // ---- the files: what each call was given
+    std::vector<std::pair<WXL_XmlFileFn, void*>>   g_files;
+    std::vector<std::pair<WXL_XmlSourceFn, void*>> g_sources;
+    std::string                                    g_given;
+    FakeNode                                       g_made{ "Made", nullptr, nullptr, nullptr, nullptr };
+
+    const char* Shown(WXL_XmlNode node) { return node ? Of(node)->name : "none"; }
+    int __cdecl OnFile(WXL_XmlFileFn fn, void* user)
+    {
+        if (g_status == WXL_OK) g_files.emplace_back(fn, user);
+        return g_status;
+    }
+    int __cdecl NodeSetName(WXL_XmlNode node, const char* name)
+    {
+        g_did += std::string("name ") + Shown(node) + "=" + name + ";";
+        return *name ? 1 : 0;
+    }
+    int __cdecl NodeSetText(WXL_XmlNode node, const char* text)
+    {
+        g_did += std::string("text ") + Shown(node) + "=" + text + ";";
+        return 1;
+    }
+    int __cdecl NodeSetAttribute(WXL_XmlNode node, const char* name, const char* value)
+    {
+        g_did += std::string("attribute ") + Shown(node) + " " + name + (value ? std::string("=") + value : " away") + ";";
+        return 1;
+    }
+    WXL_XmlNode __cdecl NodeAdd(WXL_XmlNode parent, WXL_XmlNode before, const char* name)
+    {
+        g_did += std::string("add ") + name + " in " + Shown(parent) + " before " + Shown(before) + ";";
+        return Raw(&g_made);
+    }
+    WXL_XmlNode __cdecl NodeCopy(WXL_XmlNode node, WXL_XmlNode parent, WXL_XmlNode before)
+    {
+        g_did += std::string("copy ") + Shown(node) + " in " + Shown(parent) + " before " + Shown(before) + ";";
+        return Raw(&g_made);
+    }
+    int __cdecl NodeMove(WXL_XmlNode node, WXL_XmlNode parent, WXL_XmlNode before)
+    {
+        g_did += std::string("move ") + Shown(node) + " in " + Shown(parent) + " before " + Shown(before) + ";";
+        return 0;
+    }
+    int __cdecl NodeRemove(WXL_XmlNode node)
+    {
+        g_did += std::string("remove ") + Shown(node) + ";";
+        return 1;
+    }
+    int __cdecl OnSource(WXL_XmlSourceFn fn, void* user)
+    {
+        if (g_status == WXL_OK) g_sources.emplace_back(fn, user);
+        return g_status;
+    }
+    int __cdecl SourceSetText(WXL_XmlSource* source, const char* text, uint32_t size)
+    {
+        g_given      = std::string(text, size);
+        source->text = g_given.data();
+        source->size = size;
+        return 1;
+    }
+
     const WXL_XmlApi g_table = { sizeof(WXL_XmlApi), WXL_XML_API_VERSION, &Declare, &NodeName, &NodeText, &NodeAttribute,
                                  &NodeAttributeAt,   &NodeParent,         &NodeFirstChild, &NodeNext, &Secure, &SetField,
-                                 &Mixin,             &Append,             &FieldWidget, &CallMethod, &Template };
+                                 &Mixin,             &Append,             &FieldWidget, &CallMethod, &Template, &OnFile,
+                                 &NodeSetName,       &NodeSetText,        &NodeSetAttribute, &NodeAdd, &NodeCopy, &NodeMove,
+                                 &NodeRemove,        &OnSource,           &SourceSetText };
 
     int Run(const Declared& declared, WXL_XmlNode level, WXL_XmlNode node, const char* value, uint32_t flags = 0)
     {
@@ -159,9 +221,60 @@ int main()
     CHECK(Run(anchor, Raw(&block), Raw(&first), "typed logged") == WXL_XML_HANDLED && Run(anchor, Raw(&block), Raw(&first), "logged") == WXL_XML_HANDLED &&
           g_did == "call SetPoint 2 of type logged;call SetPoint 0 logged;");
 
+    // ---- the files ----------------------------------------------------------------------------------------------
+    CHECK(xml.CanSeeFiles());
+    CHECK(xml.OnFile([](XmlFile& file) {
+        g_did += std::string(file.Name()) + ";";
+        const XmlNode root = file.Root(), one = root.First(), two = one.Next();
+        CHECK(one.SetName("Frame") && !one.SetName("") && one.SetText("body") && one.SetAttribute("name", "A") && one.RemoveAttribute("name"));
+        CHECK(root.Add("New", two).Name() == "Made" && root.Add("Last") && one.CopyTo(root, two) && one.CopyTo(one));
+        CHECK(!one.MoveTo(root) && two.Remove());
+        CHECK(!XmlNode().SetName("x") && !XmlNode().Add("x") && !XmlNode().Remove() && !XmlNode().CopyTo(root) && !XmlNode().MoveTo(root) &&
+              !XmlNode().SetText("x") && !XmlNode().SetAttribute("a", "b") && !XmlNode().RemoveAttribute("a"));
+    }).HasValue() && g_files.size() == 1);
+    g_did.clear();
+    {
+        WXL_XmlFile file{ sizeof(WXL_XmlFile), 0, "Interface\\A.xml", Raw(&block), g_files[0].second };
+        g_files[0].first(&file);
+    }
+    CHECK(g_did == "Interface\\A.xml;name KeyValue=Frame;name KeyValue=;text KeyValue=body;attribute KeyValue name=A;"
+                   "attribute KeyValue name away;add New in KeyValues before Other;add Last in KeyValues before none;"
+                   "copy KeyValue in KeyValues before Other;copy KeyValue in KeyValue before none;move KeyValue in KeyValues before none;"
+                   "remove Other;");
+
+    CHECK(xml.OnSource([](XmlSource& source) {
+        if (source.Name() != "Interface\\A.lua") return;
+        CHECK(source.Text() == std::string_view("a\0b", 3) && source.SetText("before " + std::string(source.Text())));
+        CHECK(source.Text() == std::string_view("before a\0b", 10));
+        CHECK(source.SetText(std::string_view()) && source.Text().empty());
+    }).HasValue() && g_sources.size() == 1);
+    {
+        WXL_XmlSource source{ sizeof(WXL_XmlSource), 3, "Interface\\A.lua", "a\0b", g_sources[0].second };
+        g_sources[0].first(&source);
+        CHECK(source.size == 0 && g_given.empty());
+    }
+
+    // A core published before the files: an error, and no member past the end of its table is read.
+    {
+        static WXL_XmlApi older = g_table;
+        older.structSize        = offsetof(WXL_XmlApi, OnFile);
+        older.OnFile            = nullptr;
+        older.OnSource          = nullptr;
+        older.NodeSetName       = nullptr;
+        older.NodeAdd           = nullptr;
+        older.NodeRemove        = nullptr;
+        const Xml     before(&older);
+        const XmlNode node(&older, Raw(&block));
+        CHECK(!before.CanSeeFiles() && before.OnFile([](XmlFile&) {}).Code() == Error::Unsupported &&
+              before.OnSource([](XmlSource&) {}).Code() == Error::Unsupported && Xml().OnFile([](XmlFile&) {}).Code() == Error::Unsupported);
+        CHECK(node.Name() == "KeyValues" && !node.SetName("x") && !node.Add("x") && !node.Remove());
+    }
+
     // What the core refuses comes back as an error.
     g_status = WXL_E_DENIED;
     CHECK(xml.Attribute("Frame", "mixin", [](XmlCall&, std::string_view) {}).Code() == Error::Denied && g_declared.size() == 5);
+    CHECK(xml.OnFile([](XmlFile&) {}).Code() == Error::Denied && xml.OnSource([](XmlSource&) {}).Code() == Error::Denied &&
+          g_files.size() == 1 && g_sources.size() == 1);
 
     std::printf("%d failure(s)\n", g_failures);
     return g_failures ? 1 : 0;

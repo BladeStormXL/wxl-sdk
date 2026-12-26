@@ -51,6 +51,12 @@ namespace wxl
             return api && api->structSize >= offsetof(WXL_ScriptApi, GlobalText) + sizeof api->GlobalText;
         }
 
+        /// Whether `api` has FunctionCallOwn: a core published before it has a shorter table.
+        inline bool ScriptOwns(const WXL_ScriptApi* api)
+        {
+            return api && api->structSize >= offsetof(WXL_ScriptApi, FunctionCallOwn) + sizeof api->FunctionCallOwn;
+        }
+
         inline WXL_ScriptValue ScriptNil()
         {
             WXL_ScriptValue value{};
@@ -311,6 +317,30 @@ namespace wxl
             {
                 const WXL_ScriptValue list[] = { detail::ToScriptValue(values)... };
                 return m_api->FunctionCall(m_id, list, static_cast<uint32_t>(sizeof...(A))) != 0;
+            }
+        }
+
+        /// Whether this core serves CallOwn. On a core published before it CallOwn answers false without calling: ask
+        /// once at start.
+        static bool CanCallOwn() { return detail::ScriptOwns(detail::ScriptApi()); }
+
+        /// Call with the security of the caller set aside: a function kept from the client's own code runs as the client's
+        /// own, also when an addon's code led here; one kept with an addon's security still runs as that addon's. The
+        /// caller's security is put back afterwards, after an error too.
+        ///     // kept at the load of the extension's own script, called from a function any addon may call
+        ///     fill.CallOwn(call.Number(1));
+        /// The values are made anew and carry nothing of whoever gave them: pass only what the function may be told by
+        /// anybody. A widget is passed as itself, whoever made it: a field an addon wrote on it has the function go on as
+        /// that addon's from where it reads it. False as for Call, and on a core without it.
+        template <detail::ScriptValue... A>
+        bool CallOwn(const A&... values) const
+        {
+            if (!m_id || !detail::ScriptOwns(m_api)) return false;
+            if constexpr (sizeof...(A) == 0) return m_api->FunctionCallOwn(m_id, nullptr, 0) != 0;
+            else
+            {
+                const WXL_ScriptValue list[] = { detail::ToScriptValue(values)... };
+                return m_api->FunctionCallOwn(m_id, list, static_cast<uint32_t>(sizeof...(A))) != 0;
             }
         }
 

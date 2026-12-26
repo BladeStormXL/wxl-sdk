@@ -268,6 +268,24 @@ typedef struct WXL_ScriptApi
     /// at each call that uses it, and keep neither it nor what was made of it for another: kept as bytes it has lost
     /// that security, and an addon's text would be handed to the client's own code as clean.
     int(__cdecl* GlobalText)(WXL_ScriptCall* call, const char* name, char* buffer, uint32_t capacity, uint32_t* size);
+
+    // ---- a kept function run as the client's own ------------------------------------------------------------------
+    // This member came after the others: read `structSize` before it.
+
+    /// FunctionCall with the security of the caller set aside: a function kept from the client's own code runs as the
+    /// client's own, also when an addon's code led to the call. One kept with an addon's security runs as that addon's, as
+    /// in FunctionCall. The security of the caller is put back when the call returns, after an error too, and a call made
+    /// from inside this one has its own. No finalizer of a script runs during it, unless a script asks for a collection.
+    ///
+    /// The values are made anew, as the client's own: a nil, a boolean, a number, a string and a table carry nothing of whoever
+    /// gave them, so what an addon handed to the extension arrives as if the client's code had written it. Pass what the
+    /// function may be told by anybody, and never let a script name the function or its values freely. A widget is
+    /// passed as itself, whoever made it: a field an addon wrote on it has the function go on as that addon's from where
+    /// it reads it, as for any code of the client. No argument of a script's call can be passed on as it is here:
+    /// FunctionForward does not run this way.
+    ///
+    /// The answers are FunctionCall's; 0 also on a client that cannot set the security aside.
+    int(__cdecl* FunctionCallOwn)(WXL_KeptFunction function, const WXL_ScriptValue* values, uint32_t count);
 } WXL_ScriptApi;
 
 #ifdef __cplusplus

@@ -3364,7 +3364,7 @@ struct WXL_SceneOcclusionApi size=72 align=8
   48 | void (*)(const float *, const float *, uint32_t) __attribute__((cdecl)) DebugBox
   56 | void (*)(uint32_t) __attribute__((cdecl)) GpuTimerBegin
   64 | void (*)(uint32_t) __attribute__((cdecl)) GpuTimerEnd
-struct WXL_ScriptApi size=288 align=8
+struct WXL_ScriptApi size=296 align=8
   0 | uint32_t structSize
   4 | uint32_t apiVersion
   8 | int (*)(const char *, WXL_ScriptFn) __attribute__((cdecl)) AddFunction
@@ -3402,6 +3402,7 @@ struct WXL_ScriptApi size=288 align=8
   264 | int (*)(WXL_KeptFunction, WXL_ScriptCall *, int) __attribute__((cdecl)) FunctionIs
   272 | int (*)(WXL_KeptFunction, const WXL_ScriptValue *, uint32_t, WXL_ScriptCall *, int) __attribute__((cdecl)) FunctionForward
   280 | int (*)(WXL_ScriptCall *, const char *, char *, uint32_t, uint32_t *) __attribute__((cdecl)) GlobalText
+  288 | int (*)(WXL_KeptFunction, const WXL_ScriptValue *, uint32_t) __attribute__((cdecl)) FunctionCallOwn
 struct WXL_ScriptCall size=16 align=8
   0 | uint32_t structSize
   4 | uint32_t reserved
@@ -3486,7 +3487,7 @@ struct WXL_TextureSection size=24 align=4
   12 | uint32_t width
   16 | uint32_t height
   20 | uint32_t overlapMask
-struct WXL_XmlApi size=128 align=8
+struct WXL_XmlApi size=208 align=8
   0 | uint32_t structSize
   4 | uint32_t apiVersion
   8 | int (*)(const WXL_XmlWord *) __attribute__((cdecl)) Declare
@@ -3504,6 +3505,16 @@ struct WXL_XmlApi size=128 align=8
   104 | WXL_Widget (*)(WXL_XmlCall *, WXL_Widget, const char *) __attribute__((cdecl)) FieldWidget
   112 | int (*)(WXL_XmlCall *, WXL_Widget, const char *, const WXL_ScriptValue *, uint32_t, uint32_t) __attribute__((cdecl)) CallMethod
   120 | int (*)(WXL_XmlCall *, const char *) __attribute__((cdecl)) Template
+  128 | int (*)(WXL_XmlFileFn, void *) __attribute__((cdecl)) OnFile
+  136 | int (*)(WXL_XmlNode, const char *) __attribute__((cdecl)) NodeSetName
+  144 | int (*)(WXL_XmlNode, const char *) __attribute__((cdecl)) NodeSetText
+  152 | int (*)(WXL_XmlNode, const char *, const char *) __attribute__((cdecl)) NodeSetAttribute
+  160 | WXL_XmlNode (*)(WXL_XmlNode, WXL_XmlNode, const char *) __attribute__((cdecl)) NodeAdd
+  168 | WXL_XmlNode (*)(WXL_XmlNode, WXL_XmlNode, WXL_XmlNode) __attribute__((cdecl)) NodeCopy
+  176 | int (*)(WXL_XmlNode, WXL_XmlNode, WXL_XmlNode) __attribute__((cdecl)) NodeMove
+  184 | int (*)(WXL_XmlNode) __attribute__((cdecl)) NodeRemove
+  192 | int (*)(WXL_XmlSourceFn, void *) __attribute__((cdecl)) OnSource
+  200 | int (*)(WXL_XmlSource *, const char *, uint32_t) __attribute__((cdecl)) SourceSetText
 struct WXL_XmlCall size=48 align=8
   0 | uint32_t structSize
   4 | uint32_t flags
@@ -3512,6 +3523,18 @@ struct WXL_XmlCall size=48 align=8
   24 | WXL_XmlNode node
   32 | const char * value
   40 | void * user
+struct WXL_XmlFile size=32 align=8
+  0 | uint32_t structSize
+  4 | uint32_t reserved
+  8 | const char * file
+  16 | WXL_XmlNode root
+  24 | void * user
+struct WXL_XmlSource size=32 align=8
+  0 | uint32_t structSize
+  4 | uint32_t size
+  8 | const char * file
+  16 | const char * text
+  24 | void * user
 struct WXL_XmlWord size=72 align=8
   0 | uint32_t structSize
   4 | uint32_t kind

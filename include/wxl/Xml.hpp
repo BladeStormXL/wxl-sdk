@@ -8,12 +8,23 @@
 //         call.Append(call.Self().Parent(), value, call.Self(), wxl::XmlCall::Once);
 //     });
 //     xml->Block("Region", "KeyValues", [](wxl::XmlCall& call, wxl::XmlNode block) { ... }, wxl::After("mixin"));
+//
+// And the files themselves, before the client loads them:
+//
+//     xml->OnFile([](wxl::XmlFile& file) {
+//         for (wxl::XmlNode element : file.Root().Children())
+//             if (element.Is("EventFrame")) element.SetName("Frame");
+//     });
+//     xml->OnSource([](wxl::XmlSource& source) {
+//         if (source.Name().ends_with("Mine.lua")) source.SetText("local mine = true; " + std::string(source.Text()));
+//     });
 
 #pragma once
 
 #include "wxl/Script.hpp"
 #include "wxl/abi/Xml.h"
 
+#include <cstddef>
 #include <string>
 #include <string_view>
 #include <type_traits>
@@ -83,9 +94,16 @@ namespace wxl
             }
             else return ToScriptValue(value);
         }
+
+        /// Whether `api` has OnFile, OnSource and what goes with them: a core published before them has a shorter table.
+        inline bool XmlFiles(const WXL_XmlApi* api)
+        {
+            return api && api->structSize >= offsetof(WXL_XmlApi, SourceSetText) + sizeof api->SourceSetText;
+        }
     }
 
-    /// An element of an interface file. Read only, and good during the call of the word it was given to.
+    /// An element of an interface file, good during the call it was given to. Read only in a word; in a function of
+    /// Xml::OnFile the elements of the file may be changed.
     class XmlNode
     {
     public:
@@ -125,10 +143,53 @@ namespace wxl
         class Range;
         Range Children() const;
 
+        // ---- the changes ---------------------------------------------------------------------------------------
+        // In the function of Xml::OnFile that runs, innermost, on the elements of its own file. Anywhere else, on an
+        // element that was removed and on a core without them, each answers false or an empty node and changes nothing.
+        // Names and texts are copied; a text read before is good until its element changes.
+
+        /// False for an empty name.
+        bool SetName(std::string_view name) const { return Can() && m_api->NodeSetName(m_node, std::string(name).c_str()) != 0; }
+        /// The text of the element, the body of a script written in the file; an empty one takes it away.
+        bool SetText(std::string_view text) const { return Can() && m_api->NodeSetText(m_node, std::string(text).c_str()) != 0; }
+        /// Replaces the attribute, or adds it after the others.
+        bool SetAttribute(std::string_view name, std::string_view value) const
+        {
+            return Can() && m_api->NodeSetAttribute(m_node, std::string(name).c_str(), std::string(value).c_str()) != 0;
+        }
+        /// True also when the element did not say it.
+        bool RemoveAttribute(std::string_view name) const
+        {
+            return Can() && m_api->NodeSetAttribute(m_node, std::string(name).c_str(), nullptr) != 0;
+        }
+        /// A new child called `name`, in front of the child `before`, or last for an empty node. An empty node when refused.
+        XmlNode Add(std::string_view name) const { return Add(name, XmlNode()); }
+        XmlNode Add(std::string_view name, XmlNode before) const
+        {
+            return Can() ? XmlNode(m_api, m_api->NodeAdd(m_node, before.m_node, std::string(name).c_str())) : XmlNode();
+        }
+        /// A copy of this element, with all that is under it, among the children of `parent`, placed as Add does. The parent
+        /// may be the element itself.
+        XmlNode CopyTo(XmlNode parent) const { return CopyTo(parent, XmlNode()); }
+        XmlNode CopyTo(XmlNode parent, XmlNode before) const
+        {
+            return Can() ? XmlNode(m_api, m_api->NodeCopy(m_node, parent.m_node, before.m_node)) : XmlNode();
+        }
+        /// Moves the element with all that is under it. False for the root, and for a place under the element itself.
+        bool MoveTo(XmlNode parent) const { return MoveTo(parent, XmlNode()); }
+        bool MoveTo(XmlNode parent, XmlNode before) const
+        {
+            return Can() && m_api->NodeMove(m_node, parent.m_node, before.m_node) != 0;
+        }
+        /// Takes the element out with all that is under it: it may be read until the function returns, and nothing else.
+        /// False for the root. In a loop over Children take the next one first.
+        bool Remove() const { return Can() && m_api->NodeRemove(m_node) != 0; }
+
         friend bool operator==(const XmlNode& a, const XmlNode& b) { return a.m_node == b.m_node; }
 
     private:
         static std::string_view View(const char* text) { return text ? std::string_view(text) : std::string_view(); }
+        bool                    Can() const { return m_node && detail::XmlFiles(m_api); }
 
         const WXL_XmlApi* m_api  = nullptr;
         WXL_XmlNode       m_node = nullptr;
@@ -160,6 +221,47 @@ namespace wxl
         XmlNode m_first;
     };
     inline XmlNode::Range XmlNode::Children() const { return Range(First()); }
+
+    /// One interface file, parsed and not loaded yet: what a function of Xml::OnFile is given. Valid until it returns.
+    class XmlFile
+    {
+    public:
+        XmlFile(const WXL_XmlApi* api, const WXL_XmlFile* file) : m_api(api), m_file(file) {}
+        XmlFile(const XmlFile&)            = delete;
+        XmlFile& operator=(const XmlFile&) = delete;
+
+        /// The name the client opened.
+        std::string_view Name() const { return m_file->file ? std::string_view(m_file->file) : std::string_view(); }
+        /// The outermost element, Ui.
+        XmlNode Root() const { return XmlNode(m_api, m_file->root); }
+
+    private:
+        const WXL_XmlApi*  m_api;
+        const WXL_XmlFile* m_file;
+    };
+
+    /// One script file, read and not compiled yet: what a function of Xml::OnSource is given. Valid until it returns.
+    class XmlSource
+    {
+    public:
+        XmlSource(const WXL_XmlApi* api, WXL_XmlSource* source) : m_api(api), m_source(source) {}
+        XmlSource(const XmlSource&)            = delete;
+        XmlSource& operator=(const XmlSource&) = delete;
+
+        /// The name the client opened.
+        std::string_view Name() const { return m_source->file ? std::string_view(m_source->file) : std::string_view(); }
+        /// The bytes of the file, or what was given in their place. Good until SetText.
+        std::string_view Text() const { return m_source->text ? std::string_view(m_source->text, m_source->size) : std::string_view(); }
+        /// Another text for the file, copied now. It runs under the name and with the security of the file.
+        bool SetText(std::string_view text)
+        {
+            return m_api->SourceSetText(m_source, text.data() ? text.data() : "", static_cast<uint32_t>(text.size())) != 0;
+        }
+
+    private:
+        const WXL_XmlApi* m_api;
+        WXL_XmlSource*    m_source;
+    };
 
     /// One call of a word: the widget, the node, and what the word may do on widgets. Valid until the function
     /// returns. Fields are read and written raw, and nothing here raises a script error.
@@ -366,7 +468,54 @@ namespace wxl
             }, options...);
         }
 
+        /// Whether this core tells the files: OnFile and OnSource answer Error::Unsupported when it does not.
+        bool CanSeeFiles() const { return detail::XmlFiles(m_api); }
+
+        /// f(XmlFile&) for each interface file, parsed and not loaded yet: its tree may be changed there. Several functions
+        /// are called in the order they were given, whoever gave them, each on what the one before left. Kept for the
+        /// whole session. The function runs as the client's own code, and what it puts in the tree is loaded with the
+        /// security of the file. A fault or an exception disables the extension alone, and the file is loaded.
+        template <class F>
+            requires std::is_invocable_v<F, XmlFile&>
+        Result<void> OnFile(F) const
+        {
+            static_assert(std::is_empty_v<F> && std::is_default_constructible_v<F>,
+                          "OnFile: the function captures nothing (the core keeps a plain function)");
+            if (!detail::XmlFiles(m_api)) return Error::Unsupported;
+            Table() = m_api;
+            return Answer(m_api->OnFile([](WXL_XmlFile* raw) {
+                detail::Boundary([raw] {
+                    XmlFile file(Table(), raw);
+                    (void)F{}(file);
+                });
+            }, nullptr));
+        }
+
+        /// f(XmlSource&) for each script file, read and not compiled yet: XmlSource::SetText gives another text. Never for a
+        /// file of the WTF folder, nor for a text that is no file; a script written in an interface file is the text of
+        /// an element of OnFile. The rest is as for OnFile.
+        template <class F>
+            requires std::is_invocable_v<F, XmlSource&>
+        Result<void> OnSource(F) const
+        {
+            static_assert(std::is_empty_v<F> && std::is_default_constructible_v<F>,
+                          "OnSource: the function captures nothing (the core keeps a plain function)");
+            if (!detail::XmlFiles(m_api)) return Error::Unsupported;
+            Table() = m_api;
+            return Answer(m_api->OnSource([](WXL_XmlSource* raw) {
+                detail::Boundary([raw] {
+                    XmlSource source(Table(), raw);
+                    (void)F{}(source);
+                });
+            }, nullptr));
+        }
+
     private:
+        static Result<void> Answer(int status)
+        {
+            return status == WXL_OK ? Result<void>() : Result<void>(static_cast<Error>(status));
+        }
+
         /// The table the functions of this extension's words use: the one its first declaration went to.
         static const WXL_XmlApi*& Table()
         {
@@ -394,8 +543,7 @@ namespace wxl
             word.after      = taken.afterCount ? taken.after : nullptr;
             word.afterCount = taken.afterCount;
             word.fn         = fn;
-            const int status = m_api->Declare(&word);
-            return status == WXL_OK ? Result<void>() : Result<void>(static_cast<Error>(status));
+            return Answer(m_api->Declare(&word));
         }
 
         const WXL_XmlApi* m_api = nullptr;
