@@ -274,8 +274,9 @@ typedef struct WXL_ScriptApi
 
     /// FunctionCall with the security of the caller set aside: a function kept from the client's own code runs as the
     /// client's own, also when an addon's code led to the call. One kept with an addon's security runs as that addon's, as
-    /// in FunctionCall. The security of the caller is put back when the call returns, after an error too, and a call made
-    /// from inside this one has its own. No finalizer of a script runs during it, unless a script asks for a collection.
+    /// in FunctionCall. The security of the caller is put back when the call returns, after an error, and when a
+    /// fault in what the function reached ended it and disabled the extension; a call made from inside this one has its
+    /// own. No finalizer of a script runs during it, unless a script asks for a collection.
     ///
     /// The values are made anew, as the client's own: a nil, a boolean, a number, a string and a table carry nothing of whoever
     /// gave them, so what an addon handed to the extension arrives as if the client's code had written it. Pass what the

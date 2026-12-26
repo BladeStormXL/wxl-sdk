@@ -326,7 +326,7 @@ namespace wxl
 
         /// Call with the security of the caller set aside: a function kept from the client's own code runs as the client's
         /// own, also when an addon's code led here; one kept with an addon's security still runs as that addon's. The
-        /// caller's security is put back afterwards, after an error too.
+        /// caller's security is put back afterwards, after an error or a fault too.
         ///     // kept at the load of the extension's own script, called from a function any addon may call
         ///     fill.CallOwn(call.Number(1));
         /// The values are made anew and carry nothing of whoever gave them: pass only what the function may be told by
