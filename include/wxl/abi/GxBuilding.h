@@ -175,7 +175,7 @@ typedef struct WXL_GxBuildingGroup
     /// lists of colours are. The client clears some when a chunk is missing.
     uint32_t flags;
     /// How the header shares out the batches, which lie in this order: those of the doors (between inside and outside, at most
-    /// batchCount), those inside, those outside. As in the file: the client sets them to 0 in groups it cannot reach.
+    /// batchCount), those inside, those outside. As in the file: the client sets the last two to 0 in an antiportal group.
     uint32_t doorBatches;
     uint32_t insideBatches;
     uint32_t outsideBatches;

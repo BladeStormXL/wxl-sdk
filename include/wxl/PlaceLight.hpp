@@ -3,9 +3,14 @@
 // wxl.gxbuilding take them. One code for both, so that a wall and the ground at its foot are never lit apart.
 //
 //     const auto& day = *reinterpret_cast<const DNInfo*>(wxl::offsets::DayNight::g_dnInfo);
-//     FillPlaceLight(day.m_light0, light ? &state : nullptr, frame);      // or a WXL_GxBuildingLight
+//     FillPlaceLight(day.m_light1, light ? &state : nullptr, frame);      // or a WXL_GxBuildingLight
 //     WXL_GxGroundFog fog;
 //     if (FillClientFog(day.m_fog, fog)) { /* its only fog, unless a pass of the screen fogs the solid world */ }
+//
+// Of the client's two lights of the day (DNInfo), the second is the one its world is drawn with. Each update gives both the colours
+// of the hour and of the weather (0x007EE750); then only the second is darkened under a liquid and mixed with a flash (0x007F3230)
+// and lessened by the sun's glare (0x007816F0), which copies it into the light of the world. The first is the minimap's
+// (0x00581E80), and its direction is the one of the update before: the second's is turned after the copy (0x007EEA90).
 //
 // The client's structures are the caller's: a type with the client's members m_dir, m_diffuse and m_ambient (DNLightState),
 // or m_color, m_start, m_end and m_density (DNFogInfo), a colour with b, g, r and a, a direction with x, y and z.
@@ -46,9 +51,10 @@ namespace wxl
         }
     }
 
-    /// The sun and the three ambient colours, as the client's tables store them. `state`, the retail light at the camera, has
-    /// the horizon's and the ground's beside its main ambient colour (null: none): they follow what the client made of the
-    /// main one since (under a liquid, in a storm, a flash), channel by channel. Without them the main one three times.
+    /// The sun and the three ambient colours, as the client's tables store them. `light` is DNInfo::m_light1. `state`, the retail
+    /// light at the camera, has the horizon's and the ground's beside its main ambient colour (null: none), all three of the hour
+    /// and of clear weather: they follow what the client made of the main one since (in a storm, under a liquid, in the sun's
+    /// glare, a flash), by the share it left of each channel. Without them the main one three times.
     /// `to` is a WXL_GxGroundFrame or a WXL_GxBuildingLight; nothing else of it is written.
     template <class ClientLight, class To>
     void FillPlaceLight(const ClientLight& light, const WXL_LightState* state, To& to)
