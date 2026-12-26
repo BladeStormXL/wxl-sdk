@@ -167,6 +167,10 @@ define WXL_FILES_API_NAME "wxl.files"
 define WXL_FILES_API_VERSION 1
 define WXL_GRAPHICS_DEVICE_API_NAME "wxl.graphics.device"
 define WXL_GRAPHICS_DEVICE_API_VERSION 2
+define WXL_GX_BUILDING_API_NAME "wxl.gxbuilding"
+define WXL_GX_BUILDING_API_VERSION 1
+define WXL_GX_BUILDING_FRAME_BYTES 2097152u
+define WXL_GX_BUILDING_MAX_GROUP_BYTES 16777216u
 define WXL_GX_GROUND_API_NAME "wxl.gxground"
 define WXL_GX_GROUND_API_VERSION 1
 define WXL_GX_GROUND_MAX_FOGS 4u
@@ -2697,6 +2701,110 @@ struct WXL_GraphicsDeviceApi size=24 align=4
   12 | void (*)(WXL_DeviceCreateFn) __attribute__((cdecl)) UnregisterFactory
   16 | void (*)(void *) __attribute__((cdecl)) InitBaseDevice
   20 | const void *const *(*)(void) __attribute__((cdecl)) GetBaseVTable
+struct WXL_GxBuilding size=44 align=4
+  0 | uint32_t structSize
+  4 | uint32_t number
+  8 | uint32_t rootFlags
+  12 | uint8_t[4] headerAmbient
+  16 | uint32_t materialCount
+  20 | uint32_t materialBytes
+  24 | uint32_t ambientCount
+  28 | uint32_t ambientBytes
+  32 | const WXL_GxBuildingMaterial * materials
+  36 | const WXL_GxBuildingAmbient * ambients
+  40 | const uint8_t * volumeAmbient
+struct WXL_GxBuildingAmbient size=8 align=4
+  0 | uint32_t doodadSet
+  4 | uint8_t[4] colour
+struct WXL_GxBuildingApi size=60 align=4
+  0 | uint32_t structSize
+  4 | uint32_t apiVersion
+  8 | uint32_t (*)(void) __attribute__((cdecl)) Available
+  12 | uint32_t (*)(void) __attribute__((cdecl)) Session
+  16 | uint32_t (*)(void) __attribute__((cdecl)) Clear
+  20 | uint32_t (*)(const WXL_GxBuilding *) __attribute__((cdecl)) BuildingMade
+  24 | uint32_t (*)(uint32_t) __attribute__((cdecl)) BuildingGone
+  28 | uint32_t (*)(const WXL_GxBuildingGroup *) __attribute__((cdecl)) GroupMade
+  32 | uint32_t (*)(uint32_t) __attribute__((cdecl)) GroupGone
+  36 | uint32_t (*)(const WXL_GxBuildingPlace *) __attribute__((cdecl)) PlaceMade
+  40 | uint32_t (*)(uint32_t) __attribute__((cdecl)) PlaceGone
+  44 | uint32_t (*)(void) __attribute__((cdecl)) Room
+  48 | uint32_t (*)(const WXL_GxBuildingFrame *) __attribute__((cdecl)) Frame
+  52 | uint32_t (*)(uint32_t *, uint32_t) __attribute__((cdecl)) Ready
+  56 | const char *(*)(void) __attribute__((cdecl)) LastError
+struct WXL_GxBuildingBatch size=16 align=4
+  0 | uint32_t firstIndex
+  4 | uint32_t indexCount
+  8 | uint32_t material
+  12 | uint32_t flags
+struct WXL_GxBuildingFrame size=72 align=4
+  0 | uint32_t structSize
+  4 | uint32_t flags
+  8 | float[3] windowSunColour
+  20 | float[3] windowAmbient
+  32 | uint32_t lightBytes
+  36 | uint32_t visibleBytes
+  40 | uint32_t visibleCount
+  44 | uint32_t drawCount
+  48 | uint32_t untoldCount
+  52 | uint32_t glowBytes
+  56 | uint32_t glowCount
+  60 | const WXL_GxBuildingLight * light
+  64 | const WXL_GxBuildingVisible * visible
+  68 | const WXL_GxBuildingGlow * glows
+struct WXL_GxBuildingGlow size=12 align=4
+  0 | uint32_t building
+  4 | uint32_t material
+  8 | uint8_t[4] colour
+struct WXL_GxBuildingGroup size=104 align=4
+  0 | uint32_t structSize
+  4 | uint32_t number
+  8 | uint32_t building
+  12 | uint32_t flags
+  16 | uint32_t doorBatches
+  20 | uint32_t insideBatches
+  24 | uint32_t outsideBatches
+  28 | uint32_t vertexCount
+  32 | uint32_t indexCount
+  36 | uint32_t indexBytes
+  40 | uint32_t batchCount
+  44 | uint32_t batchBytes
+  48 | uint32_t colourCount
+  52 | uint32_t coordinateCount
+  56 | const float * positions
+  60 | const float * normals
+  64 | const uint8_t *[2] colours
+  72 | const float *[4] coordinates
+  88 | const uint8_t * weights
+  92 | const uint8_t * ambient
+  96 | const void * indices
+  100 | const WXL_GxBuildingBatch * batches
+struct WXL_GxBuildingLight size=72 align=4
+  0 | float[3] sunDirection
+  12 | float[3] sunColour
+  24 | float[3] skyAmbient
+  36 | float[3] horizonAmbient
+  48 | float[3] groundAmbient
+  60 | uint32_t fogCount
+  64 | uint32_t fogBytes
+  68 | const WXL_GxGroundFog * fogs
+struct WXL_GxBuildingMaterial size=56 align=4
+  0 | uint32_t shader
+  4 | uint32_t blend
+  8 | uint32_t flags
+  12 | uint8_t[4] glow
+  16 | uint8_t[4] tint
+  20 | const char *[9] pictures
+struct WXL_GxBuildingPlace size=80 align=4
+  0 | uint32_t structSize
+  4 | uint32_t number
+  8 | uint32_t building
+  12 | uint32_t doodadSet
+  16 | float[16] matrix
+struct WXL_GxBuildingVisible size=12 align=4
+  0 | uint32_t place
+  4 | uint32_t group
+  8 | uint32_t marks
 struct WXL_GxGroundApi size=40 align=4
   0 | uint32_t structSize
   4 | uint32_t apiVersion
