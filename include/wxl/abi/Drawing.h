@@ -166,7 +166,8 @@ typedef struct WXL_DrawingAnimation
 /// Who set what. The core knows which extension set each thing on each widget, and puts the stock state back when that
 /// extension is disabled or ends: no clipping, sub-level 0, no picture, no turn, no mask, no effect, a frame that draws its own
 /// again, an animation that does what its class does, a group with the stock end, and for a level see Level. It does so at the next
-/// frame, and for clipping and levels at the first frame outside of a combat. When two extensions set the same thing on one widget the last one holds, and the end of the other changes nothing.
+/// frame, and for clipping and levels at the first frame outside of a combat. When two extensions set the same thing on one widget
+/// the last one holds, and the end of the other changes nothing.
 ///
 /// Code of the extension that the core did not call, a hook or a callback it installed by its own means, is not known for its own:
 /// what it sets outside of any extension's call is never put back, and what another extension had set there no longer is either.
@@ -175,8 +176,8 @@ typedef struct WXL_DrawingAnimation
 /// The client copies every struct and keeps no pointer of the extension: when the extension is gone, nothing of it is left there.
 ///
 /// Nothing here can be read back, and neither GetDrawLayer, GetTexCoord nor any other method of a script tells it: what an
-/// extension set is its own to remember. The level and an alpha that a group kept alone are told, by GetFrameLevel and GetAlpha. Everything goes with the widget, and with the
-/// interface at a reload.
+/// extension set is its own to remember. The level and an alpha that a group kept alone are told, by GetFrameLevel and GetAlpha.
+/// Everything goes with the widget, and with the interface at a reload.
 typedef struct WXL_DrawingApi
 {
     uint32_t structSize;
@@ -339,9 +340,10 @@ typedef struct WXL_DrawingApi
     ///
     /// COORDINATES and FRAMES stay inside the part of the file in use: that of Picture, else the coordinates of the scripts. For the
     /// first 1 is the whole width or height of the part, without its borders, and the picture goes to the left and up as the numbers
-    /// grow. What repeats comes in again on the other side; else the last pixel goes on. COORDINATES do not move on a texture with a
-    /// sweep, on a mask with borders or repeats, on a texture of more than 1024 pieces, or 500 with masks or an effect. Where a script
-    /// turned the coordinates by another angle than a quarter both do nothing.
+    /// grow. What repeats comes in again on the other side; else the last pixel goes on. Beside a mask that is moved, what Masks said
+    /// of its outside holds instead. COORDINATES do not move on a texture with a sweep, on a mask with borders or repeats, on a texture
+    /// of more than 1024 pieces, or 500 with masks or an effect. Where a script turned the coordinates by another angle than a quarter
+    /// both do nothing.
     ///
     /// ANGLES needs what a sweep needs, see Effect, and does nothing while the picture has borders or repeats.
     int(__cdecl* Animation)(WXL_Widget animation, const WXL_DrawingAnimation* change);
@@ -352,7 +354,7 @@ typedef struct WXL_DrawingApi
     /// With WXL_GROUP_KEEP_ALPHA what its alpha animations changed, those of the client included, keeps the last alpha, as if a script
     /// had called SetAlpha with it just before OnFinished: GetAlpha tells it, the next SetAlpha changes it, and the group starts from it
     /// when it plays again. A gradient stays one, and there GetAlpha still answers 1. Stop keeps nothing, and the alpha of COLOUR is not
-    /// kept.
+    /// kept. What another group of the client adds to the same alpha at that moment is kept with it.
     ///
     /// An alpha that is kept already stays when the flag is taken back and when the extension ends. A group that plays then has the
     /// stock end: what its alpha animations changed is as before the play.

@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Script functions over wxl.drawing, the same source for the 32-bit and the 64-bit client: a frame that cuts what it holds, a
 // level of its own, an order inside a layer, borders that do not stretch, a texture that is turned, a round icon, a sweep in
-// place of the shade of a cooldown, an animation of another piece than the one its group is on. Each answers the script "done", "blocked" or "refused". On a client that draws nothing more
-// they are there all the same, and refuse.
+// place of the shade of a cooldown, an animation of another piece than the one its group is on. Each answers the script "done",
+// "blocked" or "refused". On a client that draws nothing more they are there all the same, and refuse.
 
 #include <wxl/Drawing.hpp>
 #include <wxl/wxl.hpp>
