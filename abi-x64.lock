@@ -151,6 +151,8 @@ define WXL_DB2_WEATHER_API_VERSION 1
 define WXL_DB2_WIND_SETTINGS_API_VERSION 1
 define WXL_DB2_ZONE_LIGHT_API_VERSION 1
 define WXL_DB2_ZONE_LIGHT_POINT_API_VERSION 1
+define WXL_DBC_API_NAME "wxl.dbc"
+define WXL_DBC_API_VERSION 1
 define WXL_ECS_ABI 1u
 define WXL_ECS_API_NAME "wxl.ecs"
 define WXL_ECS_API_VERSION 1
@@ -2695,6 +2697,19 @@ struct WXL_Db2ZoneLightRow size=24 align=4
   12 | uint32_t lightId
   16 | float zmin
   20 | float zmax
+struct WXL_DbcApi size=88 align=8
+  0 | uint32_t structSize
+  4 | uint32_t apiVersion
+  8 | WXL_DbcTable (*)(const char *, char *, size_t) __attribute__((cdecl)) Open
+  16 | uint32_t (*)(WXL_DbcTable) __attribute__((cdecl)) RowCount
+  24 | int32_t (*)(WXL_DbcTable) __attribute__((cdecl)) LowestId
+  32 | int32_t (*)(WXL_DbcTable) __attribute__((cdecl)) HighestId
+  40 | uint32_t (*)(WXL_DbcTable, int32_t) __attribute__((cdecl)) PlaceOf
+  48 | int (*)(WXL_DbcTable, uint32_t, int32_t *) __attribute__((cdecl)) IdAt
+  56 | uint32_t (*)(WXL_DbcTable, const char *, uint32_t) __attribute__((cdecl)) Column
+  64 | uint32_t (*)(WXL_DbcTable, uint32_t, uint32_t) __attribute__((cdecl)) Value
+  72 | float (*)(WXL_DbcTable, uint32_t, uint32_t) __attribute__((cdecl)) Float
+  80 | const char *(*)(WXL_DbcTable, uint32_t, uint32_t) __attribute__((cdecl)) Text
 struct WXL_EcsApi size=16 align=8
   0 | uint32_t structSize
   4 | uint32_t apiVersion
