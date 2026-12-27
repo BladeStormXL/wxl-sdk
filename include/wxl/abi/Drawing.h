@@ -132,7 +132,7 @@ typedef struct WXL_DrawingEffect
 /// what it sets outside of any extension's call is never put back, and what another extension had set there no longer is either.
 /// Have WXL_Api::Run call it.
 ///
-/// The client copies every struct and calls nothing of the extension: when the extension is gone, nothing of it is left there.
+/// The client copies every struct and keeps no pointer of the extension: when the extension is gone, nothing of it is left there.
 ///
 /// Nothing here can be read back, and neither GetDrawLayer, GetTexCoord nor any other method of a script tells it: what an
 /// extension set is its own to remember. The level alone is told, by GetFrameLevel. Everything goes with the widget, and with the
@@ -225,9 +225,10 @@ typedef struct WXL_DrawingApi
     /// BLOCKED: it is a look, and a round button still takes the mouse in its corners.
     ///
     /// The mask is an ordinary texture, of any frame, and it stays one: its file, place, size, picture, turn and animations are read at
-    /// each draw, so a change of it shows at once on every texture it masks. One texture can be the mask of many. Its colour and its
-    /// alpha do not count. Hidden, by itself or with a frame above it, without a file, or while its file is read, it hides nothing:
-    /// the texture shows whole. A mask that ends leaves the lists it is in, and the other masks stay.
+    /// each draw, so a change of it shows at once on every texture it masks. One texture can be the mask of many. The same one given
+    /// twice takes two places of the list, and its alpha counts twice. The colour and the alpha a script gives it do not count, nor do
+    /// masks or an effect set on it. Hidden, by itself or with a frame above it, without a file, or while its file is read, it hides
+    /// nothing: the texture shows whole. A mask that ends leaves the lists it is in, and the other masks stay.
     ///
     /// While it is in a list a mask is not drawn itself, on a client without the programs too. Out of all lists it is an ordinary
     /// texture again, and drawn: also when the extension that set it ends. Give it an alpha of 0, and it never shows as itself.
@@ -243,10 +244,14 @@ typedef struct WXL_DrawingApi
     ///
     /// When to ask. Without the programs of the newer files a grey of 0.5 or more is all of it, as SetDesaturated, less is none, and
     /// the rest is not drawn: A SWEEP SHOWS THE WHOLE TEXTURE. Ask Can(WXL_DRAWING_EFFECTS), and Can(WXL_DRAWING_MASKS) for masks, when
-    /// a window is made, not when the extension starts: the client has the programs shortly after its start, then keeps them. A
-    /// player without the files never has them. While Can answers 0 keep the stock look: the stock cooldown and square pictures.
+    /// a window is made, not when the extension starts: the client has the programs shortly after its start, then keeps them. Can tells
+    /// that they are there, not that each way of drawing with them is made: for a few frames after they come, and after the client
+    /// makes its graphics device again, a sweep can still show the whole texture. A player without the files never has them. While
+    /// Can answers 0 keep the stock look: the stock cooldown and square pictures.
     /// What was set before is kept, and is drawn from the moment the programs are there. The end of the extension takes the sweep away
-    /// too, and a texture it made to be swept then shows whole, for as long as its frame is there.
+    /// too, and a texture it made to be swept then shows whole, for as long as its frame is there. A script that moves the sweep learns
+    /// of the end by the error: a script function of an extension that ended raises "its extension is disabled" at each call. Let the
+    /// script catch it, hide that texture and stop, as the example "drawing" does.
     ///
     /// The sweep goes around the middle of the whole texture, also of one a frame cuts, and turns with Turn. Soft edges are drawn on an
     /// upright texture alone, not on one that is turned. Sharp does nothing on a texture one of whose masks has borders or repeats.

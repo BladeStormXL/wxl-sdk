@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Script functions over wxl.drawing, the same source for the 32-bit and the 64-bit client: a frame that cuts what it holds, a
 // level of its own, an order inside a layer, borders that do not stretch, a texture that is turned, a round icon, a sweep in
-// place of the shade of a cooldown. Each answers the script "done", "blocked" or "refused". On a client that draws nothing more they are there all the same, and refuse.
+// place of the shade of a cooldown. Each answers the script "done", "blocked" or "refused". On a client that draws nothing more
+// they are there all the same, and refuse.
 
 #include <wxl/Drawing.hpp>
 #include <wxl/wxl.hpp>
@@ -79,7 +80,13 @@ if WxlDrawing_Can("effects") then
     shade:SetTexture(0, 0, 0, 0.7)
     shade:SetAllPoints()
     if mask then WxlDrawing_Mask(shade, mask) end -- one mask for both
-    cooldown:SetScript("OnUpdate", function() WxlDrawing_Sweep(shade, math.min((GetTime() - start) / length, 1), 1) end)
+    cooldown:SetScript("OnUpdate", function(self)
+        -- An error: the extension has ended, by a fault or otherwise. The shade would show whole from now on, over the one the cooldown
+        -- draws itself again.
+        if pcall(WxlDrawing_Sweep, shade, math.min((GetTime() - start) / length, 1), 1) then return end
+        shade:Hide()
+        self:SetScript("OnUpdate", nil)
+    end)
 end
 )lua";
 }
@@ -91,7 +98,8 @@ class DrawingExample : public Extension
         // Asked by name: a later client can do more, and another may do less.
         if (!drawing) Log::Info("no wxl.drawing service, nothing more is drawn");
         else
-            for (const char* what : { WXL_DRAWING_CLIPPING, WXL_DRAWING_LEVELS, WXL_DRAWING_SUB_LEVELS, WXL_DRAWING_PICTURES, WXL_DRAWING_TURNS, WXL_DRAWING_OWN_DRAWING })
+            for (const char* what : { WXL_DRAWING_CLIPPING, WXL_DRAWING_LEVELS, WXL_DRAWING_SUB_LEVELS, WXL_DRAWING_PICTURES,
+                                      WXL_DRAWING_TURNS, WXL_DRAWING_OWN_DRAWING })
                 Log::Info("{}: {}", what, drawing->Can(what) ? "yes" : "no");
         if (!ui) return;
 
