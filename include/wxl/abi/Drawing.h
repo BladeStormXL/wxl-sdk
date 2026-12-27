@@ -37,6 +37,12 @@ extern "C" {
 /// The names of Picture and Turn.
 #define WXL_DRAWING_PICTURES   "pictures"
 #define WXL_DRAWING_TURNS      "turns"
+/// The names of Masks and Effect. They need programs of newer game files, which the player may not have, and which the client
+/// reads shortly after its start: Can answers for the moment it is asked. See Effect for when to ask, and what shows without them.
+#define WXL_DRAWING_MASKS      "masks"
+#define WXL_DRAWING_EFFECTS    "effects"
+/// The name of OwnDrawing, which needs no file.
+#define WXL_DRAWING_OWN_DRAWING "own-drawing"
 
 /// Flags of Clip. CHILDREN: the child frames, at any depth, are cut to the rectangle of the frame. OWN: its own textures and
 /// texts are cut too. MOUSE: what is cut away takes no mouse; alone it cuts nothing.
@@ -68,6 +74,44 @@ typedef struct WXL_DrawingPicture
     uint32_t reserved; ///< 0
 } WXL_DrawingPicture;
 
+/// The most masks a texture can have.
+#define WXL_MASKS_MAX 3u
+
+/// What holds beside the rectangle of a mask, on each axis. LAST_PIXEL: its last pixel goes on. REPEATS: the mask comes again.
+/// ALL_SHOWS: it hides nothing there. NOTHING_SHOWS: it hides all there.
+#define WXL_MASK_LAST_PIXEL    0u
+#define WXL_MASK_REPEATS       1u
+#define WXL_MASK_ALL_SHOWS     2u
+#define WXL_MASK_NOTHING_SHOWS 3u
+
+/// One mask of a texture, for Masks. At the corners outsideX wins when it is ALL_SHOWS or NOTHING_SHOWS, but outsideY does on a
+/// mask whose coordinates a script has turned by a quarter. In an array the next one starts `structSize` after this one, and all of
+/// them have the same.
+typedef struct WXL_DrawingMask
+{
+    uint32_t   structSize; ///< sizeof(WXL_DrawingMask) of the caller
+    uint32_t   outsideX;   ///< WXL_MASK_*, to the left and the right of it
+    uint32_t   outsideY;   ///< WXL_MASK_*, above and below it
+    uint32_t   reserved;   ///< 0
+    WXL_Widget texture;    ///< the mask, itself a texture
+} WXL_DrawingMask;
+
+/// How a texture is drawn, for Effect. All 0 but angleTo, which is 1: nothing changes. Members are only ever added at the end.
+typedef struct WXL_DrawingEffect
+{
+    uint32_t structSize; ///< sizeof(WXL_DrawingEffect) of the caller
+    uint32_t flags;      ///< 0: none has a name yet
+    float    grey;       ///< 0 its colours to 1 all grey, before the colour a script gives it; SetDesaturated makes it all grey
+    float    sharp;      ///< 0 smooth to 1 each pixel of the file a clean square; it shows on a texture larger than its part of the file
+    /// The sweep: the part that is drawn, in turns, clockwise from the first angle to the second. 0 is the top, 0.25 the right, 0.125
+    /// the upper right corner whatever the shape. A second below the first goes on across the top. 0 and 1: all. Twice the same: nothing.
+    float    angleFrom, angleTo;
+    float    angleSoft;  ///< the width of the fade at both ends of the sweep, in turns, half of it on each side of the angle
+    uint32_t reserved;   ///< 0
+    /// Soft edges: from nothing at each side to all of it this far inside, in units of the interface.
+    float    softLeft, softTop, softRight, softBottom;
+} WXL_DrawingEffect;
+
 /// Main thread only. Members are only ever added at the end: read `structSize` before a member that came after the first
 /// version, or ask Can. No call raises a script error. One that is BLOCKED runs scripts: the client tells the interface before the
 /// call returns (ADDON_ACTION_BLOCKED, MACRO_ACTION_BLOCKED for a macro), and a handler of that event may call the extension, and
@@ -80,13 +124,15 @@ typedef struct WXL_DrawingPicture
 /// combat (PLAYER_REGEN_ENABLED). The core never makes it again.
 ///
 /// Who set what. The core knows which extension set each thing on each widget, and puts the stock state back when that
-/// extension is disabled or ends: no clipping, sub-level 0, no picture, no turn, and for a level see Level. It does so at the next
-/// frame, and for clipping and levels at the first frame outside of a combat. When two extensions set the same thing on one widget
-/// the last one holds, and the end of the other changes nothing.
+/// extension is disabled or ends: no clipping, sub-level 0, no picture, no turn, no mask, no effect, a frame that draws its own
+/// again, and for a level see Level. It does so at the next frame, and for clipping and levels at the first frame outside of a
+/// combat. When two extensions set the same thing on one widget the last one holds, and the end of the other changes nothing.
 ///
 /// Code of the extension that the core did not call, a hook or a callback it installed by its own means, is not known for its own:
 /// what it sets outside of any extension's call is never put back, and what another extension had set there no longer is either.
 /// Have WXL_Api::Run call it.
+///
+/// The client copies every struct and calls nothing of the extension: when the extension is gone, nothing of it is left there.
 ///
 /// Nothing here can be read back, and neither GetDrawLayer, GetTexCoord nor any other method of a script tells it: what an
 /// extension set is its own to remember. The level alone is told, by GetFrameLevel. Everything goes with the widget, and with the
@@ -96,7 +142,8 @@ typedef struct WXL_DrawingApi
     uint32_t structSize;
     uint32_t apiVersion;
 
-    /// Nonzero when this client can do the thing of that name, one of WXL_DRAWING_CLIPPING and the others.
+    /// Nonzero when this client can do the thing of that name now, one of WXL_DRAWING_CLIPPING and the others. The answer for
+    /// WXL_DRAWING_MASKS and WXL_DRAWING_EFFECTS can turn from 0 to nonzero after the start; it reads no file and may be asked often.
     int(__cdecl* Can)(const char* what);
 
     /// Cuts what `frame` holds to its rectangle, WXL_CLIP_* flags; 0 puts the stock state back. The flags of a call replace those
@@ -137,15 +184,16 @@ typedef struct WXL_DrawingApi
 
     /// What `texture` shows of its file; null puts the stock state back. The struct is copied. REFUSED for anything but a texture,
     /// a part outside 0 to 1 or of no size, a negative border, borders wider than the part, a scale of 0 or less, a number that is
-    /// not finite, a flag not named here, a `reserved` that is not 0, a structSize below that of the first version. The borders are
+    /// not finite, a flag not named here, a `reserved` that is not 0, a structSize below that of the first version, and borders or
+    /// repeats on a texture that has a sweep (Effect); a part alone goes with one. The borders are
     /// measured against the file the texture has at the call, once the client has read it: give the file first. A file read later,
     /// or another one, that is too small for them has them made to fit. Never BLOCKED: it is a look.
     ///
     /// Slices. The four corners keep the size of their borders, at `scale`. The edges go along one side and the middle along both,
     /// stretched, or with WXL_PICTURE_REPEAT_* repeated whole from the left and from the top, the last piece cut. Without borders
     /// the whole part is repeated. On a texture too small for its borders all four shrink by one scale, and what is repeated with
-    /// them. It is laid again at each new size of the texture. Above 1024 pieces nothing is repeated any more but stretched, and
-    /// the client says so in a line of its log, once for a texture.
+    /// them. It is laid again at each new size of the texture. A texture that would take more than 1024 pieces is repeated where
+    /// WXL_DRAWING_EFFECTS can be, and stretched elsewhere, with a line in the log of the client, once for a texture.
     ///
     /// No piece shows what is beside it in the file: half a pixel before its end it stands still. A file drawn much smaller than it
     /// is can still let a neighbour through, as in the stock client.
@@ -157,7 +205,7 @@ typedef struct WXL_DrawingApi
 
     /// Turns the shape of `texture`, clockwise, in turns: 0.25 is a quarter. The point it turns around is one of its own rectangle,
     /// 0, 0 the upper left and 1, 1 the lower right; it may lie outside. 0 and every whole turn are the stock state. REFUSED for
-    /// anything but a texture and a number that is not finite. Never BLOCKED: it is a look.
+    /// anything but a texture, a number that is not finite, and a point further than 10000 either way. Never BLOCKED: it is a look.
     ///
     /// It goes with every other thing here: a picture turns as a whole, and a frame that clips cuts the turned shape. It holds for
     /// each new size, place and file of the texture. What the texture shows turns with it, so that a part of a sheet stays that
@@ -167,6 +215,52 @@ typedef struct WXL_DrawingApi
     ///
     /// The rectangle does not turn: what is anchored to the texture, its size and its place as scripts read them stay as they are.
     int(__cdecl* Turn)(WXL_Widget texture, float turns, float originX, float originY);
+
+    // As the two above: read `structSize` before each of these.
+
+    /// The masks of `texture`, up to WXL_MASKS_MAX, in place of those it had; a count of 0 takes them away. The array is copied. The
+    /// alpha of each mask multiplies that of the texture, where the two lie on the screen. The order does not matter. REFUSED for
+    /// anything but a texture, more masks than that, no array, a mask that is not a texture or is the texture itself, an outside that
+    /// is not a WXL_MASK_*, a `reserved` that is not 0, a structSize below that of the first version: the masks it had stay. Never
+    /// BLOCKED: it is a look, and a round button still takes the mouse in its corners.
+    ///
+    /// The mask is an ordinary texture, of any frame, and it stays one: its file, place, size, picture, turn and animations are read at
+    /// each draw, so a change of it shows at once on every texture it masks. One texture can be the mask of many. Its colour and its
+    /// alpha do not count. Hidden, by itself or with a frame above it, without a file, or while its file is read, it hides nothing:
+    /// the texture shows whole. A mask that ends leaves the lists it is in, and the other masks stay.
+    ///
+    /// While it is in a list a mask is not drawn itself, on a client without the programs too. Out of all lists it is an ordinary
+    /// texture again, and drawn: also when the extension that set it ends. Give it an alpha of 0, and it never shows as itself.
+    ///
+    /// Only a texture of the blend modes "BLEND" and "ADD" is masked, and one of "DISABLE" or "ALPHAKEY" that has a colour or an alpha
+    /// other than the stock ones. With another mode, and without the programs, it is drawn as if it had no mask.
+    int(__cdecl* Masks)(WXL_Widget texture, const WXL_DrawingMask* masks, uint32_t count);
+
+    /// Grey, sharp pixels, a sweep and soft edges of `texture`; null puts the stock state back. The struct is copied. REFUSED for
+    /// anything but a texture, a grey, a sharp or an angle outside 0 to 1, a soft edge below 0 or above 10000, a flag, a `reserved` that
+    /// is not 0, a structSize below that of the first version, and a sweep on a texture whose picture has borders or repeats. Never
+    /// BLOCKED: it is a look.
+    ///
+    /// When to ask. Without the programs of the newer files a grey of 0.5 or more is all of it, as SetDesaturated, less is none, and
+    /// the rest is not drawn: A SWEEP SHOWS THE WHOLE TEXTURE. Ask Can(WXL_DRAWING_EFFECTS), and Can(WXL_DRAWING_MASKS) for masks, when
+    /// a window is made, not when the extension starts: the client has the programs shortly after its start, then keeps them. A
+    /// player without the files never has them. While Can answers 0 keep the stock look: the stock cooldown and square pictures.
+    /// What was set before is kept, and is drawn from the moment the programs are there. The end of the extension takes the sweep away
+    /// too, and a texture it made to be swept then shows whole, for as long as its frame is there.
+    ///
+    /// The sweep goes around the middle of the whole texture, also of one a frame cuts, and turns with Turn. Soft edges are drawn on an
+    /// upright texture alone, not on one that is turned. Sharp does nothing on a texture one of whose masks has borders or repeats.
+    /// It goes with masks, and with the blend modes of Masks.
+    int(__cdecl* Effect)(WXL_Widget texture, const WXL_DrawingEffect* effect);
+
+    /// With `on` 0 a Cooldown or a StatusBar no longer draws what its kind draws by itself: the shade, the edge and the flash at the
+    /// end of the first, the bar of the second. Any other value is the stock state. REFUSED for any other frame. Never BLOCKED.
+    ///
+    /// Its other textures, its texts and its child frames are drawn, and nothing else changes: values, scripts, the texture of the bar and
+    /// its place. A cooldown keeps its time, stays shown for the second its flash takes, and hides with all it holds. Nothing of
+    /// the extension is called to draw in its place: give the frame a texture, with Effect or Masks. Those need the programs and this
+    /// does not, so turn a cooldown off only where Can(WXL_DRAWING_EFFECTS), or nothing tells its time.
+    int(__cdecl* OwnDrawing)(WXL_Widget frame, int on);
 } WXL_DrawingApi;
 
 #ifdef __cplusplus

@@ -161,7 +161,10 @@ define WXL_DRAWING_API_VERSION 1
 define WXL_DRAWING_BLOCKED -1
 define WXL_DRAWING_CLIPPING "clipping"
 define WXL_DRAWING_DONE 1
+define WXL_DRAWING_EFFECTS "effects"
 define WXL_DRAWING_LEVELS "levels"
+define WXL_DRAWING_MASKS "masks"
+define WXL_DRAWING_OWN_DRAWING "own-drawing"
 define WXL_DRAWING_PICTURES "pictures"
 define WXL_DRAWING_REFUSED 0
 define WXL_DRAWING_SUB_LEVELS "sub-levels"
@@ -243,6 +246,11 @@ define WXL_LUA_VALUES_MAX_DEPTH 64
 define WXL_MAP_LIGHT_API_NAME "wxl.maplight"
 define WXL_MAP_LIGHT_API_VERSION 1
 define WXL_MAP_LIGHT_SHARED_MAX 128u
+define WXL_MASKS_MAX 3u
+define WXL_MASK_ALL_SHOWS 2u
+define WXL_MASK_LAST_PIXEL 0u
+define WXL_MASK_NOTHING_SHOWS 3u
+define WXL_MASK_REPEATS 1u
 define WXL_MINGW 0
 define WXL_MODEL_DATA_API_NAME "wxl.modeldata"
 define WXL_MODEL_DATA_API_VERSION 1
@@ -2743,7 +2751,7 @@ struct WXL_DbcApi size=88 align=8
   64 | uint32_t (*)(WXL_DbcTable, uint32_t, uint32_t) __attribute__((cdecl)) Value
   72 | float (*)(WXL_DbcTable, uint32_t, uint32_t) __attribute__((cdecl)) Float
   80 | const char *(*)(WXL_DbcTable, uint32_t, uint32_t) __attribute__((cdecl)) Text
-struct WXL_DrawingApi size=56 align=8
+struct WXL_DrawingApi size=80 align=8
   0 | uint32_t structSize
   4 | uint32_t apiVersion
   8 | int (*)(const char *) __attribute__((cdecl)) Can
@@ -2752,6 +2760,28 @@ struct WXL_DrawingApi size=56 align=8
   32 | int (*)(WXL_Widget, int32_t) __attribute__((cdecl)) SubLevel
   40 | int (*)(WXL_Widget, const WXL_DrawingPicture *) __attribute__((cdecl)) Picture
   48 | int (*)(WXL_Widget, float, float, float) __attribute__((cdecl)) Turn
+  56 | int (*)(WXL_Widget, const WXL_DrawingMask *, uint32_t) __attribute__((cdecl)) Masks
+  64 | int (*)(WXL_Widget, const WXL_DrawingEffect *) __attribute__((cdecl)) Effect
+  72 | int (*)(WXL_Widget, int) __attribute__((cdecl)) OwnDrawing
+struct WXL_DrawingEffect size=48 align=4
+  0 | uint32_t structSize
+  4 | uint32_t flags
+  8 | float grey
+  12 | float sharp
+  16 | float angleFrom
+  20 | float angleTo
+  24 | float angleSoft
+  28 | uint32_t reserved
+  32 | float softLeft
+  36 | float softTop
+  40 | float softRight
+  44 | float softBottom
+struct WXL_DrawingMask size=24 align=8
+  0 | uint32_t structSize
+  4 | uint32_t outsideX
+  8 | uint32_t outsideY
+  12 | uint32_t reserved
+  16 | WXL_Widget texture
 struct WXL_DrawingPicture size=48 align=4
   0 | uint32_t structSize
   4 | uint32_t flags

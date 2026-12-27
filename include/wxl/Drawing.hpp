@@ -13,6 +13,8 @@
 #include "wxl/abi/Drawing.h"
 
 #include <cstdint>
+#include <initializer_list>
+#include <span>
 
 namespace wxl
 {
@@ -39,6 +41,31 @@ namespace wxl
         DrawingPicture& Repeats(uint32_t which) { return flags = which, *this; }
         /// Units of the interface for one pixel of the file.
         DrawingPicture& Scale(float units) { return scale = units, *this; }
+    };
+
+    /// One mask of a texture: another texture, and what holds beside its rectangle, WXL_MASK_*; as made here, nothing shows there.
+    struct DrawingMask : WXL_DrawingMask
+    {
+        DrawingMask(const Widget& mask, uint32_t outside = WXL_MASK_NOTHING_SHOWS) : DrawingMask(mask, outside, outside) {}
+        DrawingMask(const Widget& mask, uint32_t across, uint32_t down)
+            : WXL_DrawingMask{ sizeof(WXL_DrawingMask), across, down, 0, mask.Id() } {}
+    };
+    static_assert(sizeof(DrawingMask) == sizeof(WXL_DrawingMask), "an array of them is one of the C struct");
+
+    /// How a texture is drawn: wxl/abi/Drawing.h says what each member is. As made here: as a stock one.
+    struct DrawingEffect : WXL_DrawingEffect
+    {
+        DrawingEffect() : WXL_DrawingEffect{ sizeof(WXL_DrawingEffect), 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0 } {}
+
+        /// 0 its colours to 1 all grey.
+        DrawingEffect& Grey(float amount) { return grey = amount, *this; }
+        /// 0 smooth to 1 clean squares.
+        DrawingEffect& Sharp(float amount) { return sharp = amount, *this; }
+        /// The part that is drawn, in turns, clockwise from the top; `soft` is the width of the fade at both ends.
+        DrawingEffect& Sweep(float from, float to, float soft = 0) { return angleFrom = from, angleTo = to, angleSoft = soft, *this; }
+        /// Soft edges in units of the interface: one for all four sides, or each.
+        DrawingEffect& Edges(float all) { return Edges(all, all, all, all); }
+        DrawingEffect& Edges(float l, float t, float r, float b) { return softLeft = l, softTop = t, softRight = r, softBottom = b, *this; }
     };
 
     /// `Service<Drawing> drawing;`. Absent on a 32-bit client, and on a 64-bit one that draws nothing more. The functions are
@@ -95,6 +122,37 @@ namespace wxl
         Drawn Turn(const Widget& texture, float turns, float originX = 0.5f, float originY = 0.5f) const
         {
             return Has(&WXL_DrawingApi::Turn) ? Answer(m_api->Turn(texture.Id(), turns, originX, originY)) : Drawn::Refused;
+        }
+
+        /// The masks of a texture, up to WXL_MASKS_MAX, in place of those it had. Give each an alpha of 0: it is drawn as an ordinary
+        /// texture once it is in no list.
+        Drawn Masks(const Widget& texture, std::span<const DrawingMask> masks) const
+        {
+            if (!Has(&WXL_DrawingApi::Masks)) return Drawn::Refused;
+            return Answer(m_api->Masks(texture.Id(), masks.data(), static_cast<uint32_t>(masks.size())));
+        }
+        Drawn Masks(const Widget& texture, std::initializer_list<DrawingMask> masks) const
+        {
+            return Masks(texture, std::span<const DrawingMask>(masks.begin(), masks.size()));
+        }
+        /// None any more.
+        Drawn NoMasks(const Widget& texture) const { return Masks(texture, std::span<const DrawingMask>()); }
+
+        /// Grey, sharp pixels, a sweep and soft edges. Without the programs of newer files a sweep shows the whole texture: ask
+        /// Can(WXL_DRAWING_EFFECTS) when a window is made, and keep the stock look while it answers false.
+        Drawn Effect(const Widget& texture, const DrawingEffect& effect) const
+        {
+            return Has(&WXL_DrawingApi::Effect) ? Answer(m_api->Effect(texture.Id(), &effect)) : Drawn::Refused;
+        }
+        Drawn NoEffect(const Widget& texture) const
+        {
+            return Has(&WXL_DrawingApi::Effect) ? Answer(m_api->Effect(texture.Id(), nullptr)) : Drawn::Refused;
+        }
+
+        /// Whether a cooldown or a status bar draws its shade or its bar itself; true: the stock state.
+        Drawn OwnDrawing(const Widget& frame, bool on) const
+        {
+            return Has(&WXL_DrawingApi::OwnDrawing) ? Answer(m_api->OwnDrawing(frame.Id(), on)) : Drawn::Refused;
         }
 
     private:

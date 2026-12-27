@@ -47,7 +47,26 @@ namespace
         return g_answer;
     }
 
-    WXL_DrawingApi g_drawing = { sizeof(WXL_DrawingApi), WXL_DRAWING_API_VERSION, &Can, &Clip, &Level, &SubLevel, &Picture, &Turn };
+    WXL_DrawingMask    g_masks[3];
+    const WXL_DrawingMask* g_maskArray = nullptr;
+    WXL_DrawingEffect  g_effect;
+    bool               g_effected = false;
+    int __cdecl Masks(WXL_Widget texture, const WXL_DrawingMask* masks, uint32_t count)
+    {
+        g_asked = Asked{ 'm', texture, int32_t(count), 0 }, g_maskArray = masks;
+        for (uint32_t i = 0; i < count && i < 3; ++i) g_masks[i] = masks[i];
+        return g_answer;
+    }
+    int __cdecl Effect(WXL_Widget texture, const WXL_DrawingEffect* effect)
+    {
+        g_asked = Asked{ 'e', texture, 0, 0 };
+        if ((g_effected = effect != nullptr)) g_effect = *effect;
+        return g_answer;
+    }
+    int __cdecl OwnDrawing(WXL_Widget frame, int on) { return g_asked = Asked{ 'o', frame, on, 0 }, g_answer; }
+
+    WXL_DrawingApi g_drawing = { sizeof(WXL_DrawingApi), WXL_DRAWING_API_VERSION, &Can, &Clip, &Level, &SubLevel, &Picture, &Turn,
+                                 &Masks, &Effect, &OwnDrawing };
 }
 
 int main()
@@ -64,6 +83,8 @@ int main()
     CHECK(!none && !none.Table() && !none.Can(WXL_DRAWING_CLIPPING));
     CHECK(none.Clip(frame, Drawing::Children) == Drawn::Refused && none.Level(frame, 3) == Drawn::Refused && none.SubLevel(frame, 1) == Drawn::Refused);
     CHECK(none.Picture(frame, {}) == Drawn::Refused && none.NoPicture(frame) == Drawn::Refused && none.Turn(frame, 0.25f) == Drawn::Refused);
+    CHECK(none.Masks(frame, { frame }) == Drawn::Refused && none.NoMasks(frame) == Drawn::Refused && none.Effect(frame, {}) == Drawn::Refused);
+    CHECK(none.NoEffect(frame) == Drawn::Refused && none.OwnDrawing(frame, false) == Drawn::Refused);
     CHECK(g_asked == Asked{});
 
     api.PublishInterface(WXL_DRAWING_API_NAME, WXL_DRAWING_API_VERSION, &g_drawing);
@@ -94,11 +115,37 @@ int main()
         CHECK(drawing->NoPicture(frame) == one.drawn && g_asked.what == 'p' && !g_pictured);
         CHECK(drawing->Turn(frame, -0.25f) == one.drawn && g_asked == (Asked{ 't', frame.Id(), 0, 0 }) && g_turn[0] == -0.25f && g_turn[1] == 0.5f && g_turn[2] == 0.5f);
         CHECK(drawing->Turn(frame, 1, 2, -3) == one.drawn && g_turn[0] == 1 && g_turn[1] == 2 && g_turn[2] == -3);
+
+        const Widget other(nullptr, 0x200000003ull);
+        CHECK(drawing->Masks(frame, { other, { frame, WXL_MASK_REPEATS }, { other, WXL_MASK_LAST_PIXEL, WXL_MASK_ALL_SHOWS } }) == one.drawn);
+        CHECK(g_asked == (Asked{ 'm', frame.Id(), 3, 0 }) && g_masks[0].texture == other.Id() && g_masks[1].texture == frame.Id() && g_masks[2].texture == other.Id());
+        CHECK(g_masks[0].outsideX == 3 && g_masks[0].outsideY == 3 && g_masks[1].outsideX == 1 && g_masks[1].outsideY == 1 && g_masks[2].outsideX == 0 && g_masks[2].outsideY == 2);
+        for (const WXL_DrawingMask& mask : g_masks) CHECK(mask.structSize == sizeof(WXL_DrawingMask) && mask.reserved == 0);
+        const DrawingMask list[] = { other, frame };
+        CHECK(drawing->Masks(frame, list) == one.drawn && g_asked.number == 2 && g_maskArray == list);
+        CHECK(drawing->NoMasks(frame) == one.drawn && g_asked == (Asked{ 'm', frame.Id(), 0, 0 }));
+        CHECK(drawing->Effect(frame, DrawingEffect().Grey(0.5f).Sharp(0.25f).Sweep(0.125f, 0.75f, 0.0625f).Edges(1, 2, 3, 4)) == one.drawn);
+        CHECK(g_asked == (Asked{ 'e', frame.Id(), 0, 0 }) && g_effected && g_effect.structSize == sizeof(WXL_DrawingEffect) && g_effect.flags == 0 && g_effect.reserved == 0);
+        CHECK(g_effect.grey == 0.5f && g_effect.sharp == 0.25f && g_effect.angleFrom == 0.125f && g_effect.angleTo == 0.75f && g_effect.angleSoft == 0.0625f);
+        CHECK(g_effect.softLeft == 1 && g_effect.softTop == 2 && g_effect.softRight == 3 && g_effect.softBottom == 4);
+        CHECK(drawing->Effect(frame, DrawingEffect().Edges(5)) == one.drawn && g_effect.softLeft == 5 && g_effect.softBottom == 5 && g_effect.grey == 0 &&
+              g_effect.sharp == 0 && g_effect.angleFrom == 0 && g_effect.angleTo == 1 && g_effect.angleSoft == 0);
+        CHECK(drawing->NoEffect(frame) == one.drawn && g_asked.what == 'e' && !g_effected);
+        CHECK(drawing->OwnDrawing(frame, false) == one.drawn && g_asked == (Asked{ 'o', frame.Id(), 0, 0 }) && drawing->OwnDrawing(frame, true) == one.drawn && g_asked.number == 1);
     }
 
-    // A core whose table ends before the two that came after: they are not called.
+    // A core whose table ends before one of those that came after the first: it is not called.
     g_answer = WXL_DRAWING_DONE;
     g_asked  = Asked{};
+    g_drawing.structSize = offsetof(WXL_DrawingApi, OwnDrawing);
+    CHECK(drawing->OwnDrawing(frame, true) == Drawn::Refused && g_asked == Asked{} && drawing->NoEffect(frame) == Drawn::Done && g_asked.what == 'e');
+    g_asked = Asked{};
+    g_drawing.structSize = offsetof(WXL_DrawingApi, Effect);
+    CHECK(drawing->NoEffect(frame) == Drawn::Refused && drawing->Effect(frame, {}) == Drawn::Refused && g_asked == Asked{} && drawing->NoMasks(frame) == Drawn::Done && g_asked.what == 'm');
+    g_asked = Asked{};
+    g_drawing.structSize = offsetof(WXL_DrawingApi, Masks);
+    CHECK(drawing->NoMasks(frame) == Drawn::Refused && drawing->Masks(frame, { frame }) == Drawn::Refused && g_asked == Asked{} && drawing->Turn(frame, 0) == Drawn::Done && g_asked.what == 't');
+    g_asked = Asked{};
     g_drawing.structSize = offsetof(WXL_DrawingApi, Turn);
     CHECK(drawing->Turn(frame, 0.5f) == Drawn::Refused && g_asked == Asked{} && drawing->NoPicture(frame) == Drawn::Done && g_asked.what == 'p');
     g_asked = Asked{};

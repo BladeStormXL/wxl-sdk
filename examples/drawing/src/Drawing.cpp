@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Script functions over wxl.drawing, the same source for the 32-bit and the 64-bit client: a frame that cuts what it holds, a
-// level of its own, an order inside a layer, borders that do not stretch, a texture that is turned. Each answers the script
-// "done", "blocked" or "refused". On a client that draws nothing more they are there all the same, and refuse.
+// level of its own, an order inside a layer, borders that do not stretch, a texture that is turned, a round icon, a sweep in
+// place of the shade of a cooldown. Each answers the script "done", "blocked" or "refused". On a client that draws nothing more they are there all the same, and refuse.
 
 #include <wxl/Drawing.hpp>
 #include <wxl/wxl.hpp>
@@ -53,6 +53,32 @@ arrow:SetHeight(32)
 arrow:SetPoint("TOP", button, "BOTTOM", 0, -10)
 WxlDrawing_Slices(button, 0, 0.625, 0, 0.6875, 8)
 WxlDrawing_Turn(arrow, 0.25)
+-- Asked here, when the window is made: at the start of the client the answer can still be no. Without them the icon stays square
+-- and the cooldown the stock one. The mask has an alpha of 0: it masks all the same, and never shows as a texture of its own.
+local icon = free:CreateTexture(nil, "ARTWORK")
+icon:SetTexture("Interface\\Icons\\INV_Misc_Book_09")
+icon:SetWidth(64)
+icon:SetHeight(64)
+icon:SetPoint("TOP", arrow, "BOTTOM", 0, -10)
+if WxlDrawing_Can("masks") then
+    local mask = free:CreateTexture(nil, "ARTWORK")
+    mask:SetTexture("Interface\\CharacterFrame\\TempPortraitAlphaMask")
+    mask:SetAllPoints(icon)
+    mask:SetAlpha(0)
+    WxlDrawing_Mask(icon, mask)
+end
+if not UIParent then return end -- the login screens have no cooldown
+local cooldown = CreateFrame("Cooldown", nil, free)
+cooldown:SetAllPoints(icon)
+local start, length = GetTime(), 60
+cooldown:SetCooldown(start, length)
+if WxlDrawing_Can("effects") then
+    WxlDrawing_OwnDrawing(cooldown, false)
+    local shade = cooldown:CreateTexture(nil, "ARTWORK")
+    shade:SetTexture(0, 0, 0, 0.7)
+    shade:SetAllPoints()
+    cooldown:SetScript("OnUpdate", function() WxlDrawing_Sweep(shade, math.min((GetTime() - start) / length, 1), 1) end)
+end
 )lua";
 }
 
@@ -63,7 +89,7 @@ class DrawingExample : public Extension
         // Asked by name: a later client can do more, and another may do less.
         if (!drawing) Log::Info("no wxl.drawing service, nothing more is drawn");
         else
-            for (const char* what : { WXL_DRAWING_CLIPPING, WXL_DRAWING_LEVELS, WXL_DRAWING_SUB_LEVELS, WXL_DRAWING_PICTURES, WXL_DRAWING_TURNS })
+            for (const char* what : { WXL_DRAWING_CLIPPING, WXL_DRAWING_LEVELS, WXL_DRAWING_SUB_LEVELS, WXL_DRAWING_PICTURES, WXL_DRAWING_TURNS, WXL_DRAWING_OWN_DRAWING })
                 Log::Info("{}: {}", what, drawing->Can(what) ? "yes" : "no");
         if (!ui) return;
 
@@ -105,6 +131,27 @@ class DrawingExample : public Extension
             const Widget texture = call.Widget(1);
             if (!texture) return call.Fail("a widget is expected");
             return call.Return(Said(drawing ? drawing->Turn(texture, static_cast<float>(call.Number(2))) : Drawn::Refused));
+        });
+        // WxlDrawing_Can(what): whether the client can do it now, "masks" and "effects" among others.
+        add("WxlDrawing_Can", [](ScriptCall& call) { return call.Return(drawing && drawing->Can(std::string(call.Text(1)).c_str())); });
+        // WxlDrawing_Mask(texture, mask): the texture shows where the other one does.
+        add("WxlDrawing_Mask", [](ScriptCall& call) {
+            const Widget texture = call.Widget(1), mask = call.Widget(2);
+            if (!texture || !mask) return call.Fail("two widgets are expected");
+            return call.Return(Said(drawing ? drawing->Masks(texture, { mask }) : Drawn::Refused));
+        });
+        // WxlDrawing_Sweep(texture, from, to): the part of it from one angle to the other, in turns, clockwise from the top.
+        add("WxlDrawing_Sweep", [](ScriptCall& call) {
+            const Widget texture = call.Widget(1);
+            if (!texture) return call.Fail("a widget is expected");
+            const auto from = static_cast<float>(call.Number(2)), to = static_cast<float>(call.Number(3));
+            return call.Return(Said(drawing ? drawing->Effect(texture, DrawingEffect().Sweep(from, to)) : Drawn::Refused));
+        });
+        // WxlDrawing_OwnDrawing(frame, on): whether a cooldown or a status bar draws its shade or its bar.
+        add("WxlDrawing_OwnDrawing", [](ScriptCall& call) {
+            const Widget frame = call.Widget(1);
+            if (!frame) return call.Fail("a widget is expected");
+            return call.Return(Said(drawing ? drawing->OwnDrawing(frame, call.Bool(2)) : Drawn::Refused));
         });
         if (drawing)
             if (auto run = ui->AddScript("wxl-drawing", kPicture, Interface::Glue | Interface::Game, Interface::AfterLoad); !run)

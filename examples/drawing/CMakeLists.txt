@@ -13,9 +13,17 @@ wxl_add_load_test(wxl-drawing ARGS
     --call "WxlDrawing_Order @Art:Texture 2"
     --call "WxlDrawing_Slices @Art:Texture 0 0.5 0 0.5 8"
     --call "WxlDrawing_Turn @Art:Texture 0.25"
+    --call "WxlDrawing_Can masks"
+    --call "WxlDrawing_Mask @Art:Texture @Round:Texture"
+    --call "WxlDrawing_Sweep @Art:Texture 0.25 1"
+    --call "WxlDrawing_OwnDrawing @Clock:Cooldown false"
     --expect-log "wxl-drawing: no wxl.drawing service, nothing more is drawn"
     --expect-log "script: WxlDrawing_Clip(<widget 1>) = \"refused\""
     --expect-log "script: WxlDrawing_Clip(7) raised: a widget is expected"
     --expect-log "script: WxlDrawing_Order(<widget 2>, 2) = \"refused\""
     --expect-log "script: WxlDrawing_Slices(<widget 2>, 0, 0.5, 0, 0.5, 8) = \"refused\""
-    --expect-log "script: WxlDrawing_Turn(<widget 2>, 0.25) = \"refused\"")
+    --expect-log "script: WxlDrawing_Turn(<widget 2>, 0.25) = \"refused\""
+    --expect-log "script: WxlDrawing_Can(\"masks\") = false"
+    --expect-log "script: WxlDrawing_Mask(<widget 2>, <widget 3>) = \"refused\""
+    --expect-log "script: WxlDrawing_Sweep(<widget 2>, 0.25, 1) = \"refused\""
+    --expect-log "script: WxlDrawing_OwnDrawing(<widget 4>, false) = \"refused\"")
