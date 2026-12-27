@@ -2,6 +2,7 @@
 // Dbc: the wxl.dbc service in C++, the rows of the game's own tables.
 //
 //     Service<Dbc> dbc;
+//     if (!dbc) return; // a 64-bit client that does not give its rows
 //     if (const DbcTable spells = dbc->Open("Spell"))
 //     {
 //         const uint32_t icon     = spells.Column("SpellIconID");

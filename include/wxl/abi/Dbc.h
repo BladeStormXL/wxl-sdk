@@ -25,10 +25,15 @@ typedef const struct WXL_DbcTableData* WXL_DbcTable;
 
 /// A row is at a place, from 0 to RowCount - 1, in the order of the file. A place and a text hold until the client ends on a
 /// 64-bit client. On a 32-bit one an extension may replace the rows of a table: the rows are looked for again at each call,
-/// what a call answers is good until the caller returns to the client, and the id of a row is the thing to keep.
+/// what a call answers is good until the caller returns to the client, and the id of a row is the thing to keep. There a table
+/// may also have more rows than its file, those an extension added: a 64-bit client has the rows of the file alone.
 ///
 /// A column is its number in the 3.3.5 file, from 0: each element of an array is a column of its own, and a localised text has
-/// 17, one for each language and one for its flags, any of which gives the text in the language of the client.
+/// 17, one for each language and one for its flags, any of which gives the text in the language of the client, "" when the file
+/// has none in that language. The flags cannot be read as a number.
+///
+/// The names of tables and columns come from the community definitions of WoWDBDefs, changed where these only number a column
+/// or name it wrong: VehicleSeat alone, whose columns have the names of the next layout.
 ///
 /// A handle that is none, a place or a column there is not, a column of another type: the call answers 0, null or
 /// WXL_DBC_NONE, and reads nothing.
@@ -50,14 +55,16 @@ typedef struct WXL_DbcApi
     int32_t(__cdecl* LowestId)(WXL_DbcTable table);
     int32_t(__cdecl* HighestId)(WXL_DbcTable table);
 
-    /// The place of the row of an id, the last one when several have it; WXL_DBC_NONE when there is none.
+    /// The place of the row of an id, the last one when several have it; WXL_DBC_NONE when there is none, and for a row that an
+    /// extension of a 32-bit client serves by its id alone, outside of the rows of the table.
     uint32_t(__cdecl* PlaceOf)(WXL_DbcTable table, int32_t id);
-    /// The id of the row at a place; in a file without a column for it (ItemClass, ItemSubClass) it is the place. 1, or 0 with
-    /// `id` as it was.
+    /// The id of the row at a place. The client numbers the rows of some tables by their place, and the id is then the place:
+    /// files without a column for it, such as ItemClass and ItemSubClass, and Cfg_Configs and WorldChunkSounds, whose column
+    /// named ID is a value like another. 1, or 0 with `id` as it was.
     int(__cdecl* IdAt)(WXL_DbcTable table, uint32_t place, int32_t* id);
 
-    /// The number of a column, to ask once and keep: by its name in the community definitions (WoWDBDefs), case as written,
-    /// and the element of an array, 0 for anything else. WXL_DBC_NONE for an unknown name and past the last element.
+    /// The number of a column, to ask once and keep: by its name, case as written, and the element of an array, 0 for anything
+    /// else. WXL_DBC_NONE for an unknown name and past the last element.
     uint32_t(__cdecl* Column)(WXL_DbcTable table, const char* name, uint32_t element);
 
     /// A whole number, to cast to int32_t where it is a signed one. A column of one byte is widened without its sign.

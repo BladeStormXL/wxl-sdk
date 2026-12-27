@@ -1,0 +1,4 @@
+tools/dbc/tables.lua holds names of tables and columns from the definitions of WoWDBDefs
+(https://github.com/wowdev/WoWDBDefs), under the Creative Commons Attribution-ShareAlike 4.0 licence
+(https://creativecommons.org/licenses/by-sa/4.0/). Changes were made: columns named, renamed, joined or given another type,
+and tables left out.
