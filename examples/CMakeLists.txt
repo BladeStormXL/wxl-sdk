@@ -11,6 +11,7 @@ add_subdirectory(lua)       # a global script function, an interface event and a
 add_subdirectory(storage)   # a file name answered with another, a file that is on no disk, both read back
 add_subdirectory(script)    # script functions, a widget and a kept script function, one source for both clients
 add_subdirectory(dbc)       # the rows of the game's own tables: a value by id, a table read whole
+add_subdirectory(drawing)   # a frame that cuts what it holds, a level, an order inside a layer, where the client can
 
 # The world of entities is a 64-bit client's: this one builds in x64 only.
 if(CMAKE_SIZEOF_VOID_P EQUAL 8)

@@ -14,6 +14,9 @@ define WXL_BONE_POSE_API_VERSION 1
 define WXL_CHARACTER_LOOK_API_NAME "wxl.character-look"
 define WXL_CHARACTER_LOOK_API_VERSION 1
 define WXL_CLIENT_BUILD 12340
+define WXL_CLIP_CHILDREN 1u
+define WXL_CLIP_MOUSE 4u
+define WXL_CLIP_OWN 2u
 define WXL_COMPILER_CLANG 0
 define WXL_COMPILER_GCC 1
 define WXL_COMPILER_NAME "gcc"
@@ -153,6 +156,14 @@ define WXL_DB2_ZONE_LIGHT_API_VERSION 1
 define WXL_DB2_ZONE_LIGHT_POINT_API_VERSION 1
 define WXL_DBC_API_NAME "wxl.dbc"
 define WXL_DBC_API_VERSION 1
+define WXL_DRAWING_API_NAME "wxl.drawing"
+define WXL_DRAWING_API_VERSION 1
+define WXL_DRAWING_BLOCKED -1
+define WXL_DRAWING_CLIPPING "clipping"
+define WXL_DRAWING_DONE 1
+define WXL_DRAWING_LEVELS "levels"
+define WXL_DRAWING_REFUSED 0
+define WXL_DRAWING_SUB_LEVELS "sub-levels"
 define WXL_ECS_ABI 1u
 define WXL_ECS_API_NAME "wxl.ecs"
 define WXL_ECS_API_VERSION 1
@@ -196,6 +207,7 @@ define WXL_HOST_TERMINAL_API_VERSION 1
 define WXL_INTERFACE_API_NAME "wxl.interface"
 define WXL_INTERFACE_API_VERSION 1
 define WXL_INTERFACE_MAX_EVENT_NAME 63
+define WXL_LEVEL_FIXED 1u
 define WXL_LIGHT_API_NAME "wxl.light"
 define WXL_LIGHT_API_VERSION 1
 define WXL_LOG_DEBUG 1
@@ -260,6 +272,7 @@ define WXL_SETTING_KIND_TEXT 3
 define WXL_SOUND_API_NAME "wxl.sound"
 define WXL_SOUND_API_VERSION 1
 define WXL_STORAGE_API_VERSION 1
+define WXL_STRATA_FIXED 2u
 define WXL_XML_AFTER 1u
 define WXL_XML_API_NAME "wxl.xml"
 define WXL_XML_API_VERSION 1
@@ -2710,6 +2723,13 @@ struct WXL_DbcApi size=88 align=8
   64 | uint32_t (*)(WXL_DbcTable, uint32_t, uint32_t) __attribute__((cdecl)) Value
   72 | float (*)(WXL_DbcTable, uint32_t, uint32_t) __attribute__((cdecl)) Float
   80 | const char *(*)(WXL_DbcTable, uint32_t, uint32_t) __attribute__((cdecl)) Text
+struct WXL_DrawingApi size=40 align=8
+  0 | uint32_t structSize
+  4 | uint32_t apiVersion
+  8 | int (*)(const char *) __attribute__((cdecl)) Can
+  16 | int (*)(WXL_Widget, uint32_t) __attribute__((cdecl)) Clip
+  24 | int (*)(WXL_Widget, int32_t, uint32_t) __attribute__((cdecl)) Level
+  32 | int (*)(WXL_Widget, int32_t) __attribute__((cdecl)) SubLevel
 struct WXL_EcsApi size=16 align=8
   0 | uint32_t structSize
   4 | uint32_t apiVersion
