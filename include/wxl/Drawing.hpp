@@ -68,6 +68,26 @@ namespace wxl
         DrawingEffect& Edges(float l, float t, float r, float b) { return softLeft = l, softTop = t, softRight = r, softBottom = b, *this; }
     };
 
+    /// What an animation does in place of what its class does: wxl/abi/Drawing.h says what each member is.
+    ///
+    ///     drawing->Animation(animation, DrawingAnimation(WXL_ANIMATE_TURN, arrow).To(1)); // once around its middle
+    struct DrawingAnimation : WXL_DrawingAnimation
+    {
+        /// WXL_ANIMATE_*, and what it changes; without a target, what the group is on. As made here: all numbers 0, around the middle.
+        explicit DrawingAnimation(uint32_t what, const Widget& on = {})
+            : WXL_DrawingAnimation{ sizeof(WXL_DrawingAnimation), what, on.Id(), {}, {}, 0.5f, 0.5f, 0, 0, 0, 0 } {}
+
+        /// The numbers at the start and at the end, as many as the property has.
+        DrawingAnimation& From(float a, float b = 0, float c = 0, float d = 0) { return from[0] = a, from[1] = b, from[2] = c, from[3] = d, *this; }
+        DrawingAnimation& To(float a, float b = 0, float c = 0, float d = 0) { return to[0] = a, to[1] = b, to[2] = c, to[3] = d, *this; }
+        /// The point that stays in place, 0, 0 the upper left of the target.
+        DrawingAnimation& Origin(float x, float y) { return originX = x, originY = y, *this; }
+        /// It adds to what the target has, in place of replacing it.
+        DrawingAnimation& Adds() { return flags |= WXL_ANIMATION_ADD, *this; }
+        /// The cells of a sheet, and how many of them are used; 0: all.
+        DrawingAnimation& Sheet(uint32_t across, uint32_t down, uint32_t used = 0) { return columns = across, rows = down, frames = used ? used : across * down, *this; }
+    };
+
     /// `Service<Drawing> drawing;`. Absent on a 32-bit client, and on a 64-bit one that draws nothing more. The functions are
     /// those of wxl/abi/Drawing.h, on the main thread; what was set cannot be read back.
     class Drawing
@@ -153,6 +173,22 @@ namespace wxl
         Drawn OwnDrawing(const Widget& frame, bool on) const
         {
             return Has(&WXL_DrawingApi::OwnDrawing) ? Answer(m_api->OwnDrawing(frame.Id(), on)) : Drawn::Refused;
+        }
+
+        /// What an animation does, on a target of any parent, in place of what its class does.
+        Drawn Animation(const Widget& animation, const DrawingAnimation& change) const
+        {
+            return Has(&WXL_DrawingApi::Animation) ? Answer(m_api->Animation(animation.Id(), &change)) : Drawn::Refused;
+        }
+        /// What its class does again.
+        Drawn NoAnimation(const Widget& animation) const
+        {
+            return Has(&WXL_DrawingApi::Animation) ? Answer(m_api->Animation(animation.Id(), nullptr)) : Drawn::Refused;
+        }
+        /// Whether what the alpha animations of a group changed keeps the last alpha when the group ends; false: the stock state.
+        Drawn KeepAlpha(const Widget& group, bool keep = true) const
+        {
+            return Has(&WXL_DrawingApi::GroupEnd) ? Answer(m_api->GroupEnd(group.Id(), keep ? WXL_GROUP_KEEP_ALPHA : 0)) : Drawn::Refused;
         }
 
     private:

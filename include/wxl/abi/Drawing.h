@@ -43,6 +43,8 @@ extern "C" {
 #define WXL_DRAWING_EFFECTS    "effects"
 /// The name of OwnDrawing, which needs no file.
 #define WXL_DRAWING_OWN_DRAWING "own-drawing"
+/// The name of Animation and GroupEnd. ANGLES, and what an animation does to a mask, need the programs of WXL_DRAWING_EFFECTS as well.
+#define WXL_DRAWING_ANIMATIONS "animations"
 
 /// Flags of Clip. CHILDREN: the child frames, at any depth, are cut to the rectangle of the frame. OWN: its own textures and
 /// texts are cut too. MOUSE: what is cut away takes no mouse; alone it cuts nothing.
@@ -112,6 +114,44 @@ typedef struct WXL_DrawingEffect
     float    softLeft, softTop, softRight, softBottom;
 } WXL_DrawingEffect;
 
+/// What an animation changes on its target, for WXL_DrawingAnimation, and the numbers of `from` and `to` it goes through. A texture
+/// has all of them, a text ALPHA, MOVE and COLOUR, a frame, with all that is below it, ALPHA, SCALE, MOVE and TURN.
+///
+/// ALPHA: the alpha, 0 to 1. SCALE: how many times as wide, how many times as high. MOVE: to the right, up, in units of the
+/// interface. TURN: turns, clockwise. COORDINATES: how far the coordinates go to the right in the file, and down. FRAMES: the cells of
+/// a sheet, one after the other; no numbers. ANGLES: angleFrom and angleTo of WXL_DrawingEffect. COLOUR: the colour of SetVertexColor,
+/// red, green, blue and alpha, 0 to 1.
+#define WXL_ANIMATE_ALPHA       1u
+#define WXL_ANIMATE_SCALE       2u
+#define WXL_ANIMATE_MOVE        3u
+#define WXL_ANIMATE_TURN        4u
+#define WXL_ANIMATE_COORDINATES 5u
+#define WXL_ANIMATE_FRAMES      6u
+#define WXL_ANIMATE_ANGLES      7u
+#define WXL_ANIMATE_COLOUR      8u
+
+/// Flag of WXL_DrawingAnimation: it adds to what the target has. Without it, it replaces that. It says nothing for FRAMES.
+#define WXL_ANIMATION_ADD 1u
+
+/// What an animation does in place of what its class does, for Animation. Members are only ever added at the end.
+typedef struct WXL_DrawingAnimation
+{
+    uint32_t   structSize; ///< sizeof(WXL_DrawingAnimation) of the caller
+    uint32_t   property;   ///< WXL_ANIMATE_*
+    WXL_Widget target;     ///< a frame, a texture or a text, of any parent; 0: what the group is on
+    float      from[4];    ///< at the start; what the property does not use is not looked at
+    float      to[4];      ///< at the end
+    /// For SCALE and TURN, the point that stays in place, in the rectangle of the target: 0, 0 its upper left, 1, 1 its lower right.
+    float      originX, originY;
+    uint32_t   flags;      ///< WXL_ANIMATION_*
+    /// For FRAMES: the sheet has columns by rows equal cells, read by rows from the top, each from left to right, and `frames` of them
+    /// are used, 1 to all. Each has the same time, and the last one holds at the end.
+    uint32_t   columns, rows, frames;
+} WXL_DrawingAnimation;
+
+/// Flag of GroupEnd: what the alpha animations of the group change keeps the last alpha.
+#define WXL_GROUP_KEEP_ALPHA 1u
+
 /// Main thread only. Members are only ever added at the end: read `structSize` before a member that came after the first
 /// version, or ask Can. No call raises a script error. One that is BLOCKED runs scripts: the client tells the interface before the
 /// call returns (ADDON_ACTION_BLOCKED, MACRO_ACTION_BLOCKED for a macro), and a handler of that event may call the extension, and
@@ -125,8 +165,8 @@ typedef struct WXL_DrawingEffect
 ///
 /// Who set what. The core knows which extension set each thing on each widget, and puts the stock state back when that
 /// extension is disabled or ends: no clipping, sub-level 0, no picture, no turn, no mask, no effect, a frame that draws its own
-/// again, and for a level see Level. It does so at the next frame, and for clipping and levels at the first frame outside of a
-/// combat. When two extensions set the same thing on one widget the last one holds, and the end of the other changes nothing.
+/// again, an animation that does what its class does, a group with the stock end, and for a level see Level. It does so at the next
+/// frame, and for clipping and levels at the first frame outside of a combat. When two extensions set the same thing on one widget the last one holds, and the end of the other changes nothing.
 ///
 /// Code of the extension that the core did not call, a hook or a callback it installed by its own means, is not known for its own:
 /// what it sets outside of any extension's call is never put back, and what another extension had set there no longer is either.
@@ -135,7 +175,7 @@ typedef struct WXL_DrawingEffect
 /// The client copies every struct and keeps no pointer of the extension: when the extension is gone, nothing of it is left there.
 ///
 /// Nothing here can be read back, and neither GetDrawLayer, GetTexCoord nor any other method of a script tells it: what an
-/// extension set is its own to remember. The level alone is told, by GetFrameLevel. Everything goes with the widget, and with the
+/// extension set is its own to remember. The level and an alpha that a group kept alone are told, by GetFrameLevel and GetAlpha. Everything goes with the widget, and with the
 /// interface at a reload.
 typedef struct WXL_DrawingApi
 {
@@ -266,6 +306,57 @@ typedef struct WXL_DrawingApi
     /// the extension is called to draw in its place: give the frame a texture, with Effect or Masks. Those need the programs and this
     /// does not, so turn a cooldown off only where Can(WXL_DRAWING_EFFECTS), or nothing tells its time.
     int(__cdecl* OwnDrawing)(WXL_Widget frame, int on);
+
+    // These two came together, after the others: read `structSize` before them.
+
+    /// What `animation` does, whatever its class, in place of what the class does; null gives that back. The struct is copied. Its
+    /// time, delays, order, smoothing, loops and scripts stay its own. REFUSED for anything but an animation, a property not named here
+    /// or one the target does not have, a target that is gone, a flag not named here, an alpha or a colour outside 0 to 1 (-1 to 1 with
+    /// WXL_ANIMATION_ADD), any other number further than 10000 either way, a sheet without cells or with more frames than cells, ANGLES
+    /// on a texture whose picture has borders or repeats, a structSize below that of the first version: what it did before stays.
+    /// Never BLOCKED, a protected frame as the target included: it is a look.
+    ///
+    /// Only the drawing changes. The scripts read the alpha, the size and the coordinates the target has without the animation, the
+    /// mouse finds it where it was, and what is anchored to it stays.
+    ///
+    /// When. It plays with its group. In its start delay it changes nothing; once through it holds its last numbers until the group
+    /// ends, loops or is stopped, and then the target is as before, at once. Paused, or while the frame of the group is hidden, it
+    /// holds. A hidden target is changed as well. A group whose animations take no time at all changes nothing and, as in the stock
+    /// client, never ends. When the target ends the animation goes on in time and changes nothing, until another call for it.
+    ///
+    /// In the middle of a play. A call holds from the next picture on, at the point the animation has reached. Given back there, by a
+    /// call or by the end of the extension, its target is as before and the class goes on from that point; the class "Animation" does
+    /// nothing. The group plays on, and its scripts run.
+    ///
+    /// Several on one target work together, of several groups too. Of those that replace a property the one that began last holds; what
+    /// the others add goes on top, and a scale multiplies. A turn that replaces stands in place of that of Turn. The client's own
+    /// animations of the same target go on below: a move adds to theirs, an alpha that replaces hides theirs.
+    ///
+    /// A frame that is scaled, moved or turned is one piece: its textures, texts and child frames go around the one origin, and what
+    /// Clip cuts is cut where it is drawn. Models, films, the minimap, the areas of quests and what a ScrollFrame shows follow in place
+    /// and size but do not turn. Texts are stretched, not made again, and a little rough meanwhile. Soft edges (Effect) are not drawn on
+    /// what a frame turns.
+    ///
+    /// COORDINATES and FRAMES stay inside the part of the file in use: that of Picture, else the coordinates of the scripts. For the
+    /// first 1 is the whole width or height of the part, without its borders, and the picture goes to the left and up as the numbers
+    /// grow. What repeats comes in again on the other side; else the last pixel goes on. COORDINATES do not move on a texture with a
+    /// sweep, on a mask with borders or repeats, on a texture of more than 1024 pieces, or 500 with masks or an effect. Where a script
+    /// turned the coordinates by another angle than a quarter both do nothing.
+    ///
+    /// ANGLES needs what a sweep needs, see Effect, and does nothing while the picture has borders or repeats.
+    int(__cdecl* Animation)(WXL_Widget animation, const WXL_DrawingAnimation* change);
+
+    /// What `group`, a group of animations, does each time it ends by itself or by Finish: WXL_GROUP_* flags, 0 for the stock end.
+    /// REFUSED for anything but a group and for a flag not named here. Never BLOCKED.
+    ///
+    /// With WXL_GROUP_KEEP_ALPHA what its alpha animations changed, those of the client included, keeps the last alpha, as if a script
+    /// had called SetAlpha with it just before OnFinished: GetAlpha tells it, the next SetAlpha changes it, and the group starts from it
+    /// when it plays again. A gradient stays one, and there GetAlpha still answers 1. Stop keeps nothing, and the alpha of COLOUR is not
+    /// kept.
+    ///
+    /// An alpha that is kept already stays when the flag is taken back and when the extension ends. A group that plays then has the
+    /// stock end: what its alpha animations changed is as before the play.
+    int(__cdecl* GroupEnd)(WXL_Widget group, uint32_t flags);
 } WXL_DrawingApi;
 
 #ifdef __cplusplus

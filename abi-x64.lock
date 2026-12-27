@@ -5,6 +5,15 @@ enum DamageKind::Periodic 2
 enum DamageKind::Shield 4
 enum DamageKind::Spell 1
 enum DamageKind::Split 3
+define WXL_ANIMATE_ALPHA 1u
+define WXL_ANIMATE_ANGLES 7u
+define WXL_ANIMATE_COLOUR 8u
+define WXL_ANIMATE_COORDINATES 5u
+define WXL_ANIMATE_FRAMES 6u
+define WXL_ANIMATE_MOVE 3u
+define WXL_ANIMATE_SCALE 2u
+define WXL_ANIMATE_TURN 4u
+define WXL_ANIMATION_ADD 1u
 define WXL_API_VERSION 2
 define WXL_APPEARANCE_API_NAME "wxl.appearance"
 define WXL_APPEARANCE_API_VERSION 1
@@ -156,6 +165,7 @@ define WXL_DB2_ZONE_LIGHT_API_VERSION 1
 define WXL_DB2_ZONE_LIGHT_POINT_API_VERSION 1
 define WXL_DBC_API_NAME "wxl.dbc"
 define WXL_DBC_API_VERSION 1
+define WXL_DRAWING_ANIMATIONS "animations"
 define WXL_DRAWING_API_NAME "wxl.drawing"
 define WXL_DRAWING_API_VERSION 1
 define WXL_DRAWING_BLOCKED -1
@@ -193,6 +203,7 @@ define WXL_FILES_API_NAME "wxl.files"
 define WXL_FILES_API_VERSION 1
 define WXL_GRAPHICS_DEVICE_API_NAME "wxl.graphics.device"
 define WXL_GRAPHICS_DEVICE_API_VERSION 2
+define WXL_GROUP_KEEP_ALPHA 1u
 define WXL_GX_BUILDING_API_NAME "wxl.gxbuilding"
 define WXL_GX_BUILDING_API_VERSION 1
 define WXL_GX_BUILDING_FRAME_BYTES 2097152u
@@ -2751,7 +2762,19 @@ struct WXL_DbcApi size=88 align=8
   64 | uint32_t (*)(WXL_DbcTable, uint32_t, uint32_t) __attribute__((cdecl)) Value
   72 | float (*)(WXL_DbcTable, uint32_t, uint32_t) __attribute__((cdecl)) Float
   80 | const char *(*)(WXL_DbcTable, uint32_t, uint32_t) __attribute__((cdecl)) Text
-struct WXL_DrawingApi size=80 align=8
+struct WXL_DrawingAnimation size=72 align=8
+  0 | uint32_t structSize
+  4 | uint32_t property
+  8 | WXL_Widget target
+  16 | float[4] from
+  32 | float[4] to
+  48 | float originX
+  52 | float originY
+  56 | uint32_t flags
+  60 | uint32_t columns
+  64 | uint32_t rows
+  68 | uint32_t frames
+struct WXL_DrawingApi size=96 align=8
   0 | uint32_t structSize
   4 | uint32_t apiVersion
   8 | int (*)(const char *) __attribute__((cdecl)) Can
@@ -2763,6 +2786,8 @@ struct WXL_DrawingApi size=80 align=8
   56 | int (*)(WXL_Widget, const WXL_DrawingMask *, uint32_t) __attribute__((cdecl)) Masks
   64 | int (*)(WXL_Widget, const WXL_DrawingEffect *) __attribute__((cdecl)) Effect
   72 | int (*)(WXL_Widget, int) __attribute__((cdecl)) OwnDrawing
+  80 | int (*)(WXL_Widget, const WXL_DrawingAnimation *) __attribute__((cdecl)) Animation
+  88 | int (*)(WXL_Widget, uint32_t) __attribute__((cdecl)) GroupEnd
 struct WXL_DrawingEffect size=48 align=4
   0 | uint32_t structSize
   4 | uint32_t flags

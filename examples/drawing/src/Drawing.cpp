@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Script functions over wxl.drawing, the same source for the 32-bit and the 64-bit client: a frame that cuts what it holds, a
 // level of its own, an order inside a layer, borders that do not stretch, a texture that is turned, a round icon, a sweep in
-// place of the shade of a cooldown. Each answers the script "done", "blocked" or "refused". On a client that draws nothing more
+// place of the shade of a cooldown, an animation of another piece than the one its group is on. Each answers the script "done", "blocked" or "refused". On a client that draws nothing more
 // they are there all the same, and refuse.
 
 #include <wxl/Drawing.hpp>
@@ -54,6 +54,22 @@ arrow:SetHeight(32)
 arrow:SetPoint("TOP", button, "BOTTOM", 0, -10)
 WxlDrawing_Slices(button, 0, 0.625, 0, 0.6875, 8)
 WxlDrawing_Turn(arrow, 0.25)
+-- One group of one frame, three animations of other pieces: the arrow turns, the button moves a little, then is half as strong and
+-- stays so. "Animation" is the class that does nothing by itself: refused, or once the extension has ended, nothing is seen.
+if WxlDrawing_Can("animations") then
+    local group = frame:CreateAnimationGroup()
+    local function piece(order, seconds)
+        local animation = group:CreateAnimation("Animation")
+        animation:SetOrder(order)
+        animation:SetDuration(seconds)
+        return animation
+    end
+    WxlDrawing_Animate(piece(1, 2), arrow, "turn", 0.25, 1.25)
+    WxlDrawing_Animate(piece(1, 2), button, "move", 20, 0)
+    WxlDrawing_Animate(piece(2, 1), button, "alpha", 1, 0.5)
+    WxlDrawing_KeepAlpha(group, true)
+    group:Play()
+end
 -- Asked here, when the window is made: at the start of the client the answer can still be no. Without them the icon stays square
 -- and the cooldown the stock one. The mask has an alpha of 0: it masks all the same, and never shows as a texture of its own.
 local icon = free:CreateTexture(nil, "ARTWORK")
@@ -99,7 +115,7 @@ class DrawingExample : public Extension
         if (!drawing) Log::Info("no wxl.drawing service, nothing more is drawn");
         else
             for (const char* what : { WXL_DRAWING_CLIPPING, WXL_DRAWING_LEVELS, WXL_DRAWING_SUB_LEVELS, WXL_DRAWING_PICTURES,
-                                      WXL_DRAWING_TURNS, WXL_DRAWING_OWN_DRAWING })
+                                      WXL_DRAWING_TURNS, WXL_DRAWING_OWN_DRAWING, WXL_DRAWING_ANIMATIONS })
                 Log::Info("{}: {}", what, drawing->Can(what) ? "yes" : "no");
         if (!ui) return;
 
@@ -162,6 +178,24 @@ class DrawingExample : public Extension
             const Widget frame = call.Widget(1);
             if (!frame) return call.Fail("a widget is expected");
             return call.Return(Said(drawing ? drawing->OwnDrawing(frame, call.Bool(2)) : Drawn::Refused));
+        });
+        // WxlDrawing_Animate(animation, target, "alpha" or "move" or "turn", from, to): what the animation does from now on, on a target
+        // of any parent; without "from" and "to" the animation does what its class does again.
+        add("WxlDrawing_Animate", [](ScriptCall& call) {
+            const Widget animation = call.Widget(1), target = call.Widget(2);
+            if (!animation) return call.Fail("a widget is expected");
+            if (!drawing) return call.Return(Said(Drawn::Refused));
+            if (call.Count() < 5) return call.Return(Said(drawing->NoAnimation(animation)));
+            const std::string what(call.Text(3));
+            const uint32_t    property = what == "alpha" ? WXL_ANIMATE_ALPHA : what == "move" ? WXL_ANIMATE_MOVE : WXL_ANIMATE_TURN;
+            const auto        from = static_cast<float>(call.Number(4)), to = static_cast<float>(call.Number(5));
+            return call.Return(Said(drawing->Animation(animation, DrawingAnimation(property, target).From(from).To(to))));
+        });
+        // WxlDrawing_KeepAlpha(group, on): whether what its alpha animations changed keeps the last alpha when the group ends.
+        add("WxlDrawing_KeepAlpha", [](ScriptCall& call) {
+            const Widget group = call.Widget(1);
+            if (!group) return call.Fail("a widget is expected");
+            return call.Return(Said(drawing ? drawing->KeepAlpha(group, call.Bool(2)) : Drawn::Refused));
         });
         if (drawing)
             if (auto run = ui->AddScript("wxl-drawing", kPicture, Interface::Glue | Interface::Game, Interface::AfterLoad); !run)
