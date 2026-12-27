@@ -60,8 +60,9 @@ icon:SetTexture("Interface\\Icons\\INV_Misc_Book_09")
 icon:SetWidth(64)
 icon:SetHeight(64)
 icon:SetPoint("TOP", arrow, "BOTTOM", 0, -10)
+local mask
 if WxlDrawing_Can("masks") then
-    local mask = free:CreateTexture(nil, "ARTWORK")
+    mask = free:CreateTexture(nil, "ARTWORK")
     mask:SetTexture("Interface\\CharacterFrame\\TempPortraitAlphaMask")
     mask:SetAllPoints(icon)
     mask:SetAlpha(0)
@@ -77,6 +78,7 @@ if WxlDrawing_Can("effects") then
     local shade = cooldown:CreateTexture(nil, "ARTWORK")
     shade:SetTexture(0, 0, 0, 0.7)
     shade:SetAllPoints()
+    if mask then WxlDrawing_Mask(shade, mask) end -- one mask for both
     cooldown:SetScript("OnUpdate", function() WxlDrawing_Sweep(shade, math.min((GetTime() - start) / length, 1), 1) end)
 end
 )lua";
