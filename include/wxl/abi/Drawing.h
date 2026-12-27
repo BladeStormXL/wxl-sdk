@@ -88,8 +88,17 @@ typedef struct WXL_DrawingApi
     /// does not come back with its tie: it stays what it is until that of the parent changes, or the parent itself.
     ///
     /// A level out of range is REFUSED and not cut to it, as is anything but a frame. To have the level of the parent, give that
-    /// level without a flag. The client may renumber the levels of a strata when it raises a frame, but for those that are fixed:
-    /// read the level before adding to it.
+    /// level without a flag.
+    ///
+    /// The client may renumber the levels of a strata when it raises a frame, but for those that are fixed: read the level before
+    /// adding to it. The frame that is itself raised can change its number, fixed or not: a toplevel one that is clicked, or one
+    /// a script raises.
+    ///
+    /// The client's own methods add 128 at most to a level in one call, and this one all that is asked. Under a parent at level
+    /// 128 or more theirs do too: a frame made there, or moved there, is above its parent.
+    ///
+    /// In the strata "WORLD", the one the world itself is drawn in, give level 1 or more: at level 0 what the frame has in its
+    /// BACKGROUND layer is drawn under the world.
     ///
     /// There is no stock level to go back to. When the extension ends, a frame whose ties it cut follows its parent again, from the
     /// next change of the parent on: its strata stays what it is until then. Its level stays the one it has at the end: other frames
