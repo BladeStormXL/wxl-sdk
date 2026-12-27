@@ -30,10 +30,13 @@ extern "C" {
 #define WXL_DRAWING_DONE    1
 #define WXL_DRAWING_BLOCKED (-1)
 
-/// The names Can knows, of Clip, Level and SubLevel. A name it does not know is a thing this core or this client cannot do.
+/// The names Can knows. A name it does not know is a thing this core or this client cannot do.
 #define WXL_DRAWING_CLIPPING   "clipping"
 #define WXL_DRAWING_LEVELS     "levels"
 #define WXL_DRAWING_SUB_LEVELS "sub-levels"
+/// The names of Picture and Turn.
+#define WXL_DRAWING_PICTURES   "pictures"
+#define WXL_DRAWING_TURNS      "turns"
 
 /// Flags of Clip. CHILDREN: the child frames, at any depth, are cut to the rectangle of the frame. OWN: its own textures and
 /// texts are cut too. MOUSE: what is cut away takes no mouse; alone it cuts nothing.
@@ -44,6 +47,26 @@ extern "C" {
 /// Flags of Level: the level, or the strata, no longer follows that of the parent.
 #define WXL_LEVEL_FIXED  1u
 #define WXL_STRATA_FIXED 2u
+
+/// Flags of WXL_DrawingPicture: what is repeated instead of stretched, from the left to the right and from the top down.
+#define WXL_PICTURE_REPEAT_X 1u
+#define WXL_PICTURE_REPEAT_Y 2u
+
+/// What a texture shows of its file, for Picture: a part of it, with borders that do not stretch. Members are only ever added at
+/// the end: what a caller older than this core leaves out is stock, and what a newer one adds is not looked at.
+typedef struct WXL_DrawingPicture
+{
+    uint32_t structSize; ///< sizeof(WXL_DrawingPicture) of the caller
+    uint32_t flags;      ///< WXL_PICTURE_*
+    /// The part of the file, 0 to 1. A left above the right mirrors it, and so does a top above the bottom.
+    float left, top, right, bottom;
+    /// The borders, in pixels of the file, each by the side of the texture it is drawn on: marginLeft starts at `left`, in a
+    /// mirrored part too. All four 0: no borders, the whole part is stretched or repeated.
+    float marginLeft, marginTop, marginRight, marginBottom;
+    /// Units of the interface for one pixel of the file, for the borders and for what is repeated; above 0.
+    float    scale;
+    uint32_t reserved; ///< 0
+} WXL_DrawingPicture;
 
 /// Main thread only. Members are only ever added at the end: read `structSize` before a member that came after the first
 /// version, or ask Can. No call raises a script error. One that is BLOCKED runs scripts: the client tells the interface before the
@@ -57,17 +80,17 @@ extern "C" {
 /// combat (PLAYER_REGEN_ENABLED). The core never makes it again.
 ///
 /// Who set what. The core knows which extension set each thing on each widget, and puts the stock state back when that
-/// extension is disabled or ends: no clipping, sub-level 0, and for a level see Level. It does so at the next frame, and for
-/// clipping and levels at the first frame outside of a combat. When two extensions set the same thing on one widget the last
-/// one holds, and the end of the other changes nothing.
+/// extension is disabled or ends: no clipping, sub-level 0, no picture, no turn, and for a level see Level. It does so at the next
+/// frame, and for clipping and levels at the first frame outside of a combat. When two extensions set the same thing on one widget
+/// the last one holds, and the end of the other changes nothing.
 ///
 /// Code of the extension that the core did not call, a hook or a callback it installed by its own means, is not known for its own:
 /// what it sets outside of any extension's call is never put back, and what another extension had set there no longer is either.
 /// Have WXL_Api::Run call it.
 ///
-/// Nothing here can be read back, and neither GetDrawLayer nor any other method of a script tells it: what an extension set is
-/// its own to remember. The level alone is told, by GetFrameLevel. Everything goes with the widget, and with the interface at a
-/// reload.
+/// Nothing here can be read back, and neither GetDrawLayer, GetTexCoord nor any other method of a script tells it: what an
+/// extension set is its own to remember. The level alone is told, by GetFrameLevel. Everything goes with the widget, and with the
+/// interface at a reload.
 typedef struct WXL_DrawingApi
 {
     uint32_t structSize;
@@ -109,6 +132,41 @@ typedef struct WXL_DrawingApi
     /// same sub-level have no order between textures, as in the stock client, and a text is in front of a texture. A script that
     /// calls SetDrawLayer puts the sub-level back to 0. Never BLOCKED: it moves nothing that takes the mouse.
     int(__cdecl* SubLevel)(WXL_Widget region, int32_t subLevel);
+
+    // These members came after the others: read `structSize` before them.
+
+    /// What `texture` shows of its file; null puts the stock state back. The struct is copied. REFUSED for anything but a texture,
+    /// a part outside 0 to 1 or of no size, a negative border, borders wider than the part, a scale of 0 or less, a number that is
+    /// not finite, a flag not named here, a `reserved` that is not 0, a structSize below that of the first version. The borders are
+    /// measured against the file the texture has at the call, once the client has read it: give the file first. A file read later,
+    /// or another one, that is too small for them has them made to fit. Never BLOCKED: it is a look.
+    ///
+    /// Slices. The four corners keep the size of their borders, at `scale`. The edges go along one side and the middle along both,
+    /// stretched, or with WXL_PICTURE_REPEAT_* repeated whole from the left and from the top, the last piece cut. Without borders
+    /// the whole part is repeated. On a texture too small for its borders all four shrink by one scale, and what is repeated with
+    /// them. It is laid again at each new size of the texture. Above 1024 pieces nothing is repeated any more but stretched, and
+    /// the client says so in a line of its log, once for a texture.
+    ///
+    /// No piece shows what is beside it in the file: half a pixel before its end it stands still. A file drawn much smaller than it
+    /// is can still let a neighbour through, as in the stock client.
+    ///
+    /// The scripts. The picture is in place of their coordinates, and stays when they give the texture another file or a colour.
+    /// SetTexCoord and SetRotation change nothing that shows until the picture is gone, and then all they set since is there;
+    /// GetTexCoord tells theirs. The colours of a gradient go over the whole texture, not over each piece.
+    int(__cdecl* Picture)(WXL_Widget texture, const WXL_DrawingPicture* picture);
+
+    /// Turns the shape of `texture`, clockwise, in turns: 0.25 is a quarter. The point it turns around is one of its own rectangle,
+    /// 0, 0 the upper left and 1, 1 the lower right; it may lie outside. 0 and every whole turn are the stock state. REFUSED for
+    /// anything but a texture and a number that is not finite. Never BLOCKED: it is a look.
+    ///
+    /// It goes with every other thing here: a picture turns as a whole, and a frame that clips cuts the turned shape. It holds for
+    /// each new size, place and file of the texture. What the texture shows turns with it, so that a part of a sheet stays that
+    /// part, where SetRotation of a script turns the coordinates in a shape that stands still, and shows what is around the part.
+    /// Both can be there at once, but on a texture with a picture, where SetRotation shows nothing. An animation of a script moves
+    /// the turned shape, around a point of the rectangle that is not turned.
+    ///
+    /// The rectangle does not turn: what is anchored to the texture, its size and its place as scripts read them stay as they are.
+    int(__cdecl* Turn)(WXL_Widget texture, float turns, float originX, float originY);
 } WXL_DrawingApi;
 
 #ifdef __cplusplus

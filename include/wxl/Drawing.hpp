@@ -25,6 +25,22 @@ namespace wxl
         Done    = WXL_DRAWING_DONE,
     };
 
+    /// What a texture shows of its file: wxl/abi/Drawing.h says what each member is. As made here: the whole file, stretched.
+    struct DrawingPicture : WXL_DrawingPicture
+    {
+        DrawingPicture() : WXL_DrawingPicture{ sizeof(WXL_DrawingPicture), 0, 0, 0, 1, 1, 0, 0, 0, 0, 1, 0 } {}
+
+        /// A part of the file, 0 to 1, in the order of SetTexCoord.
+        DrawingPicture& Part(float l, float r, float t, float b) { return left = l, right = r, top = t, bottom = b, *this; }
+        /// Borders in pixels of the file: one for all four sides, or each.
+        DrawingPicture& Margins(float all) { return Margins(all, all, all, all); }
+        DrawingPicture& Margins(float l, float t, float r, float b) { return marginLeft = l, marginTop = t, marginRight = r, marginBottom = b, *this; }
+        /// Repeated instead of stretched: Drawing::RepeatX, Drawing::RepeatY.
+        DrawingPicture& Repeats(uint32_t which) { return flags = which, *this; }
+        /// Units of the interface for one pixel of the file.
+        DrawingPicture& Scale(float units) { return scale = units, *this; }
+    };
+
     /// `Service<Drawing> drawing;`. Absent on a 32-bit client, and on a 64-bit one that draws nothing more. The functions are
     /// those of wxl/abi/Drawing.h, on the main thread; what was set cannot be read back.
     class Drawing
@@ -32,6 +48,8 @@ namespace wxl
     public:
         /// For Clip.
         static constexpr uint32_t Children = WXL_CLIP_CHILDREN, Own = WXL_CLIP_OWN, Mouse = WXL_CLIP_MOUSE;
+        /// For DrawingPicture::flags.
+        static constexpr uint32_t RepeatX = WXL_PICTURE_REPEAT_X, RepeatY = WXL_PICTURE_REPEAT_Y;
         /// For Level: what no longer follows the parent.
         static constexpr uint32_t LevelFixed = WXL_LEVEL_FIXED, StrataFixed = WXL_STRATA_FIXED;
 
@@ -62,7 +80,32 @@ namespace wxl
             return m_api ? Answer(m_api->SubLevel(region.Id(), subLevel)) : Drawn::Refused;
         }
 
+        /// What a texture shows of its file.
+        Drawn Picture(const Widget& texture, const DrawingPicture& picture) const
+        {
+            return Has(&WXL_DrawingApi::Picture) ? Answer(m_api->Picture(texture.Id(), &picture)) : Drawn::Refused;
+        }
+        /// The coordinates of the scripts again.
+        Drawn NoPicture(const Widget& texture) const
+        {
+            return Has(&WXL_DrawingApi::Picture) ? Answer(m_api->Picture(texture.Id(), nullptr)) : Drawn::Refused;
+        }
+        /// Turns the shape of a texture, clockwise, 0.25 a quarter, around a point of its rectangle, the middle unless said; 0: the
+        /// stock state.
+        Drawn Turn(const Widget& texture, float turns, float originX = 0.5f, float originY = 0.5f) const
+        {
+            return Has(&WXL_DrawingApi::Turn) ? Answer(m_api->Turn(texture.Id(), turns, originX, originY)) : Drawn::Refused;
+        }
+
     private:
+        /// Whether the table goes as far as a member that came after the first ones.
+        template <class Member>
+        bool Has(Member WXL_DrawingApi::* member) const
+        {
+            if (!m_api) return false;
+            const auto place = reinterpret_cast<const char*>(&(m_api->*member)) - reinterpret_cast<const char*>(m_api);
+            return m_api->structSize >= place + sizeof(Member);
+        }
         static Drawn Answer(int answer) { return static_cast<Drawn>(answer); }
 
         const WXL_DrawingApi* m_api = nullptr;

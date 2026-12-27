@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Three script functions over wxl.drawing, the same source for the 32-bit and the 64-bit client: a frame that cuts what it
-// holds, a level of its own, an order inside a layer. Each answers the script "done", "blocked" or "refused". On a client that
-// draws nothing more they are there all the same, and refuse.
+// Script functions over wxl.drawing, the same source for the 32-bit and the 64-bit client: a frame that cuts what it holds, a
+// level of its own, an order inside a layer, borders that do not stretch, a texture that is turned. Each answers the script
+// "done", "blocked" or "refused". On a client that draws nothing more they are there all the same, and refuse.
 
 #include <wxl/Drawing.hpp>
 #include <wxl/wxl.hpp>
@@ -18,7 +18,7 @@ namespace
     const char* Said(Drawn answer) { return answer == Drawn::Done ? "done" : answer == Drawn::Blocked ? "blocked" : "refused"; }
 
     // Run after each load of an interface: a frame of 100 by 40 that shows the middle of a larger one, over two textures whose
-    // order is given.
+    // order is given; under it a button of the client's own art, made wider with its ends as they are, and an arrow on its side.
     constexpr char kPicture[] = R"lua(
 local frame = CreateFrame("Frame", "WxlDrawingFrame", GlueParent or UIParent)
 frame:SetWidth(100)
@@ -39,6 +39,20 @@ WxlDrawing_Clip(frame)
 WxlDrawing_Level(frame, 500)
 WxlDrawing_Order(under, 1)
 WxlDrawing_Order(over, 2)
+local free = CreateFrame("Frame", nil, GlueParent or UIParent)
+free:SetWidth(200)
+free:SetHeight(40)
+free:SetPoint("TOP", frame, "BOTTOM", 0, -10)
+local button, arrow = free:CreateTexture(nil, "ARTWORK"), free:CreateTexture(nil, "ARTWORK")
+button:SetTexture("Interface\\Buttons\\UI-Panel-Button-Up")
+button:SetAllPoints()
+arrow:SetTexture("Interface\\Buttons\\UI-ScrollBar-ScrollDownButton-Up")
+arrow:SetTexCoord(0.25, 0.75, 0.25, 0.75)
+arrow:SetWidth(32)
+arrow:SetHeight(32)
+arrow:SetPoint("TOP", button, "BOTTOM", 0, -10)
+WxlDrawing_Slices(button, 0, 0.625, 0, 0.6875, 8)
+WxlDrawing_Turn(arrow, 0.25)
 )lua";
 }
 
@@ -49,7 +63,7 @@ class DrawingExample : public Extension
         // Asked by name: a later client can do more, and another may do less.
         if (!drawing) Log::Info("no wxl.drawing service, nothing more is drawn");
         else
-            for (const char* what : { WXL_DRAWING_CLIPPING, WXL_DRAWING_LEVELS, WXL_DRAWING_SUB_LEVELS })
+            for (const char* what : { WXL_DRAWING_CLIPPING, WXL_DRAWING_LEVELS, WXL_DRAWING_SUB_LEVELS, WXL_DRAWING_PICTURES, WXL_DRAWING_TURNS })
                 Log::Info("{}: {}", what, drawing->Can(what) ? "yes" : "no");
         if (!ui) return;
 
@@ -75,6 +89,22 @@ class DrawingExample : public Extension
             const Widget region = call.Widget(1);
             if (!region) return call.Fail("a widget is expected");
             return call.Return(Said(drawing ? drawing->SubLevel(region, static_cast<int32_t>(call.Number(2))) : Drawn::Refused));
+        });
+        // WxlDrawing_Slices(texture, left, right, top, bottom, border): a part of its file, with borders of so many pixels that keep
+        // their size; what is between them is repeated. The file comes first: the borders are measured against it.
+        add("WxlDrawing_Slices", [](ScriptCall& call) {
+            const Widget texture = call.Widget(1);
+            if (!texture) return call.Fail("a widget is expected");
+            const auto     at = [&](int argument) { return static_cast<float>(call.Number(argument)); };
+            DrawingPicture picture;
+            picture.Part(at(2), at(3), at(4), at(5)).Margins(at(6)).Repeats(Drawing::RepeatX);
+            return call.Return(Said(drawing ? drawing->Picture(texture, picture) : Drawn::Refused));
+        });
+        // WxlDrawing_Turn(texture, turns): around its middle, clockwise.
+        add("WxlDrawing_Turn", [](ScriptCall& call) {
+            const Widget texture = call.Widget(1);
+            if (!texture) return call.Fail("a widget is expected");
+            return call.Return(Said(drawing ? drawing->Turn(texture, static_cast<float>(call.Number(2))) : Drawn::Refused));
         });
         if (drawing)
             if (auto run = ui->AddScript("wxl-drawing", kPicture, Interface::Glue | Interface::Game, Interface::AfterLoad); !run)

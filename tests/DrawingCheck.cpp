@@ -5,6 +5,7 @@
 
 #include "wxl/Drawing.hpp"
 
+#include <cstddef>
 #include <cstdio>
 #include <cstring>
 
@@ -24,14 +25,29 @@ namespace
         bool operator==(const Asked&) const = default;
     };
     Asked g_asked;
+    WXL_DrawingPicture g_picture;     ///< the last one asked for
+    bool               g_pictured = false;
+    float              g_turn[3] = {};
     int   g_answer = WXL_DRAWING_DONE;
 
     int __cdecl Can(const char* what) { return !std::strcmp(what, WXL_DRAWING_CLIPPING) ? 4 : 0; }
     int __cdecl Clip(WXL_Widget frame, uint32_t flags) { return g_asked = Asked{ 'c', frame, 0, flags }, g_answer; }
     int __cdecl Level(WXL_Widget frame, int32_t level, uint32_t flags) { return g_asked = Asked{ 'l', frame, level, flags }, g_answer; }
     int __cdecl SubLevel(WXL_Widget region, int32_t subLevel) { return g_asked = Asked{ 's', region, subLevel, 0 }, g_answer; }
+    int __cdecl Picture(WXL_Widget texture, const WXL_DrawingPicture* picture)
+    {
+        g_asked = Asked{ 'p', texture, 0, 0 };
+        if ((g_pictured = picture != nullptr)) g_picture = *picture;
+        return g_answer;
+    }
+    int __cdecl Turn(WXL_Widget texture, float turns, float originX, float originY)
+    {
+        g_asked = Asked{ 't', texture, 0, 0 };
+        g_turn[0] = turns, g_turn[1] = originX, g_turn[2] = originY;
+        return g_answer;
+    }
 
-    WXL_DrawingApi g_drawing = { sizeof(WXL_DrawingApi), WXL_DRAWING_API_VERSION, &Can, &Clip, &Level, &SubLevel };
+    WXL_DrawingApi g_drawing = { sizeof(WXL_DrawingApi), WXL_DRAWING_API_VERSION, &Can, &Clip, &Level, &SubLevel, &Picture, &Turn };
 }
 
 int main()
@@ -47,6 +63,7 @@ int main()
     const Drawing none;
     CHECK(!none && !none.Table() && !none.Can(WXL_DRAWING_CLIPPING));
     CHECK(none.Clip(frame, Drawing::Children) == Drawn::Refused && none.Level(frame, 3) == Drawn::Refused && none.SubLevel(frame, 1) == Drawn::Refused);
+    CHECK(none.Picture(frame, {}) == Drawn::Refused && none.NoPicture(frame) == Drawn::Refused && none.Turn(frame, 0.25f) == Drawn::Refused);
     CHECK(g_asked == Asked{});
 
     api.PublishInterface(WXL_DRAWING_API_NAME, WXL_DRAWING_API_VERSION, &g_drawing);
@@ -67,7 +84,27 @@ int main()
         CHECK(drawing->Level(frame, 9000, Drawing::LevelFixed | Drawing::StrataFixed) == one.drawn && g_asked == (Asked{ 'l', frame.Id(), 9000, 3 }));
         CHECK(drawing->Level(frame, 5) == one.drawn && g_asked == (Asked{ 'l', frame.Id(), 5, 0 }));
         CHECK(drawing->SubLevel(frame, -128) == one.drawn && g_asked == (Asked{ 's', frame.Id(), -128, 0 }));
+        const DrawingPicture part = DrawingPicture().Part(0.25f, 0.5f, 0.75f, 1).Margins(1, 2, 3, 4).Repeats(Drawing::RepeatY).Scale(0.5f);
+        CHECK(drawing->Picture(frame, part) == one.drawn && g_asked == (Asked{ 'p', frame.Id(), 0, 0 }) && g_pictured);
+        CHECK(g_picture.structSize == sizeof(WXL_DrawingPicture) && g_picture.flags == WXL_PICTURE_REPEAT_Y && g_picture.reserved == 0);
+        CHECK(g_picture.left == 0.25f && g_picture.right == 0.5f && g_picture.top == 0.75f && g_picture.bottom == 1 && g_picture.scale == 0.5f);
+        CHECK(g_picture.marginLeft == 1 && g_picture.marginTop == 2 && g_picture.marginRight == 3 && g_picture.marginBottom == 4);
+        CHECK(drawing->Picture(frame, {}) == one.drawn && g_pictured && g_picture.left == 0 && g_picture.top == 0 && g_picture.right == 1 &&
+              g_picture.bottom == 1 && g_picture.scale == 1 && g_picture.marginLeft == 0 && g_picture.flags == 0);
+        CHECK(drawing->NoPicture(frame) == one.drawn && g_asked.what == 'p' && !g_pictured);
+        CHECK(drawing->Turn(frame, -0.25f) == one.drawn && g_asked == (Asked{ 't', frame.Id(), 0, 0 }) && g_turn[0] == -0.25f && g_turn[1] == 0.5f && g_turn[2] == 0.5f);
+        CHECK(drawing->Turn(frame, 1, 2, -3) == one.drawn && g_turn[0] == 1 && g_turn[1] == 2 && g_turn[2] == -3);
     }
+
+    // A core whose table ends before the two that came after: they are not called.
+    g_answer = WXL_DRAWING_DONE;
+    g_asked  = Asked{};
+    g_drawing.structSize = offsetof(WXL_DrawingApi, Turn);
+    CHECK(drawing->Turn(frame, 0.5f) == Drawn::Refused && g_asked == Asked{} && drawing->NoPicture(frame) == Drawn::Done && g_asked.what == 'p');
+    g_asked = Asked{};
+    g_drawing.structSize = offsetof(WXL_DrawingApi, Picture);
+    CHECK(drawing->Picture(frame, {}) == Drawn::Refused && drawing->NoPicture(frame) == Drawn::Refused && g_asked == Asked{});
+    CHECK(drawing->SubLevel(frame, 1) == Drawn::Done && g_asked.what == 's');
 
     std::printf("drawing-check: %d failure(s)\n", g_failures);
     return g_failures == 0 ? 0 : 1;
