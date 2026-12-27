@@ -306,8 +306,10 @@ typedef struct WXL_GxModelApi
     uint32_t(__cdecl* Frame)(const WXL_GxModelFrame* frame, uint32_t* drawn);
 
     /// The colours of the list last taken with WXL_GX_MODEL_FRAME_EARLY, at this point of the frame: between the draws made before the
-    /// call and after it. It draws what Frame answered then, but for the instances told gone or told again since. Once for a list:
-    /// without one that waits in this world frame the answer is WXL_GX_MODEL_INVALID, and nothing is drawn. After
+    /// call and after it. It draws what Frame answered then. An instance told gone or told again since may still be drawn once more, as
+    /// it was, or be left out: a renderer that has drawn the depths of the list before the ground's colours can take nothing back.
+    ///
+    /// Once for a list: without one that waits in this world frame the answer is WXL_GX_MODEL_INVALID, and nothing is drawn. After
     /// WXL_GX_MODEL_NO_LIGHT and WXL_GX_MODEL_LATER the list still waits; after any answer that is not WXL_GX_MODEL_OK the renderer
     /// has drawn nothing, and the client draws all of the list or it is not seen in this frame.
     uint32_t(__cdecl* Here)(void);
