@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Script functions over wxl.drawing, the same source for the 32-bit and the 64-bit client: a frame that cuts what it holds, a
 // level of its own, an order inside a layer, borders that do not stretch, a texture that is turned, a round icon, a sweep in
-// place of the shade of a cooldown, an animation of another piece than the one its group is on. Each answers the script "done",
-// "blocked" or "refused". On a client that draws nothing more they are there all the same, and refuse.
+// place of the shade of a cooldown, an animation of another piece than the one its group is on, a text of so many lines, a
+// window drawn as one piece, a texture with a scale. Each answers the script "done", "blocked" or "refused". On a client that draws nothing more they are there all the same, and refuse.
 
 #include <wxl/Drawing.hpp>
 #include <wxl/wxl.hpp>
@@ -54,6 +54,16 @@ arrow:SetHeight(32)
 arrow:SetPoint("TOP", button, "BOTTOM", 0, -10)
 WxlDrawing_Slices(button, 0, 0.625, 0, 0.6875, 8)
 WxlDrawing_Turn(arrow, 0.25)
+-- The first frame as one piece: nothing of another frame can come between its parts. What changes all the time is not in it. The
+-- arrow smaller, with its anchor. A line under the icon that ends with "..." where it would go on.
+WxlDrawing_Flat(frame, true)
+WxlDrawing_Scale(arrow, 0.75)
+local line = free:CreateFontString(nil, "ARTWORK")
+line:SetFont("Fonts\\FRIZQT__.TTF", 12)
+line:SetWidth(200)
+line:SetPoint("BOTTOM", frame, "TOP", 0, 6)
+line:SetText("One line of a text that is longer than the place it has")
+WxlDrawing_Lines(line, 1, 1)
 -- One group of one frame, three animations of other pieces: the arrow turns, the button moves a little, then is half as strong and
 -- stays so. "Animation" is the class that does nothing by itself: refused, or once the extension has ended, nothing is seen.
 if WxlDrawing_Can("animations") then
@@ -115,7 +125,8 @@ class DrawingExample : public Extension
         if (!drawing) Log::Info("no wxl.drawing service, nothing more is drawn");
         else
             for (const char* what : { WXL_DRAWING_CLIPPING, WXL_DRAWING_LEVELS, WXL_DRAWING_SUB_LEVELS, WXL_DRAWING_PICTURES,
-                                      WXL_DRAWING_TURNS, WXL_DRAWING_OWN_DRAWING, WXL_DRAWING_ANIMATIONS })
+                                      WXL_DRAWING_TURNS, WXL_DRAWING_OWN_DRAWING, WXL_DRAWING_ANIMATIONS, WXL_DRAWING_TEXT,
+                                      WXL_DRAWING_LOOKS, WXL_DRAWING_SCALE })
                 Log::Info("{}: {}", what, drawing->Can(what) ? "yes" : "no");
         if (!ui) return;
 
@@ -196,6 +207,25 @@ class DrawingExample : public Extension
             const Widget group = call.Widget(1);
             if (!group) return call.Fail("a widget is expected");
             return call.Return(Said(drawing ? drawing->KeepAlpha(group, call.Bool(2)) : Drawn::Refused));
+        });
+        // WxlDrawing_Lines(text, lines, scale): the lines it has at most, 0 for no limit, and how many times as high its letters are.
+        add("WxlDrawing_Lines", [](ScriptCall& call) {
+            const Widget string = call.Widget(1);
+            if (!string) return call.Fail("a widget is expected");
+            const auto text = DrawingText().Lines(static_cast<uint32_t>(call.Number(2))).Scale(static_cast<float>(call.Number(3)));
+            return call.Return(Said(drawing ? drawing->Text(string, text) : Drawn::Refused));
+        });
+        // WxlDrawing_Flat(frame, on): whether it is drawn as one piece with the frames below it. "blocked" as WxlDrawing_Clip.
+        add("WxlDrawing_Flat", [](ScriptCall& call) {
+            const Widget frame = call.Widget(1);
+            if (!frame) return call.Fail("a widget is expected");
+            return call.Return(Said(drawing ? drawing->Look(frame, call.Bool(2) ? Drawing::Flat : 0) : Drawn::Refused));
+        });
+        // WxlDrawing_Scale(region, scale): of a texture or a text, times that of its frame. "blocked" as WxlDrawing_Clip.
+        add("WxlDrawing_Scale", [](ScriptCall& call) {
+            const Widget region = call.Widget(1);
+            if (!region) return call.Fail("a widget is expected");
+            return call.Return(Said(drawing ? drawing->Scale(region, static_cast<float>(call.Number(2))) : Drawn::Refused));
         });
         if (drawing)
             if (auto run = ui->AddScript("wxl-drawing", kPicture, Interface::Glue | Interface::Game, Interface::AfterLoad); !run)

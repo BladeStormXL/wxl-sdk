@@ -24,8 +24,9 @@ extern "C" {
 /// is not one of those below, the client is closing, the call came from another thread than the main one or from a disabled
 /// extension, or this client cannot do it (Can).
 /// BLOCKED: nothing changed. The frame is protected, a combat runs, and the script that led to the call is an addon's. The client
-/// told the interface, as when a script calls a protected method of a frame (ADDON_ACTION_BLOCKED). Clip and Level alone
-/// answer it, to put the stock state back too. Outside of a combat nothing is blocked.
+/// told the interface, as when a script calls a protected method of a frame (ADDON_ACTION_BLOCKED). Clip, Level and Scale answer it,
+/// and Look when WXL_LOOK_FLAT would change; to put the stock state back too. For a texture or a text its frame counts. Outside of a
+/// combat nothing is blocked.
 #define WXL_DRAWING_REFUSED 0
 #define WXL_DRAWING_DONE    1
 #define WXL_DRAWING_BLOCKED (-1)
@@ -45,6 +46,10 @@ extern "C" {
 #define WXL_DRAWING_OWN_DRAWING "own-drawing"
 /// The name of Animation and GroupEnd. ANGLES, and what an animation does to a mask, need the programs of WXL_DRAWING_EFFECTS as well.
 #define WXL_DRAWING_ANIMATIONS "animations"
+/// The names of Text, Look and Scale, which need no file.
+#define WXL_DRAWING_TEXT  "text"
+#define WXL_DRAWING_LOOKS "looks"
+#define WXL_DRAWING_SCALE "scale"
 
 /// Flags of Clip. CHILDREN: the child frames, at any depth, are cut to the rectangle of the frame. OWN: its own textures and
 /// texts are cut too. MOUSE: what is cut away takes no mouse; alone it cuts nothing.
@@ -152,22 +157,41 @@ typedef struct WXL_DrawingAnimation
 /// Flag of GroupEnd: what the alpha animations of the group change keeps the last alpha.
 #define WXL_GROUP_KEEP_ALPHA 1u
 
+/// How a text is laid out, for Text. No lines at most, a scale of 1 and no fade: as a stock one, but for the lines its XML file limits.
+/// Members are only ever added at the end.
+typedef struct WXL_DrawingText
+{
+    uint32_t structSize; ///< sizeof(WXL_DrawingText) of the caller
+    uint32_t maxLines;   ///< 0: no limit, in place of a maxLines of its XML file too
+    float    scale;      ///< times the height of the font, 0.01 to 100; 1 is the stock size
+    int32_t  fadeStart;  ///< the first letter that fades, from 0; -1: no fade
+    int32_t  fadeLength; ///< from it to nothing, in letters, 1 or more; 0 is right only without a fade
+    uint32_t flags;      ///< 0: none has a name yet
+} WXL_DrawingText;
+
+/// Flags of Look. OWN_ALPHA, for a frame, a texture or a text: the alpha of what it is in does not fade it. FLAT, for a frame: it is
+/// drawn as one piece with the frames below it. WHOLE_PIXELS, for a texture or a text: its edges are drawn on whole pixels.
+#define WXL_LOOK_OWN_ALPHA    1u
+#define WXL_LOOK_FLAT         2u
+#define WXL_LOOK_WHOLE_PIXELS 4u
+
 /// Main thread only. Members are only ever added at the end: read `structSize` before a member that came after the first
 /// version, or ask Can. No call raises a script error. One that is BLOCKED runs scripts: the client tells the interface before the
 /// call returns (ADDON_ACTION_BLOCKED, MACRO_ACTION_BLOCKED for a macro), and a handler of that event may call the extension, and
 /// this service, again in the middle of it. DONE and REFUSED run none.
 ///
 /// Scripts and protected frames. A call made from a script function is the script's request: the security of the script decides
-/// for Clip and Level. A call with no script behind it (OnUpdate, a message of the server) carries no addon's security and is
-/// never BLOCKED: that DONE does not say that a script may ask the same. So a request that a script made and that was BLOCKED
-/// must not be made again during the combat by the extension on its own, later or in another form. Wait for the end of the
+/// for Clip, Level, Scale and WXL_LOOK_FLAT. A call with no script behind it (OnUpdate, a message of the server) carries no addon's
+/// security and is never BLOCKED: that DONE does not say that a script may ask the same. So a request that a script made and that was
+/// BLOCKED must not be made again during the combat by the extension on its own, later or in another form. Wait for the end of the
 /// combat (PLAYER_REGEN_ENABLED). The core never makes it again.
 ///
 /// Who set what. The core knows which extension set each thing on each widget, and puts the stock state back when that
 /// extension is disabled or ends: no clipping, sub-level 0, no picture, no turn, no mask, no effect, a frame that draws its own
-/// again, an animation that does what its class does, a group with the stock end, and for a level see Level. It does so at the next
-/// frame, and for clipping and levels at the first frame outside of a combat. When two extensions set the same thing on one widget
-/// the last one holds, and the end of the other changes nothing.
+/// again, an animation that does what its class does, a group with the stock end, a text as its font and its file have it, no look, a
+/// scale of 1, and for a level see Level. It does so at the next frame, and for clipping, levels, WXL_LOOK_FLAT and scales at the first
+/// frame outside of a combat. When two extensions set the same thing on one widget the last one holds, and the end of the other
+/// changes nothing. The flags of Look are one thing.
 ///
 /// Code of the extension that the core did not call, a hook or a callback it installed by its own means, is not known for its own:
 /// what it sets outside of any extension's call is never put back, and what another extension had set there no longer is either.
@@ -176,8 +200,8 @@ typedef struct WXL_DrawingAnimation
 /// The client copies every struct and keeps no pointer of the extension: when the extension is gone, nothing of it is left there.
 ///
 /// Nothing here can be read back, and neither GetDrawLayer, GetTexCoord nor any other method of a script tells it: what an
-/// extension set is its own to remember. The level and an alpha that a group kept alone are told, by GetFrameLevel and GetAlpha.
-/// Everything goes with the widget, and with the interface at a reload.
+/// extension set is its own to remember. Told are the level, by GetFrameLevel, an alpha that a group kept, by GetAlpha, and
+/// what Text and Scale make of a size, by GetWidth and GetHeight. Everything goes with the widget, and with the interface at a reload.
 typedef struct WXL_DrawingApi
 {
     uint32_t structSize;
@@ -359,6 +383,58 @@ typedef struct WXL_DrawingApi
     /// An alpha that is kept already stays when the flag is taken back and when the extension ends. A group that plays then has the
     /// stock end: what its alpha animations changed is as before the play.
     int(__cdecl* GroupEnd)(WXL_Widget group, uint32_t flags);
+
+    // As the others: read `structSize` before each of these.
+
+    /// The lines, the size and the fade of `string`, a text; null puts the stock state back. The struct is copied and stays with another
+    /// text, font or width. REFUSED for anything but a text, a scale outside 0.01 to 100, a fadeStart below -1 or above 100000, a
+    /// fadeLength below 0, or of 0 with a fade, a flag, a structSize below that of the first version, and any scale but 1 for the text an
+    /// EditBox writes in. That box does not know of lines that are cut either: give its text none. Never BLOCKED.
+    ///
+    /// Lines. A text with more of them ends with "..." in the last one. No code is cut in two: an icon is there or not, a colour holds for
+    /// the points, a link that is cut can still be clicked. A text with a height shows no more than fits in it. One without a width has
+    /// the lines its text was given. A word longer than its line ends the text there, as in the stock client, but for a text with
+    /// SetNonSpaceWrap.
+    ///
+    /// Size. The letters are made anew for it, and above 32 pixels they are stretched, as the client's own are. The icons grow with them;
+    /// the shadow and the spacing between two lines stay as they were. GetWidth, GetHeight and GetStringHeight are those of the lines
+    /// shown, at their size; GetStringWidth is that of the shown text on one line, and GetFont and GetText answer what they did.
+    ///
+    /// Fade. It counts what is drawn, letters and spaces, no codes, and may be changed at each frame. It takes the place of
+    /// SetAlphaGradient of the scripts. Up to about 20 letters it ends near its length; above there are only 21, 26, 32, 43, 64 and 128,
+    /// half of that on a text of half the alpha. Icons fade with the letters beside them. A text that fades is drawn without its shadow.
+    int(__cdecl* Text)(WXL_Widget string, const WXL_DrawingText* text);
+
+    /// How `widget` is drawn, WXL_LOOK_* flags; 0 puts the stock state back. The flags of a call replace all of those before, those of
+    /// another extension too: the last one holds the whole look. REFUSED for FLAT on a texture or a text, WHOLE_PIXELS on a frame, a
+    /// flag not named here, and what is none of these. BLOCKED only when FLAT would change, on or off, and then nothing of the call is
+    /// done.
+    ///
+    /// OWN_ALPHA. Neither the alphas of the frames above count, nor what animations make of them. On a frame all below it starts from its
+    /// alpha. Hidden with its parent it is hidden all the same. GetEffectiveAlpha still answers with the alphas above in it. Set it on
+    /// a frame while no alpha animation of the client plays there: at its end the frame would take the alpha the other state gave it.
+    ///
+    /// FLAT. The frame is drawn at its level with all the frames below it, whatever their levels: nothing of another frame comes between
+    /// them. In it they are ordered as before. The flat frames of a level are drawn above its other frames, in the order they were
+    /// shown. A flat frame in a flat one is one piece at its level there. A frame below it of another strata is no part of it, one with
+    /// WXL_LEVEL_FIXED is. In a ScrollFrame it changes nothing. ANY CHANGE IN IT BUILDS ALL OF IT AGAIN: keep what changes at each
+    /// frame, a time or a sweep, out of a large one. THE MOUSE STILL GOES BY THE LEVELS: a button under a flat frame, at a higher level
+    /// than the window drawn over it, takes the click. Give two windows that may overlap levels further apart than their buttons go.
+    ///
+    /// WHOLE_PIXELS. Only the drawing changes, at each draw, also while an animation moves it. Each edge goes to the nearest pixel, so
+    /// that two textures side by side still meet. A side of less than three pixels has the same number of them everywhere, at least
+    /// one, and can leave a pixel free to the texture beside it or cover one of it. A texture turned by another angle than a quarter
+    /// stays as it is, and so does a text in a frame that is scaled or turned by an animation.
+    int(__cdecl* Look)(WXL_Widget widget, uint32_t flags);
+
+    /// The scale of `region`, a texture or a text, 0.01 to 100, times that of its frame; 1 is the stock state. REFUSED for anything else,
+    /// a scale out of range, and any but 1 for the text an EditBox writes in. BLOCKED as Clip, since a protected frame can be anchored to
+    /// the region.
+    ///
+    /// As SetScale of a frame it works on the size and on the offsets of the anchors, and the units a script gives and reads on the
+    /// region are its own: GetWidth of a size that was set stays the same number. A size that comes from two anchors does not grow, and
+    /// GetWidth reads it divided by the scale. The letters of a text are made anew for the size. What is anchored to the region follows.
+    int(__cdecl* Scale)(WXL_Widget region, float scale);
 } WXL_DrawingApi;
 
 #ifdef __cplusplus

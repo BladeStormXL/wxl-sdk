@@ -75,8 +75,20 @@ namespace
     }
     int __cdecl GroupEnd(WXL_Widget group, uint32_t flags) { return g_asked = Asked{ 'g', group, 0, flags }, g_answer; }
 
+    WXL_DrawingText g_text;
+    bool            g_texted = false;
+    float           g_scale  = 0;
+    int __cdecl Text(WXL_Widget string, const WXL_DrawingText* text)
+    {
+        g_asked = Asked{ 'x', string, 0, 0 };
+        if ((g_texted = text != nullptr)) g_text = *text;
+        return g_answer;
+    }
+    int __cdecl Look(WXL_Widget widget, uint32_t flags) { return g_asked = Asked{ 'k', widget, 0, flags }, g_answer; }
+    int __cdecl Scale(WXL_Widget region, float scale) { return g_asked = Asked{ 'z', region, 0, 0 }, g_scale = scale, g_answer; }
+
     WXL_DrawingApi g_drawing = { sizeof(WXL_DrawingApi), WXL_DRAWING_API_VERSION, &Can, &Clip, &Level, &SubLevel, &Picture, &Turn,
-                                 &Masks, &Effect, &OwnDrawing, &Animation, &GroupEnd };
+                                 &Masks, &Effect, &OwnDrawing, &Animation, &GroupEnd, &Text, &Look, &Scale };
 }
 
 int main()
@@ -96,6 +108,7 @@ int main()
     CHECK(none.Masks(frame, { frame }) == Drawn::Refused && none.NoMasks(frame) == Drawn::Refused && none.Effect(frame, {}) == Drawn::Refused);
     CHECK(none.NoEffect(frame) == Drawn::Refused && none.OwnDrawing(frame, false) == Drawn::Refused);
     CHECK(none.Animation(frame, DrawingAnimation(WXL_ANIMATE_ALPHA)) == Drawn::Refused && none.NoAnimation(frame) == Drawn::Refused && none.KeepAlpha(frame) == Drawn::Refused);
+    CHECK(none.Text(frame, {}) == Drawn::Refused && none.NoText(frame) == Drawn::Refused && none.Look(frame, 0) == Drawn::Refused && none.Scale(frame, 1) == Drawn::Refused);
     CHECK(g_asked == Asked{});
 
     api.PublishInterface(WXL_DRAWING_API_NAME, WXL_DRAWING_API_VERSION, &g_drawing);
@@ -152,11 +165,27 @@ int main()
               g_change.originX == 0.5f && g_change.originY == 0.5f && g_change.from[0] == 0 && g_change.to[3] == 0);
         CHECK(drawing->NoAnimation(frame) == one.drawn && g_asked.what == 'a' && !g_changed);
         CHECK(drawing->KeepAlpha(frame) == one.drawn && g_asked == (Asked{ 'g', frame.Id(), 0, 1 }) && drawing->KeepAlpha(frame, false) == one.drawn && g_asked.flags == 0);
+
+        CHECK(drawing->Text(frame, DrawingText().Lines(3).Scale(1.5f).Fade(10, 5)) == one.drawn && g_asked == (Asked{ 'x', frame.Id(), 0, 0 }) && g_texted);
+        CHECK(g_text.structSize == sizeof(WXL_DrawingText) && g_text.maxLines == 3 && g_text.scale == 1.5f && g_text.fadeStart == 10 && g_text.fadeLength == 5 && g_text.flags == 0);
+        CHECK(drawing->Text(frame, {}) == one.drawn && g_text.maxLines == 0 && g_text.scale == 1 && g_text.fadeStart == -1 && g_text.fadeLength == 0);
+        CHECK(drawing->NoText(frame) == one.drawn && g_asked.what == 'x' && !g_texted);
+        CHECK(drawing->Look(frame, Drawing::OwnAlpha | Drawing::Flat | Drawing::WholePixels) == one.drawn && g_asked == (Asked{ 'k', frame.Id(), 0, 7 }));
+        CHECK(drawing->Scale(frame, 0.25f) == one.drawn && g_asked == (Asked{ 'z', frame.Id(), 0, 0 }) && g_scale == 0.25f);
     }
 
     // A core whose table ends before one of those that came after the first: it is not called.
     g_answer = WXL_DRAWING_DONE;
     g_asked  = Asked{};
+    g_drawing.structSize = offsetof(WXL_DrawingApi, Scale);
+    CHECK(drawing->Scale(frame, 2) == Drawn::Refused && g_asked == Asked{} && drawing->Look(frame, 1) == Drawn::Done && g_asked.what == 'k');
+    g_asked = Asked{};
+    g_drawing.structSize = offsetof(WXL_DrawingApi, Look);
+    CHECK(drawing->Look(frame, 1) == Drawn::Refused && g_asked == Asked{} && drawing->NoText(frame) == Drawn::Done && g_asked.what == 'x');
+    g_asked = Asked{};
+    g_drawing.structSize = offsetof(WXL_DrawingApi, Text);
+    CHECK(drawing->NoText(frame) == Drawn::Refused && drawing->Text(frame, {}) == Drawn::Refused && g_asked == Asked{} && drawing->KeepAlpha(frame) == Drawn::Done && g_asked.what == 'g');
+    g_asked = Asked{};
     g_drawing.structSize = offsetof(WXL_DrawingApi, GroupEnd);
     CHECK(drawing->KeepAlpha(frame) == Drawn::Refused && g_asked == Asked{} && drawing->NoAnimation(frame) == Drawn::Done && g_asked.what == 'a');
     g_asked = Asked{};

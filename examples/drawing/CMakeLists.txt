@@ -19,6 +19,9 @@ wxl_add_load_test(wxl-drawing ARGS
     --call "WxlDrawing_OwnDrawing @Clock:Cooldown false"
     --call "WxlDrawing_Animate @Moves:Animation @Art:Texture turn 0 1"
     --call "WxlDrawing_KeepAlpha @Group:AnimationGroup true"
+    --call "WxlDrawing_Lines @Words:FontString 2 1.5"
+    --call "WxlDrawing_Flat @Panel:Frame true"
+    --call "WxlDrawing_Scale @Art:Texture 2"
     --expect-log "wxl-drawing: no wxl.drawing service, nothing more is drawn"
     --expect-log "script: WxlDrawing_Clip(<widget 1>) = \"refused\""
     --expect-log "script: WxlDrawing_Clip(7) raised: a widget is expected"
@@ -30,4 +33,7 @@ wxl_add_load_test(wxl-drawing ARGS
     --expect-log "script: WxlDrawing_Sweep(<widget 2>, 0.25, 1) = \"refused\""
     --expect-log "script: WxlDrawing_OwnDrawing(<widget 4>, false) = \"refused\""
     --expect-log "script: WxlDrawing_Animate(<widget 5>, <widget 2>, \"turn\", 0, 1) = \"refused\""
-    --expect-log "script: WxlDrawing_KeepAlpha(<widget 6>, true) = \"refused\"")
+    --expect-log "script: WxlDrawing_KeepAlpha(<widget 6>, true) = \"refused\""
+    --expect-log "script: WxlDrawing_Lines(<widget 7>, 2, 1.5) = \"refused\""
+    --expect-log "script: WxlDrawing_Flat(<widget 1>, true) = \"refused\""
+    --expect-log "script: WxlDrawing_Scale(<widget 2>, 2) = \"refused\"")

@@ -88,6 +88,19 @@ namespace wxl
         DrawingAnimation& Sheet(uint32_t across, uint32_t down, uint32_t used = 0) { return columns = across, rows = down, frames = used ? used : across * down, *this; }
     };
 
+    /// How a text is laid out: wxl/abi/Drawing.h says what each member is. As made here: no limit, the stock size, no fade.
+    struct DrawingText : WXL_DrawingText
+    {
+        DrawingText() : WXL_DrawingText{ sizeof(WXL_DrawingText), 0, 1, -1, 0, 0 } {}
+
+        /// Lines at most, the last one with "..." when there are more; 0: no limit.
+        DrawingText& Lines(uint32_t most) { return maxLines = most, *this; }
+        /// Times the height of the font.
+        DrawingText& Scale(float times) { return scale = times, *this; }
+        /// From the letter `first`, counted from 0, to nothing over `length` letters.
+        DrawingText& Fade(int32_t first, int32_t length) { return fadeStart = first, fadeLength = length, *this; }
+    };
+
     /// `Service<Drawing> drawing;`. Absent on a 32-bit client, and on a 64-bit one that draws nothing more. The functions are
     /// those of wxl/abi/Drawing.h, on the main thread; what was set cannot be read back.
     class Drawing
@@ -99,6 +112,8 @@ namespace wxl
         static constexpr uint32_t RepeatX = WXL_PICTURE_REPEAT_X, RepeatY = WXL_PICTURE_REPEAT_Y;
         /// For Level: what no longer follows the parent.
         static constexpr uint32_t LevelFixed = WXL_LEVEL_FIXED, StrataFixed = WXL_STRATA_FIXED;
+        /// For Look.
+        static constexpr uint32_t OwnAlpha = WXL_LOOK_OWN_ALPHA, Flat = WXL_LOOK_FLAT, WholePixels = WXL_LOOK_WHOLE_PIXELS;
 
         Drawing() = default;
         explicit Drawing(const WXL_DrawingApi* api) : m_api(api) {}
@@ -189,6 +204,26 @@ namespace wxl
         Drawn KeepAlpha(const Widget& group, bool keep = true) const
         {
             return Has(&WXL_DrawingApi::GroupEnd) ? Answer(m_api->GroupEnd(group.Id(), keep ? WXL_GROUP_KEEP_ALPHA : 0)) : Drawn::Refused;
+        }
+
+        /// The lines, the size and the fade of a text.
+        Drawn Text(const Widget& string, const DrawingText& text) const
+        {
+            return Has(&WXL_DrawingApi::Text) ? Answer(m_api->Text(string.Id(), &text)) : Drawn::Refused;
+        }
+        Drawn NoText(const Widget& string) const
+        {
+            return Has(&WXL_DrawingApi::Text) ? Answer(m_api->Text(string.Id(), nullptr)) : Drawn::Refused;
+        }
+        /// The whole look of a widget, OwnAlpha, Flat, WholePixels; 0: the stock state. Blocked only when Flat would change.
+        Drawn Look(const Widget& widget, uint32_t flags) const
+        {
+            return Has(&WXL_DrawingApi::Look) ? Answer(m_api->Look(widget.Id(), flags)) : Drawn::Refused;
+        }
+        /// The scale of a texture or a text, times that of its frame; 1: the stock state.
+        Drawn Scale(const Widget& region, float scale) const
+        {
+            return Has(&WXL_DrawingApi::Scale) ? Answer(m_api->Scale(region.Id(), scale)) : Drawn::Refused;
         }
 
     private:

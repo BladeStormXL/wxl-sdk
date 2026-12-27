@@ -173,11 +173,14 @@ define WXL_DRAWING_CLIPPING "clipping"
 define WXL_DRAWING_DONE 1
 define WXL_DRAWING_EFFECTS "effects"
 define WXL_DRAWING_LEVELS "levels"
+define WXL_DRAWING_LOOKS "looks"
 define WXL_DRAWING_MASKS "masks"
 define WXL_DRAWING_OWN_DRAWING "own-drawing"
 define WXL_DRAWING_PICTURES "pictures"
 define WXL_DRAWING_REFUSED 0
+define WXL_DRAWING_SCALE "scale"
 define WXL_DRAWING_SUB_LEVELS "sub-levels"
+define WXL_DRAWING_TEXT "text"
 define WXL_DRAWING_TURNS "turns"
 define WXL_ECS_ABI 1u
 define WXL_ECS_API_NAME "wxl.ecs"
@@ -247,8 +250,11 @@ define WXL_LOG_ERROR 4
 define WXL_LOG_INFO 2
 define WXL_LOG_TRACE 0
 define WXL_LOG_WARN 3
+define WXL_LOOK_FLAT 2u
 define WXL_LOOK_MAX_CHOICES 64
+define WXL_LOOK_OWN_ALPHA 1u
 define WXL_LOOK_SUBJECT_CREATION 0ull
+define WXL_LOOK_WHOLE_PIXELS 4u
 define WXL_LUA_API_NAME "wxl.lua"
 define WXL_LUA_API_VERSION 1
 define WXL_LUA_VALUES_API_NAME "wxl.lua-values"
@@ -2774,7 +2780,7 @@ struct WXL_DrawingAnimation size=72 align=8
   60 | uint32_t columns
   64 | uint32_t rows
   68 | uint32_t frames
-struct WXL_DrawingApi size=96 align=8
+struct WXL_DrawingApi size=120 align=8
   0 | uint32_t structSize
   4 | uint32_t apiVersion
   8 | int (*)(const char *) __attribute__((cdecl)) Can
@@ -2788,6 +2794,9 @@ struct WXL_DrawingApi size=96 align=8
   72 | int (*)(WXL_Widget, int) __attribute__((cdecl)) OwnDrawing
   80 | int (*)(WXL_Widget, const WXL_DrawingAnimation *) __attribute__((cdecl)) Animation
   88 | int (*)(WXL_Widget, uint32_t) __attribute__((cdecl)) GroupEnd
+  96 | int (*)(WXL_Widget, const WXL_DrawingText *) __attribute__((cdecl)) Text
+  104 | int (*)(WXL_Widget, uint32_t) __attribute__((cdecl)) Look
+  112 | int (*)(WXL_Widget, float) __attribute__((cdecl)) Scale
 struct WXL_DrawingEffect size=48 align=4
   0 | uint32_t structSize
   4 | uint32_t flags
@@ -2820,6 +2829,13 @@ struct WXL_DrawingPicture size=48 align=4
   36 | float marginBottom
   40 | float scale
   44 | uint32_t reserved
+struct WXL_DrawingText size=24 align=4
+  0 | uint32_t structSize
+  4 | uint32_t maxLines
+  8 | float scale
+  12 | int32_t fadeStart
+  16 | int32_t fadeLength
+  20 | uint32_t flags
 struct WXL_EcsApi size=16 align=8
   0 | uint32_t structSize
   4 | uint32_t apiVersion
