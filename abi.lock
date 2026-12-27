@@ -176,6 +176,8 @@ define WXL_GX_GROUND_API_VERSION 1
 define WXL_GX_GROUND_MAX_FOGS 4u
 define WXL_GX_GROUND_MAX_LAYERS 8u
 define WXL_GX_GROUND_WEIGHTS_PACKED 2u
+define WXL_GX_LAMPS_API_NAME "wxl.gxlamps"
+define WXL_GX_LAMPS_API_VERSION 1
 define WXL_GX_MODEL_API_NAME "wxl.gxmodel"
 define WXL_GX_MODEL_API_VERSION 1
 define WXL_GX_MODEL_FRAME_BYTES 2097152u
@@ -2891,6 +2893,25 @@ struct WXL_GxGroundLayer size=44 align=4
   28 | float heightScale
   32 | float heightOffset
   36 | float[2] move
+struct WXL_GxLamp size=76 align=4
+  0 | uint32_t flags
+  4 | float[3] place
+  16 | float[3] colour
+  28 | float start
+  32 | float end
+  36 | float[3] direction
+  48 | float innerAngle
+  52 | float outerAngle
+  56 | float edgePower
+  60 | float[3] bearerPlace
+  72 | float bearerReach
+struct WXL_GxLampsApi size=24 align=4
+  0 | uint32_t structSize
+  4 | uint32_t apiVersion
+  8 | uint32_t (*)(void) __attribute__((cdecl)) Available
+  12 | uint32_t (*)(void) __attribute__((cdecl)) Session
+  16 | uint32_t (*)(uint32_t, const WXL_GxLamp *, uint32_t, uint32_t) __attribute__((cdecl)) Tell
+  20 | const char *(*)(void) __attribute__((cdecl)) LastError
 struct WXL_GxModel size=52 align=4
   0 | uint32_t structSize
   4 | uint32_t number

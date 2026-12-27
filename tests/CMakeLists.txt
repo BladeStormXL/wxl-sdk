@@ -73,6 +73,7 @@ wxl_add_check(formats-check "FormatsCheck.cpp;FormatsCheckUnit.cpp;FormatsCheckM
 wxl_add_check(lod-blend-check LodBlendCheck.cpp wxl_sdk)
 wxl_add_check(gx-ground-check GxGroundCheck.cpp wxl_sdk)
 wxl_add_check(gx-building-check GxBuildingCheck.cpp wxl_sdk)
+wxl_add_check(gx-lamps-check GxLampsCheck.cpp wxl_sdk)
 wxl_add_check(gx-model-check GxModelCheck.cpp wxl_sdk)
 wxl_add_check(place-light-check PlaceLightCheck.cpp wxl_sdk)
 wxl_add_check(extension-check ExtensionCheck.cpp ${wxl_game})
