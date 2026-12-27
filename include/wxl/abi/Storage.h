@@ -11,8 +11,10 @@
 //   - A provider is also asked when the client only wants to know whether a file exists: it writes as usual and the
 //     bytes are dropped. All it wrote is handed to the client in one piece once it has returned; a file larger than
 //     memory or than a size on 32 bits holds is taken as a decline.
-//   - Neither is asked for the code of the interface (Interface\FrameXML, Interface\GlueXML), nor for a file opened in
-//     a named archive, nor for what a redirect or a provider opens itself.
+//   - Neither is asked for a file opened in a named archive, nor for what a redirect or a provider opens itself.
+//   - For the code of the interface (a name under Interface\FrameXML or Interface\GlueXML) a redirect is asked, and
+//     its answer is taken only when it is another such name. A provider is never asked for such a name: not for the
+//     one the client asked, not for the one a redirect gave.
 //   - Both see the textures, models, sounds, movies, tables, maps and buildings the client opens, and the Lua and XML of
 //     AddOns. A provided file is not seen by the search for AddOns, which lists the disk, nor by the shader pack, which
 //     is mapped, the bug report and the downloads of the client.
@@ -20,7 +22,11 @@
 //   - wxl.files stays a service of the main thread: a redirect or a provider may read through it only when it runs
 //     there, and is answered WXL_E_DENIED on another thread.
 //   - A fault or an exception in a redirect or a provider is a decline, and disables its extension at once, on
-//     whatever thread; what the extension holds is taken back on the main thread, at the next frame at the latest.
+//     whatever thread: no call into it starts from then on, and a thread already on its way into one of its callbacks
+//     may still finish that call. What the extension holds is taken back on the main thread, at the next frame at
+//     the latest.
+//   - When the extensions stop, the redirects and the providers are no longer asked and a registration is refused:
+//     an extension that stops (OnStop, the end of its DLL) cannot count on a file of its own being served.
 //   - A client of before may take redirects and no provider: a provider is then refused with an error in the log.
 
 #ifndef WXL_STORAGE_API_H

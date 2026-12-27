@@ -257,8 +257,9 @@ typedef struct WXL_EcsApi
     /// WXL_OK; WXL_E_DENIED from another thread, from the core's own code or from a disabled extension;
     /// WXL_E_INVALID_ARGUMENT for a null `out`, or when the extension's name is not one the client takes ([a-z0-9_-],
     /// 1 to 31 characters); WXL_E_NOT_FOUND when the client opens no table under that name (it is taken);
-    /// WXL_E_MISMATCH for a table of another WXL_ECS_ABI or shorter than this header's. A refusal is logged once and
-    /// answered again at each later call.
+    /// WXL_E_MISMATCH for a table of another WXL_ECS_ABI or shorter than this header's. WXL_E_DENIED is the answer to
+    /// that call alone: nothing is opened, logged or kept, and a later call made as it should be is answered anew.
+    /// Any other refusal is logged once and answered again at each later call.
     int(__cdecl* Open)(const WXL_EcsTable** out);
 } WXL_EcsApi;
 

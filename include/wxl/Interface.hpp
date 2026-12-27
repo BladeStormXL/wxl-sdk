@@ -5,6 +5,7 @@
 
 #include "wxl/CoreServices.hpp"
 #include "wxl/Result.hpp"
+#include "wxl/Script.hpp"
 
 #include <cstddef>
 #include <cstdint>
@@ -83,9 +84,11 @@ namespace wxl
                 Pack pack{ detail::InterfaceLua(), std::tuple<const A&...>(values...) };
                 if (!pack.lua) return Error::Unsupported;
                 return detail::InterfaceStatus(m_api->Signal(m_event, [](void* user, void* state) -> int {
-                    const Pack& p = *static_cast<const Pack*>(user);
-                    std::apply([&](const A&... value) { (detail::PushInterfaceValue(*p.lua, state, value), ...); },
-                               p.values);
+                    detail::Boundary([user, state] {
+                        const Pack& p = *static_cast<const Pack*>(user);
+                        std::apply([&](const A&... value) { (detail::PushInterfaceValue(*p.lua, state, value), ...); },
+                                   p.values);
+                    });
                     return static_cast<int>(sizeof...(A));
                 }, &pack));
             }
@@ -101,7 +104,9 @@ namespace wxl
             if (!m_event) return Error::InvalidArgument;
             using Fn = std::remove_reference_t<F>;
             return detail::InterfaceStatus(m_api->Signal(m_event, [](void* user, void* state) -> int {
-                return (*static_cast<Fn*>(user))(state);
+                int pushed = 0;
+                detail::Boundary([&] { pushed = (*static_cast<Fn*>(user))(state); });
+                return pushed;
             }, const_cast<void*>(static_cast<const void*>(&push))));
         }
 
@@ -156,8 +161,45 @@ namespace wxl
             static_assert(std::is_invocable_v<F, const WXL_InterfaceLoad&>,
                           "Interface: the load handler takes the load, `const WXL_InterfaceLoad&`");
             return detail::InterfaceStatus(m_api->OnLoad(where, [](void*, const WXL_InterfaceLoad* load) {
-                F{}(*load);
+                detail::Boundary([load] { F{}(*load); });
             }, nullptr));
+        }
+
+        /// Adds a global script function to every script context, the one in place included: `f` is a lambda without
+        /// captures that takes the call and returns what call.Return or call.Fail gave.
+        ///     ui->AddFunction("MyAddon_IsWide", [](ScriptCall& call) {
+        ///         Widget frame = call.Widget(1);
+        ///         if (!frame) return call.Fail("a frame is expected");
+        ///         auto box = frame.Rect();
+        ///         return call.Return(box && box->width > 200);
+        ///     });
+        /// The name may be "Table.Name": a field of that global table, made when absent. A name is written once per
+        /// script state: what an addon puts in its place stays. A name added before is replaced; there is no limit on
+        /// their number. A fault or an exception in `f` disables this extension alone, and the script gets an error.
+        /// Error::Unsupported on a core without the wxl.script service.
+        template <class F>
+        Result<void> AddFunction(const char* name, F f) const
+        {
+            return detail::AddScriptFunction(name, f);
+        }
+
+        /// Makes a type of objects for the scripts out of the C++ type `T`, once per C++ type: `name` is the word
+        /// of its error messages, each method a lambda without captures.
+        ///     struct Timer { bool cancelled = false; };
+        ///     static const auto timers = ui->AddType<Timer>("timer",
+        ///         ScriptMethod("Cancel", [](Timer& t, ScriptCall& call) { t.cancelled = true; return call.Return(); }));
+        ///     ui->AddFunction("C_Timer.NewTimer", [](ScriptCall& call) { return call.Return(timers.New()); });
+        /// A script sees a userdata with these methods. A method is entered only with a live object of the type as
+        /// its argument 1; anything else is the script error "Usage: timer:Cancel()". The `T` of an object is destroyed
+        /// by the core, from the frame, once neither a ScriptObject nor a script holds it, or the interface was reloaded.
+        /// A fault or an exception in a method, or in the end of a `T`, disables this extension alone. A destructor is
+        /// noexcept unless declared otherwise: an exception leaves one declared noexcept(false) only, any other ends the
+        /// process where it is thrown.
+        /// An empty type on a core, or a client, without script objects.
+        template <class T, class... F>
+        ScriptType<T> AddType(const char* name, const ScriptMethodOf<F>&... methods) const
+        {
+            return detail::AddScriptType<T>(name, methods...);
         }
 
     private:
