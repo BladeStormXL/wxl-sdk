@@ -25,8 +25,9 @@ extern "C" {
 /// extension, or this client cannot do it (Can).
 /// BLOCKED: nothing changed. The frame is protected, a combat runs, and the script that led to the call is an addon's. The client
 /// told the interface, as when a script calls a protected method of a frame (ADDON_ACTION_BLOCKED). Clip, Level and Scale answer it,
-/// and Look when WXL_LOOK_FLAT would change; to put the stock state back too. For a texture or a text its frame counts. Outside of a
-/// combat nothing is blocked.
+/// and Look when WXL_LOOK_FLAT would change; to put the stock state back too. For Scale the frame of the region counts, and so does
+/// a protected frame that is anchored to the region itself, whatever the region's own frame is. Outside of a combat nothing is
+/// blocked.
 #define WXL_DRAWING_REFUSED 0
 #define WXL_DRAWING_DONE    1
 #define WXL_DRAWING_BLOCKED (-1)
@@ -191,7 +192,8 @@ typedef struct WXL_DrawingText
 /// again, an animation that does what its class does, a group with the stock end, a text as its font and its file have it, no look, a
 /// scale of 1, and for a level see Level. It does so at the next frame, and for clipping, levels, WXL_LOOK_FLAT and scales at the first
 /// frame outside of a combat. When two extensions set the same thing on one widget the last one holds, and the end of the other
-/// changes nothing. The flags of Look are one thing.
+/// changes nothing. The first is not told, and the end of the last gives the stock state, not what the first had set. The flags of
+/// Look are one thing.
 ///
 /// Code of the extension that the core did not call, a hook or a callback it installed by its own means, is not known for its own:
 /// what it sets outside of any extension's call is never put back, and what another extension had set there no longer is either.
@@ -406,9 +408,10 @@ typedef struct WXL_DrawingApi
     int(__cdecl* Text)(WXL_Widget string, const WXL_DrawingText* text);
 
     /// How `widget` is drawn, WXL_LOOK_* flags; 0 puts the stock state back. The flags of a call replace all of those before, those of
-    /// another extension too: the last one holds the whole look. REFUSED for FLAT on a texture or a text, WHOLE_PIXELS on a frame, a
-    /// flag not named here, and what is none of these. BLOCKED only when FLAT would change, on or off, and then nothing of the call is
-    /// done.
+    /// another extension too: the last one holds the whole look. The other is not told that its flags are gone, and the end of the
+    /// last one gives the stock look, not the other's. REFUSED for FLAT on a texture or a text, WHOLE_PIXELS on a frame, a flag not
+    /// named here, and what is none of these. BLOCKED only when FLAT would change, on or off, and then nothing of the call is done:
+    /// so a call that does not name FLAT can be blocked, when another extension had made the frame flat.
     ///
     /// OWN_ALPHA. Neither the alphas of the frames above count, nor what animations make of them. On a frame all below it starts from its
     /// alpha. Hidden with its parent it is hidden all the same. GetEffectiveAlpha still answers with the alphas above in it. Set it on
@@ -417,19 +420,22 @@ typedef struct WXL_DrawingApi
     /// FLAT. The frame is drawn at its level with all the frames below it, whatever their levels: nothing of another frame comes between
     /// them. In it they are ordered as before. The flat frames of a level are drawn above its other frames, in the order they were
     /// shown. A flat frame in a flat one is one piece at its level there. A frame below it of another strata is no part of it, one with
-    /// WXL_LEVEL_FIXED is. In a ScrollFrame it changes nothing. ANY CHANGE IN IT BUILDS ALL OF IT AGAIN: keep what changes at each
-    /// frame, a time or a sweep, out of a large one. THE MOUSE STILL GOES BY THE LEVELS: a button under a flat frame, at a higher level
-    /// than the window drawn over it, takes the click. Give two windows that may overlap levels further apart than their buttons go.
+    /// WXL_LEVEL_FIXED is. In a ScrollFrame it changes nothing. It costs draws: a flat frame shares none with other
+    /// frames. ANY CHANGE IN IT BUILDS ALL OF IT AGAIN: keep what changes at each frame, a time or a sweep, out of a large one.
+    /// THE MOUSE STILL GOES BY THE LEVELS: a button under a flat frame, at a higher level than the window drawn over it, takes the
+    /// click. Give two windows that may overlap levels further apart than their buttons go.
     ///
     /// WHOLE_PIXELS. Only the drawing changes, at each draw, also while an animation moves it. Each edge goes to the nearest pixel, so
     /// that two textures side by side still meet. A side of less than three pixels has the same number of them everywhere, at least
     /// one, and can leave a pixel free to the texture beside it or cover one of it. A texture turned by another angle than a quarter
-    /// stays as it is, and so does a text in a frame that is scaled or turned by an animation.
+    /// stays as it is, and so does the place of a mask on what it masks: the two can part by a fraction of a pixel. The letters of a
+    /// text are on whole pixels already: there the flag only keeps them so while an animation moves their frame, not while one scales
+    /// or turns it.
     int(__cdecl* Look)(WXL_Widget widget, uint32_t flags);
 
     /// The scale of `region`, a texture or a text, 0.01 to 100, times that of its frame; 1 is the stock state. REFUSED for anything else,
-    /// a scale out of range, and any but 1 for the text an EditBox writes in. BLOCKED as Clip, since a protected frame can be anchored to
-    /// the region.
+    /// a scale out of range, and any but 1 for the text an EditBox writes in. BLOCKED when the frame of the region is protected, or
+    /// when a protected frame is anchored to the region itself, its own frame protected or not.
     ///
     /// As SetScale of a frame it works on the size and on the offsets of the anchors, and the units a script gives and reads on the
     /// region are its own: GetWidth of a size that was set stays the same number. A size that comes from two anchors does not grow, and

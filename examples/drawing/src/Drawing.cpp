@@ -2,7 +2,8 @@
 // Script functions over wxl.drawing, the same source for the 32-bit and the 64-bit client: a frame that cuts what it holds, a
 // level of its own, an order inside a layer, borders that do not stretch, a texture that is turned, a round icon, a sweep in
 // place of the shade of a cooldown, an animation of another piece than the one its group is on, a text of so many lines, a
-// window drawn as one piece, a texture with a scale. Each answers the script "done", "blocked" or "refused". On a client that draws nothing more they are there all the same, and refuse.
+// window drawn as one piece, a texture with a scale. Each answers the script "done", "blocked" or "refused". On a client that draws
+// nothing more they are there all the same, and refuse.
 
 #include <wxl/Drawing.hpp>
 #include <wxl/wxl.hpp>
@@ -55,7 +56,7 @@ arrow:SetPoint("TOP", button, "BOTTOM", 0, -10)
 WxlDrawing_Slices(button, 0, 0.625, 0, 0.6875, 8)
 WxlDrawing_Turn(arrow, 0.25)
 -- The first frame as one piece: nothing of another frame can come between its parts. What changes all the time is not in it. The
--- arrow smaller, with its anchor. A line under the icon that ends with "..." where it would go on.
+-- arrow smaller, with its anchor. A line above that frame that ends with "..." where it would go on.
 WxlDrawing_Flat(frame, true)
 WxlDrawing_Scale(arrow, 0.75)
 local line = free:CreateFontString(nil, "ARTWORK")
