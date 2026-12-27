@@ -46,7 +46,9 @@ extern "C" {
 #define WXL_STRATA_FIXED 2u
 
 /// Main thread only. Members are only ever added at the end: read `structSize` before a member that came after the first
-/// version, or ask Can. No call raises a script error or runs a script.
+/// version, or ask Can. No call raises a script error. One that is BLOCKED runs scripts: the client tells the interface before the
+/// call returns (ADDON_ACTION_BLOCKED, MACRO_ACTION_BLOCKED for a macro), and a handler of that event may call the extension, and
+/// this service, again in the middle of it. DONE and REFUSED run none.
 ///
 /// Scripts and protected frames. A call made from a script function is the script's request: the security of the script decides
 /// for Clip and Level. A call with no script behind it (OnUpdate, a message of the server) carries no addon's security and is
@@ -58,6 +60,10 @@ extern "C" {
 /// extension is disabled or ends: no clipping, sub-level 0, and for a level see Level. It does so at the next frame, and for
 /// clipping and levels at the first frame outside of a combat. When two extensions set the same thing on one widget the last
 /// one holds, and the end of the other changes nothing.
+///
+/// Code of the extension that the core did not call, a hook or a callback it installed by its own means, is not known for its own:
+/// what it sets outside of any extension's call is never put back, and what another extension had set there no longer is either.
+/// Have WXL_Api::Run call it.
 ///
 /// Nothing here can be read back, and neither GetDrawLayer nor any other method of a script tells it: what an extension set is
 /// its own to remember. The level alone is told, by GetFrameLevel. Everything goes with the widget, and with the interface at a
@@ -75,15 +81,19 @@ typedef struct WXL_DrawingApi
     /// REFUSED for anything but a frame.
     int(__cdecl* Clip)(WXL_Widget frame, uint32_t flags);
 
-    /// The level of `frame` in its strata, 0 to 10000, its child frames moving by the same step; WXL_LEVEL_FIXED and
-    /// WXL_STRATA_FIXED hold until the next call for this frame, and 0 ties both to the parent again. A level out of range is
-    /// REFUSED and not cut to it, as is anything but a frame. To have the level of the parent, give that level without a flag.
-    /// The client may renumber the levels of a strata when it raises a frame, but for those that are fixed: read the level before
-    /// adding to it.
+    /// The level of `frame` in its strata, 0 to 10000. Its child frames move by the same step, but for those that have
+    /// WXL_LEVEL_FIXED and those of another strata: these stay, with all they hold.
     ///
-    /// There is no stock level to go back to. When the extension ends, a frame whose ties it cut follows its parent again, and its
-    /// level stays the one it has then: other frames were placed around it since, and the one it had before could put it under
-    /// them. A frame whose ties were not cut is left alone.
+    /// WXL_LEVEL_FIXED and WXL_STRATA_FIXED hold until the next call for this frame, and 0 ties both to the parent again. The strata
+    /// does not come back with its tie: it stays what it is until that of the parent changes, or the parent itself.
+    ///
+    /// A level out of range is REFUSED and not cut to it, as is anything but a frame. To have the level of the parent, give that
+    /// level without a flag. The client may renumber the levels of a strata when it raises a frame, but for those that are fixed:
+    /// read the level before adding to it.
+    ///
+    /// There is no stock level to go back to. When the extension ends, a frame whose ties it cut follows its parent again, from the
+    /// next change of the parent on: its strata stays what it is until then. Its level stays the one it has at the end: other frames
+    /// were placed around it since, and the one it had before could put it under them. A frame whose ties were not cut is left alone.
     int(__cdecl* Level)(WXL_Widget frame, int32_t level, uint32_t flags);
 
     /// The order of a texture or a text inside its draw layer, -128 to 127; 0 is the stock state. The higher is in front. Two of the
