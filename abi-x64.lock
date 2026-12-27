@@ -184,6 +184,11 @@ define WXL_GX_GROUND_API_VERSION 1
 define WXL_GX_GROUND_MAX_FOGS 4u
 define WXL_GX_GROUND_MAX_LAYERS 8u
 define WXL_GX_GROUND_WEIGHTS_PACKED 2u
+define WXL_GX_MODEL_API_NAME "wxl.gxmodel"
+define WXL_GX_MODEL_API_VERSION 1
+define WXL_GX_MODEL_FRAME_BYTES 2097152u
+define WXL_GX_MODEL_LIST_BYTES 8388608u
+define WXL_GX_MODEL_VALUE_MOVE 5u
 define WXL_GX_NATIVE_API_MIN_VERSION 1
 define WXL_GX_NATIVE_API_NAME "wxl.gxnative"
 define WXL_GX_NATIVE_API_VERSION 4
@@ -2966,6 +2971,88 @@ struct WXL_GxGroundLayer size=56 align=8
   40 | float heightScale
   44 | float heightOffset
   48 | float[2] move
+struct WXL_GxModel size=64 align=8
+  0 | uint32_t structSize
+  4 | uint32_t number
+  8 | uint32_t levelCount
+  12 | uint32_t textureCount
+  16 | uint32_t boneCount
+  20 | uint32_t sectionCount
+  24 | uint32_t batchCount
+  28 | uint32_t colourCount
+  32 | uint32_t weightCount
+  36 | uint32_t moveCount
+  40 | const char * path
+  48 | const char *const * skins
+  56 | const char *const * textures
+struct WXL_GxModelApi size=104 align=8
+  0 | uint32_t structSize
+  4 | uint32_t apiVersion
+  8 | uint32_t (*)(void) __attribute__((cdecl)) Available
+  16 | uint32_t (*)(void) __attribute__((cdecl)) Session
+  24 | uint32_t (*)(void) __attribute__((cdecl)) Clear
+  32 | uint32_t (*)(const WXL_GxModel *) __attribute__((cdecl)) ModelMade
+  40 | uint32_t (*)(uint32_t) __attribute__((cdecl)) ModelGone
+  48 | uint32_t (*)(const WXL_GxModelInstance *) __attribute__((cdecl)) InstanceMade
+  56 | uint32_t (*)(uint32_t) __attribute__((cdecl)) InstanceGone
+  64 | uint32_t (*)(void) __attribute__((cdecl)) Room
+  72 | uint32_t (*)(const WXL_GxModelFrame *, uint32_t *) __attribute__((cdecl)) Frame
+  80 | uint32_t (*)(void) __attribute__((cdecl)) Here
+  88 | uint32_t (*)(uint32_t *, uint32_t) __attribute__((cdecl)) Ready
+  96 | const char *(*)(void) __attribute__((cdecl)) LastError
+struct WXL_GxModelBone size=48 align=4
+  0 | float[12] rows
+struct WXL_GxModelFrame size=96 align=8
+  0 | uint32_t structSize
+  4 | uint32_t flags
+  8 | uint32_t lightBytes
+  12 | uint32_t fogBytes
+  16 | uint32_t lateFogCount
+  20 | uint32_t roomBytes
+  24 | uint32_t roomCount
+  28 | uint32_t visibleBytes
+  32 | uint32_t visibleCount
+  36 | uint32_t drawCount
+  40 | uint32_t untoldCount
+  44 | uint32_t valueBytes
+  48 | uint32_t valueCount
+  56 | const WXL_GxBuildingLight * light
+  64 | const WXL_GxGroundFog * lateFogs
+  72 | const WXL_GxModelLight * rooms
+  80 | const WXL_GxModelVisible * visible
+  88 | const WXL_GxModelValue * values
+struct WXL_GxModelInstance size=112 align=8
+  0 | uint32_t structSize
+  4 | uint32_t number
+  8 | uint32_t model
+  12 | uint32_t flags
+  16 | uint32_t sectionCount
+  20 | uint32_t textureCount
+  24 | uint32_t textureBytes
+  28 | float[16] matrix
+  96 | const uint32_t * sections
+  104 | const WXL_GxModelTexture * textures
+struct WXL_GxModelLight size=36 align=4
+  0 | float[3] sunDirection
+  12 | float[3] sunColour
+  24 | float[3] ambient
+struct WXL_GxModelTexture size=24 align=8
+  0 | uint32_t entry
+  8 | const char * path
+  16 | const void * texture
+struct WXL_GxModelValue size=36 align=4
+  0 | uint32_t instance
+  4 | uint32_t kind
+  8 | uint32_t index
+  12 | float[6] value
+struct WXL_GxModelVisible size=32 align=8
+  0 | uint32_t instance
+  4 | uint32_t level
+  8 | uint32_t flags
+  12 | float opacity
+  16 | uint32_t light
+  20 | uint32_t boneCount
+  24 | const WXL_GxModelBone * bones
 struct WXL_GxNativeApi size=56 align=8
   0 | uint32_t structSize
   4 | uint32_t apiVersion
