@@ -36,7 +36,7 @@ extern "C" {
 #define WXL_DRAWING_SUB_LEVELS "sub-levels"
 
 /// Flags of Clip. CHILDREN: the child frames, at any depth, are cut to the rectangle of the frame. OWN: its own textures and
-/// texts are cut too. MOUSE: what is cut away takes no mouse.
+/// texts are cut too. MOUSE: what is cut away takes no mouse; alone it cuts nothing.
 #define WXL_CLIP_CHILDREN 1u
 #define WXL_CLIP_OWN      2u
 #define WXL_CLIP_MOUSE    4u
@@ -71,14 +71,15 @@ typedef struct WXL_DrawingApi
     int(__cdecl* Can)(const char* what);
 
     /// Cuts what `frame` holds to its rectangle, WXL_CLIP_* flags; 0 puts the stock state back. The flags of a call replace those
-    /// of the call before. A frame that clips inside another one is cut by both. A frame without a size hides all it cuts.
+    /// of the call before. A frame that clips inside another one is cut by both. A frame without a size or a place hides all it cuts.
     /// REFUSED for anything but a frame.
     int(__cdecl* Clip)(WXL_Widget frame, uint32_t flags);
 
     /// The level of `frame` in its strata, 0 to 10000, its child frames moving by the same step; WXL_LEVEL_FIXED and
     /// WXL_STRATA_FIXED hold until the next call for this frame, and 0 ties both to the parent again. A level out of range is
     /// REFUSED and not cut to it, as is anything but a frame. To have the level of the parent, give that level without a flag.
-    /// The client may renumber the levels of a strata when it raises a frame: read the level before adding to it.
+    /// The client may renumber the levels of a strata when it raises a frame, but for those that are fixed: read the level before
+    /// adding to it.
     ///
     /// There is no stock level to go back to. When the extension ends, a frame whose ties it cut follows its parent again, and its
     /// level stays the one it has then: other frames were placed around it since, and the one it had before could put it under
