@@ -93,6 +93,7 @@ wxl_add_check(spells-check SpellsCheck.cpp wxl_sdk)
 wxl_add_check(items-check ItemsCheck.cpp wxl_sdk)
 wxl_add_check(held-sounds-check HeldSoundsCheck.cpp wxl_sdk)
 wxl_add_check(addons-check AddonsCheck.cpp wxl_sdk)
+wxl_add_check(stages-check StagesCheck.cpp wxl_sdk)
 wxl_add_check(amounts-check AmountsCheck.cpp wxl_sdk)
 # The world of entities is a 64-bit client's.
 if(WXL_ARCH STREQUAL "x64")

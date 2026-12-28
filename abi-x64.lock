@@ -729,6 +729,18 @@ define WXL_SPELLS_API_NAME "wxl.spells"
 define WXL_SPELLS_API_VERSION 1
 define WXL_SPELL_MAX_TOOLS 16u
 define WXL_SPELL_TEXT 1024u
+define WXL_STAGES_API_NAME "wxl.stages"
+define WXL_STAGES_API_VERSION 1
+define WXL_STAGE_BLEND 1u
+define WXL_STAGE_ENDED 3u
+define WXL_STAGE_FARTHEST 100000.0f
+define WXL_STAGE_HIDDEN 1u
+define WXL_STAGE_LARGEST 1000.0f
+define WXL_STAGE_LET_END 1u
+define WXL_STAGE_NEVER 2u
+define WXL_STAGE_ONCE 2u
+define WXL_STAGE_READY 1u
+define WXL_STAGE_SMALLEST 0.0001f
 define WXL_STORAGE_API_VERSION 1
 define WXL_STRATA_FIXED 2u
 define WXL_VARIABLES_API_NAME "wxl.variables"
@@ -4481,6 +4493,73 @@ struct WXL_SpellsApi size=56 align=8
   32 | uint32_t (*)(uint32_t) __attribute__((cdecl)) Replacement
   40 | int (*)(void (*)(void *) __attribute__((cdecl)), void *) __attribute__((cdecl)) OnReplacements
   48 | int (*)(uint32_t) __attribute__((cdecl)) SetAttackPolicy
+struct WXL_StageAdd size=32 align=8
+  0 | uint32_t structSize
+  4 | uint32_t fileId
+  8 | const char * file
+  16 | const WXL_ModelOutfit * outfit
+  24 | uint32_t display
+  28 | uint32_t reserved
+struct WXL_StageAnimation size=28 align=4
+  0 | uint32_t structSize
+  4 | int32_t animation
+  8 | int32_t variation
+  12 | int32_t keyBone
+  16 | uint32_t start
+  20 | float speed
+  24 | uint32_t flags
+struct WXL_StageCamera size=44 align=4
+  0 | uint32_t structSize
+  4 | float x
+  8 | float y
+  12 | float z
+  16 | float targetX
+  20 | float targetY
+  24 | float targetZ
+  28 | float roll
+  32 | float fieldOfView
+  36 | float nearClip
+  40 | float farClip
+struct WXL_StagePlace size=56 align=8
+  0 | uint32_t structSize
+  4 | uint32_t flags
+  8 | WXL_StageModel parent
+  16 | uint32_t point
+  20 | float x
+  24 | float y
+  28 | float z
+  32 | float yaw
+  36 | float pitch
+  40 | float roll
+  44 | float scale
+  48 | float alpha
+  52 | uint32_t reserved
+struct WXL_StagePoint size=40 align=4
+  0 | uint32_t structSize
+  4 | float x
+  8 | float y
+  12 | float z
+  16 | float forwardX
+  20 | float forwardY
+  24 | float forwardZ
+  28 | float upX
+  32 | float upY
+  36 | float upZ
+struct WXL_StagesApi size=104 align=8
+  0 | uint32_t structSize
+  4 | uint32_t apiVersion
+  8 | int (*)(WXL_Widget, WXL_Stage *) __attribute__((cdecl)) Open
+  16 | int (*)(WXL_Stage) __attribute__((cdecl)) Close
+  24 | int (*)(WXL_Stage, const WXL_StageCamera *) __attribute__((cdecl)) SetCamera
+  32 | int (*)(WXL_Stage, const WXL_StageAdd *, WXL_StageModel *) __attribute__((cdecl)) Add
+  40 | int (*)(WXL_StageModel, const WXL_StagePlace *) __attribute__((cdecl)) Place
+  48 | int (*)(WXL_StageModel, const WXL_StageAnimation *) __attribute__((cdecl)) Animate
+  56 | int (*)(WXL_StageModel, uint32_t) __attribute__((cdecl)) Remove
+  64 | int (*)(void (*)(void *, WXL_StageModel, uint32_t, int32_t) __attribute__((cdecl)), void *) __attribute__((cdecl)) OnTold
+  72 | int (*)(WXL_StageModel, uint32_t, WXL_StageCamera *) __attribute__((cdecl)) Camera
+  80 | int (*)(WXL_StageModel, uint32_t, WXL_StagePoint *) __attribute__((cdecl)) Point
+  88 | int (*)(WXL_StageModel, uint32_t, int32_t, uint32_t *) __attribute__((cdecl)) Sequence
+  96 | int (*)(WXL_StageModel, uint32_t) __attribute__((cdecl)) HasBone
 struct WXL_StorageApi size=32 align=8
   0 | uint32_t structSize
   4 | uint32_t apiVersion
