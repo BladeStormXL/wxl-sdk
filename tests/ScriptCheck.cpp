@@ -188,6 +188,40 @@ int main()
         table = fs::g_api;
     }
 
+    // The models of a window: only when the table holds both.
+    {
+        static WXL_Widget      asked   = 0;
+        static uint32_t        display = 0;
+        static WXL_ModelOutfit worn    = {};
+        static bool            dressed = false;
+        static int             answer  = WXL_OK;
+        const Widget           frame(&table, 5);
+        const ModelOutfit      outfit = ModelOutfit(49, 5, 1, 8).Look(1, 2, 3, 4, 6).Item(WXL_OUTFIT_HEAD, 101).Item(WXL_OUTFIT_TABARD, 111).Item(WXL_OUTFIT_ITEMS, 7);
+        const auto             all    = [&](Error error) {
+            return Code(frame.ShowDisplay(49)) == error && Code(frame.Dress(outfit)) == error && Code(frame.Undress()) == error;
+        };
+        CHECK(all(Error::Unsupported) && !Widget::CanDress());
+        table.ModelDisplay = [](WXL_Widget of, uint32_t number) -> int { return asked = of, display = number, answer; };
+        table.ModelOutfit  = [](WXL_Widget of, const WXL_ModelOutfit* given) -> int {
+            asked = of, dressed = given != nullptr;
+            if (given) worn = *given;
+            return answer;
+        };
+        table.structSize = offsetof(WXL_ScriptApi, ModelOutfit); // half of the two is none of them
+        CHECK(all(Error::Unsupported) && !Widget::CanDress() && !asked);
+        table.structSize = sizeof table;
+        CHECK(Widget::CanDress() && frame.ShowDisplay(49) && asked == 5 && display == 49 && frame.ShowDisplay(0) && display == 0);
+        CHECK(frame.Dress(outfit) && dressed && worn.structSize == sizeof worn && worn.display == 49 && worn.race == 5 && worn.sex == 1 && worn.classId == 8);
+        CHECK(worn.skin == 1 && worn.face == 2 && worn.hairStyle == 3 && worn.hairColour == 4 && worn.facialHair == 6);
+        for (uint32_t i = 0; i < WXL_OUTFIT_ITEMS; ++i) CHECK(worn.items[i] == (i == 0 ? 101u : i == 10 ? 111u : 0u));
+        CHECK(frame.Undress() && !dressed);
+        answer = WXL_E_DENIED, asked = 0;
+        CHECK(all(Error::Denied) && asked == 5);
+        asked = 0;
+        CHECK(Code(Widget().ShowDisplay(49)) == Error::Denied && Code(Widget().Dress(outfit)) == Error::Denied && Code(Widget().Undress()) == Error::Denied && !asked);
+        table = fs::g_api;
+    }
+
     // ---- 600 functions, and one replaced ------------------------------------------------------------------------
     for (int i = 0; i < 600; ++i)
     {

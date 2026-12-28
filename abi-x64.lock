@@ -14,6 +14,7 @@ define WXL_ANIMATE_MOVE 3u
 define WXL_ANIMATE_SCALE 2u
 define WXL_ANIMATE_TURN 4u
 define WXL_ANIMATION_ADD 1u
+define WXL_ANIMATION_HOLD_START 2u
 define WXL_API_VERSION 2
 define WXL_APPEARANCE_API_NAME "wxl.appearance"
 define WXL_APPEARANCE_API_VERSION 1
@@ -191,6 +192,7 @@ define WXL_DB2_ZONE_LIGHT_POINT_API_VERSION 1
 define WXL_DBC_API_NAME "wxl.dbc"
 define WXL_DBC_API_VERSION 1
 define WXL_DRAWING_ANIMATIONS "animations"
+define WXL_DRAWING_ANIMATION_STARTS "animation-starts"
 define WXL_DRAWING_API_NAME "wxl.drawing"
 define WXL_DRAWING_API_VERSION 1
 define WXL_DRAWING_BLOCKED -1
@@ -307,6 +309,18 @@ define WXL_OCCLUSION_CHANNELS 4u
 define WXL_OCCLUSION_DEMAND_FRAMES 8u
 define WXL_OCCLUSION_MAX_EXCLUDED 8192u
 define WXL_OK 0
+define WXL_OUTFIT_BACK 9u
+define WXL_OUTFIT_CHEST 3u
+define WXL_OUTFIT_FEET 6u
+define WXL_OUTFIT_HANDS 8u
+define WXL_OUTFIT_HEAD 0u
+define WXL_OUTFIT_ITEMS 11u
+define WXL_OUTFIT_LEGS 5u
+define WXL_OUTFIT_SHIRT 2u
+define WXL_OUTFIT_SHOULDERS 1u
+define WXL_OUTFIT_TABARD 10u
+define WXL_OUTFIT_WAIST 4u
+define WXL_OUTFIT_WRISTS 7u
 define WXL_PICTURE_REPEAT_X 1u
 define WXL_PICTURE_REPEAT_Y 2u
 define WXL_PLATFORM_WINDOWS 1
@@ -2864,7 +2878,7 @@ struct WXL_DrawingAnimation size=72 align=8
   60 | uint32_t columns
   64 | uint32_t rows
   68 | uint32_t frames
-struct WXL_DrawingApi size=120 align=8
+struct WXL_DrawingApi size=128 align=8
   0 | uint32_t structSize
   4 | uint32_t apiVersion
   8 | int (*)(const char *) __attribute__((cdecl)) Can
@@ -2881,6 +2895,7 @@ struct WXL_DrawingApi size=120 align=8
   96 | int (*)(WXL_Widget, const WXL_DrawingText *) __attribute__((cdecl)) Text
   104 | int (*)(WXL_Widget, uint32_t) __attribute__((cdecl)) Look
   112 | int (*)(WXL_Widget, float) __attribute__((cdecl)) Scale
+  120 | int (*)(WXL_Widget, float) __attribute__((cdecl)) PlayFrom
 struct WXL_DrawingEffect size=48 align=4
   0 | uint32_t structSize
   4 | uint32_t flags
@@ -3710,6 +3725,18 @@ struct WXL_ModelFileData size=40 align=4
   8 | uint32_t lodCount
   12 | uint32_t modelResourcesId
   16 | float[6] geoBox
+struct WXL_ModelOutfit size=84 align=4
+  0 | uint32_t structSize
+  4 | uint32_t display
+  8 | uint32_t race
+  12 | uint32_t sex
+  16 | uint32_t classId
+  20 | uint32_t skin
+  24 | uint32_t face
+  28 | uint32_t hairStyle
+  32 | uint32_t hairColour
+  36 | uint32_t facialHair
+  40 | uint32_t[11] items
 struct WXL_NetApi size=56 align=8
   0 | uint32_t structSize
   4 | uint32_t apiVersion
@@ -3879,7 +3906,7 @@ struct WXL_SceneOcclusionApi size=72 align=8
   48 | void (*)(const float *, const float *, uint32_t) __attribute__((cdecl)) DebugBox
   56 | void (*)(uint32_t) __attribute__((cdecl)) GpuTimerBegin
   64 | void (*)(uint32_t) __attribute__((cdecl)) GpuTimerEnd
-struct WXL_ScriptApi size=336 align=8
+struct WXL_ScriptApi size=352 align=8
   0 | uint32_t structSize
   4 | uint32_t apiVersion
   8 | int (*)(const char *, WXL_ScriptFn) __attribute__((cdecl)) AddFunction
@@ -3923,6 +3950,8 @@ struct WXL_ScriptApi size=336 align=8
   312 | WXL_Widget (*)(WXL_Widget, uint32_t, int) __attribute__((cdecl)) TooltipLine
   320 | int (*)(void (*)(void *, WXL_Widget) __attribute__((cdecl)), void *) __attribute__((cdecl)) OnTooltipSized
   328 | int (*)(void (*)(void *, WXL_Widget) __attribute__((cdecl)), void *) __attribute__((cdecl)) OnWidgetEnd
+  336 | int (*)(WXL_Widget, uint32_t) __attribute__((cdecl)) ModelDisplay
+  344 | int (*)(WXL_Widget, const WXL_ModelOutfit *) __attribute__((cdecl)) ModelOutfit
 struct WXL_ScriptCall size=16 align=8
   0 | uint32_t structSize
   4 | uint32_t reserved

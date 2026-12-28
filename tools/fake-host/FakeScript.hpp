@@ -583,7 +583,7 @@ namespace fake::script
         &FunctionAlive,        &FunctionCall,          &FunctionDrop,  &ObjectType, &ObjectNew,   &ObjectOf,
         &ObjectSelf,           &ObjectAlive,           &ObjectHold,    &ObjectRelease, &FunctionIs, &FunctionForward,
         &GlobalText,           &FunctionCallOwn,       nullptr,        nullptr,     nullptr,      nullptr,
-        nullptr,
+        nullptr,               nullptr,                nullptr,
     };
 
     inline bool Has(const std::string& name)

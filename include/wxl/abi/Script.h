@@ -93,6 +93,33 @@ typedef struct WXL_ScriptValue
     uint64_t    handle;  ///< a widget or an object; one that no longer answers is passed as nil
 } WXL_ScriptValue;
 
+/// The places of WXL_ModelOutfit::items.
+#define WXL_OUTFIT_HEAD      0u
+#define WXL_OUTFIT_SHOULDERS 1u
+#define WXL_OUTFIT_SHIRT     2u
+#define WXL_OUTFIT_CHEST     3u
+#define WXL_OUTFIT_WAIST     4u
+#define WXL_OUTFIT_LEGS      5u
+#define WXL_OUTFIT_FEET      6u
+#define WXL_OUTFIT_WRISTS    7u
+#define WXL_OUTFIT_HANDS     8u
+#define WXL_OUTFIT_BACK      9u
+#define WXL_OUTFIT_TABARD    10u
+#define WXL_OUTFIT_ITEMS     11u
+
+/// What a character in a window looks like, for ModelOutfit: the numbers SMSG_MIRRORIMAGE_DATA (0x402) carries, in its order. Those of
+/// the look are of a 3.3.5 character, whatever model draws it. Members are only ever added at the end.
+typedef struct WXL_ModelOutfit
+{
+    uint32_t structSize; ///< sizeof(WXL_ModelOutfit) of the caller
+    uint32_t display;    ///< of CreatureDisplayInfo: the models it is for
+    uint32_t race;       ///< of ChrRaces
+    uint32_t sex;        ///< 0 male, 1 female
+    uint32_t classId;    ///< of ChrClasses
+    uint32_t skin, face, hairStyle, hairColour, facialHair;
+    uint32_t items[WXL_OUTFIT_ITEMS]; ///< of ItemDisplayInfo, not items, at WXL_OUTFIT_*; 0 for nothing
+} WXL_ModelOutfit;
+
 /// Main thread only. From another thread, or from an extension that is disabled, AddFunction answers WXL_E_DENIED and
 /// every other call answers 0, null or nothing. Members are only ever added at the end: read `structSize` before a
 /// member that came after the first version.
@@ -329,6 +356,35 @@ typedef struct WXL_ScriptApi
     /// WidgetAlive may answer 0 before it is told. Not while the client closes or the extension ends: drop everything there. One
     /// that ended before the function was added may be told too.
     int(__cdecl* OnWidgetEnd)(void(__cdecl* fn)(void* user, WXL_Widget widget), void* user);
+
+    // ---- the models of a window --------------------------------------------------------------------------------------
+    // These two came together, after the others: read `structSize` before them. They are not there on a 32-bit client. Main thread;
+    // for a PlayerModel and a DressUpModel, no other frame, a TabardModel included. They move, size and show no frame, so both work in
+    // combat and on a protected frame. The OnUpdateModel of the frame may run inside the call, and lead back here or end the extension.
+    // WXL_OK, or WXL_E_DENIED with nothing changed: a widget that is gone or of another kind, a number no file has, another thread, a
+    // disabled extension, memory that runs out.
+
+    /// The model frame shows this creature display, a row of CreatureDisplayInfo, at once or when it is next shown, and again after
+    /// each hide; 0 empties it. A display that has clothes of its own wears them. The last one holds, of any extension, and SetUnit,
+    /// SetCreature and ClearModel of a script take its place as it takes that of theirs. The camera is that of the whole body
+    /// once the model is loaded, as after those: set yours after that.
+    ///
+    /// It is what the frame shows, not a thing beside it: it stays when the extension ends, as after SetCreature.
+    int(__cdecl* ModelDisplay)(WXL_Widget frame, uint32_t display);
+
+    /// The clothes and the face of the models this frame shows of `outfit->display`, by ModelDisplay or by SetCreature: worn at once when it
+    /// shows one, and each time it does later. It is kept with the frame, and may come before the display or after it. The model of a
+    /// unit (SetUnit, RefreshUnit) never wears it, whatever its display. It wins over the clothes of the display. No weapons, no
+    /// colours of a guild. Of a DressUpModel, Undress and TryOn change what is worn, and Dress puts the outfit back.
+    ///
+    /// One for a frame: a new one, of any extension, takes the place of the last, whose end then changes nothing. The struct is copied.
+    /// Null takes it off, whoever gave it: a model that wore it is made again, bare or in its own clothes, with its camera as at first.
+    /// When the extension that gave it ends it goes the same way, at the next frame.
+    ///
+    /// An item display no file has is left out. A class or a number of the look above 255 counts as 0, and one of the look the
+    /// race does not have becomes another it has. Denied for a display, a race or a sex that is unknown; WXL_E_INVALID_ARGUMENT for a
+    /// structSize below that of the first version.
+    int(__cdecl* ModelOutfit)(WXL_Widget frame, const WXL_ModelOutfit* outfit);
 } WXL_ScriptApi;
 
 #ifdef __cplusplus

@@ -73,12 +73,40 @@ namespace wxl
             return api && api->structSize >= offsetof(WXL_ScriptApi, OnWidgetEnd) + sizeof api->OnWidgetEnd;
         }
 
+        /// Whether `api` has ModelDisplay and ModelOutfit.
+        inline bool ScriptModels(const WXL_ScriptApi* api)
+        {
+            return api && api->structSize >= offsetof(WXL_ScriptApi, ModelOutfit) + sizeof api->ModelOutfit;
+        }
+
         inline WXL_ScriptValue ScriptNil()
         {
             WXL_ScriptValue value{};
             return value;
         }
     }
+
+    /// What a character in a window looks like, for Widget::Dress: wxl/abi/Script.h says what each member is. As made here: no clothes, the
+    /// first look of the race.
+    ///
+    ///     portrait.ShowDisplay(display);
+    ///     portrait.Dress(ModelOutfit(display, race, sex, classId).Look(skin, face, hair, colour, beard).Item(WXL_OUTFIT_CHEST, 1234));
+    struct ModelOutfit : WXL_ModelOutfit
+    {
+        explicit ModelOutfit(uint32_t ofDisplay, uint32_t ofRace = 1, uint32_t ofSex = 0, uint32_t ofClass = 1)
+            : WXL_ModelOutfit{ sizeof(WXL_ModelOutfit), ofDisplay, ofRace, ofSex, ofClass, 0, 0, 0, 0, 0, {} } {}
+
+        ModelOutfit& Look(uint32_t ofSkin, uint32_t ofFace, uint32_t ofHair = 0, uint32_t ofColour = 0, uint32_t ofBeard = 0)
+        {
+            return skin = ofSkin, face = ofFace, hairStyle = ofHair, hairColour = ofColour, facialHair = ofBeard, *this;
+        }
+        /// A row of ItemDisplayInfo at WXL_OUTFIT_*; another place is left alone.
+        ModelOutfit& Item(uint32_t place, uint32_t itemDisplay)
+        {
+            if (place < WXL_OUTFIT_ITEMS) items[place] = itemDisplay;
+            return *this;
+        }
+    };
 
     /// A widget of the interface: a frame, a texture, a font string, any object a script holds. A handle: copy it,
     /// keep it as long as wanted. It is false once the client destroyed the object or reloaded the interface, and
@@ -142,6 +170,25 @@ namespace wxl
             return m_id && detail::ScriptTooltips(m_api) ? Widget(m_api, m_api->TooltipLine(m_id, line, right ? 1 : 0)) : Widget();
         }
 
+        /// Of a PlayerModel or a DressUpModel: shows a creature display, now or when it is next shown, with the clothes it has of its own; 0
+        /// empties it. Error::Unsupported on a client that cannot (CanDress), Error::Denied for another widget or an unknown display.
+        Result<void> ShowDisplay(uint32_t display) const
+        {
+            return Model([&] { return m_api->ModelDisplay(m_id, display); });
+        }
+        /// The clothes and the face of the models of `outfit.display` in this frame, now and later, in place of those it had. They are
+        /// never those of a unit's model, and come off when the extension ends.
+        Result<void> Dress(const ModelOutfit& outfit) const
+        {
+            return Model([&] { return m_api->ModelOutfit(m_id, &outfit); });
+        }
+        Result<void> Undress() const
+        {
+            return Model([&] { return m_api->ModelOutfit(m_id, nullptr); });
+        }
+        /// Whether this client has the three above; the 32-bit one has not.
+        static bool CanDress() { return detail::ScriptModels(detail::ScriptApi()); }
+
         /// The parent; an empty widget when there is none, or none a script can see.
         Widget Parent() const { return m_api && m_id ? Widget(m_api, m_api->WidgetParent(m_id)) : Widget(); }
 
@@ -164,6 +211,15 @@ namespace wxl
         friend bool operator==(const Widget& a, const Widget& b) { return a.m_id == b.m_id; }
 
     private:
+        template <class F>
+        Result<void> Model(F&& call) const
+        {
+            if (!m_api) return Error::Denied; // an empty handle
+            if (!detail::ScriptModels(m_api)) return Error::Unsupported;
+            const int status = call();
+            return status == WXL_OK ? Result<void>() : Result<void>(static_cast<Error>(status));
+        }
+
         const WXL_ScriptApi* m_api = nullptr;
         WXL_Widget           m_id  = 0;
     };

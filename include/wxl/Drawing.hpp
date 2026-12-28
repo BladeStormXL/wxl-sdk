@@ -84,6 +84,8 @@ namespace wxl
         DrawingAnimation& Origin(float x, float y) { return originX = x, originY = y, *this; }
         /// It adds to what the target has, in place of replacing it.
         DrawingAnimation& Adds() { return flags |= WXL_ANIMATION_ADD, *this; }
+        /// Of an alpha: the target has the first one while the animation waits for its start.
+        DrawingAnimation& HoldsStart() { return flags |= WXL_ANIMATION_HOLD_START, *this; }
         /// The cells of a sheet, and how many of them are used; 0: all.
         DrawingAnimation& Sheet(uint32_t across, uint32_t down, uint32_t used = 0) { return columns = across, rows = down, frames = used ? used : across * down, *this; }
     };
@@ -204,6 +206,13 @@ namespace wxl
         Drawn KeepAlpha(const Widget& group, bool keep = true) const
         {
             return Has(&WXL_DrawingApi::GroupEnd) ? Answer(m_api->GroupEnd(group.Id(), keep ? WXL_GROUP_KEEP_ALPHA : 0)) : Drawn::Refused;
+        }
+
+        /// Plays a group from `seconds` after its start, 0 to 86400: Play of the scripts, with its OnPlay inside the call. Refused for one
+        /// that plays or is paused.
+        Drawn PlayFrom(const Widget& group, float seconds) const
+        {
+            return Has(&WXL_DrawingApi::PlayFrom) ? Answer(m_api->PlayFrom(group.Id(), seconds)) : Drawn::Refused;
         }
 
         /// The lines, the size and the fade of a text.

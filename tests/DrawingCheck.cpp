@@ -86,9 +86,11 @@ namespace
     }
     int __cdecl Look(WXL_Widget widget, uint32_t flags) { return g_asked = Asked{ 'k', widget, 0, flags }, g_answer; }
     int __cdecl Scale(WXL_Widget region, float scale) { return g_asked = Asked{ 'z', region, 0, 0 }, g_scale = scale, g_answer; }
+    float g_seconds = 0;
+    int __cdecl PlayFrom(WXL_Widget group, float seconds) { return g_asked = Asked{ 'f', group, 0, 0 }, g_seconds = seconds, g_answer; }
 
     WXL_DrawingApi g_drawing = { sizeof(WXL_DrawingApi), WXL_DRAWING_API_VERSION, &Can, &Clip, &Level, &SubLevel, &Picture, &Turn,
-                                 &Masks, &Effect, &OwnDrawing, &Animation, &GroupEnd, &Text, &Look, &Scale };
+                                 &Masks, &Effect, &OwnDrawing, &Animation, &GroupEnd, &Text, &Look, &Scale, &PlayFrom };
 }
 
 int main()
@@ -109,6 +111,7 @@ int main()
     CHECK(none.NoEffect(frame) == Drawn::Refused && none.OwnDrawing(frame, false) == Drawn::Refused);
     CHECK(none.Animation(frame, DrawingAnimation(WXL_ANIMATE_ALPHA)) == Drawn::Refused && none.NoAnimation(frame) == Drawn::Refused && none.KeepAlpha(frame) == Drawn::Refused);
     CHECK(none.Text(frame, {}) == Drawn::Refused && none.NoText(frame) == Drawn::Refused && none.Look(frame, 0) == Drawn::Refused && none.Scale(frame, 1) == Drawn::Refused);
+    CHECK(none.PlayFrom(frame, 1) == Drawn::Refused);
     CHECK(g_asked == Asked{});
 
     api.PublishInterface(WXL_DRAWING_API_NAME, WXL_DRAWING_API_VERSION, &g_drawing);
@@ -172,11 +175,18 @@ int main()
         CHECK(drawing->NoText(frame) == one.drawn && g_asked.what == 'x' && !g_texted);
         CHECK(drawing->Look(frame, Drawing::OwnAlpha | Drawing::Flat | Drawing::WholePixels) == one.drawn && g_asked == (Asked{ 'k', frame.Id(), 0, 7 }));
         CHECK(drawing->Scale(frame, 0.25f) == one.drawn && g_asked == (Asked{ 'z', frame.Id(), 0, 0 }) && g_scale == 0.25f);
+
+        CHECK(drawing->Animation(frame, DrawingAnimation(WXL_ANIMATE_ALPHA).To(1).HoldsStart()) == one.drawn && g_change.flags == WXL_ANIMATION_HOLD_START);
+        CHECK(drawing->Animation(frame, DrawingAnimation(WXL_ANIMATE_ALPHA).HoldsStart().Adds()) == one.drawn && g_change.flags == (WXL_ANIMATION_HOLD_START | WXL_ANIMATION_ADD));
+        CHECK(drawing->PlayFrom(frame, 2.5f) == one.drawn && g_asked == (Asked{ 'f', frame.Id(), 0, 0 }) && g_seconds == 2.5f);
     }
 
     // A core whose table ends before one of those that came after the first: it is not called.
     g_answer = WXL_DRAWING_DONE;
     g_asked  = Asked{};
+    g_drawing.structSize = offsetof(WXL_DrawingApi, PlayFrom);
+    CHECK(drawing->PlayFrom(frame, 1) == Drawn::Refused && g_asked == Asked{} && drawing->Scale(frame, 2) == Drawn::Done && g_asked.what == 'z');
+    g_asked = Asked{};
     g_drawing.structSize = offsetof(WXL_DrawingApi, Scale);
     CHECK(drawing->Scale(frame, 2) == Drawn::Refused && g_asked == Asked{} && drawing->Look(frame, 1) == Drawn::Done && g_asked.what == 'k');
     g_asked = Asked{};

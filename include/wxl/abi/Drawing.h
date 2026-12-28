@@ -47,6 +47,8 @@ extern "C" {
 #define WXL_DRAWING_OWN_DRAWING "own-drawing"
 /// The name of Animation and GroupEnd. ANGLES, and what an animation does to a mask, need the programs of WXL_DRAWING_EFFECTS as well.
 #define WXL_DRAWING_ANIMATIONS "animations"
+/// The name of WXL_ANIMATION_HOLD_START and PlayFrom. Without it a call with that flag is REFUSED.
+#define WXL_DRAWING_ANIMATION_STARTS "animation-starts"
 /// The names of Text, Look and Scale, which need no file.
 #define WXL_DRAWING_TEXT  "text"
 #define WXL_DRAWING_LOOKS "looks"
@@ -138,6 +140,9 @@ typedef struct WXL_DrawingEffect
 
 /// Flag of WXL_DrawingAnimation: it adds to what the target has. Without it, it replaces that. It says nothing for FRAMES.
 #define WXL_ANIMATION_ADD 1u
+/// Flag of WXL_DrawingAnimation, for ALPHA alone: while the animation waits for its start its target has the alpha of `from`. Without it,
+/// what fades in after two seconds is seen until then. A client without WXL_DRAWING_ANIMATION_STARTS refuses it.
+#define WXL_ANIMATION_HOLD_START 2u
 
 /// What an animation does in place of what its class does, for Animation. Members are only ever added at the end.
 typedef struct WXL_DrawingAnimation
@@ -179,7 +184,7 @@ typedef struct WXL_DrawingText
 /// Main thread only. Members are only ever added at the end: read `structSize` before a member that came after the first
 /// version, or ask Can. No call raises a script error. One that is BLOCKED runs scripts: the client tells the interface before the
 /// call returns (ADDON_ACTION_BLOCKED, MACRO_ACTION_BLOCKED for a macro), and a handler of that event may call the extension, and
-/// this service, again in the middle of it. DONE and REFUSED run none.
+/// this service, again in the middle of it. DONE and REFUSED run none, but for PlayFrom, which plays a group as a script does.
 ///
 /// Scripts and protected frames. A call made from a script function is the script's request: the security of the script decides
 /// for Clip, Level, Scale and WXL_LOOK_FLAT. A call with no script behind it (OnUpdate, a message of the server) carries no addon's
@@ -338,7 +343,7 @@ typedef struct WXL_DrawingApi
 
     /// What `animation` does, whatever its class, in place of what the class does; null gives that back. The struct is copied. Its
     /// time, delays, order, smoothing, loops and scripts stay its own. REFUSED for anything but an animation, a property not named here
-    /// or one the target does not have, a target that is gone, a flag not named here, an alpha or a colour outside 0 to 1 (-1 to 1 with
+    /// or one the target does not have, a target that is gone, a flag not named here, HOLD_START with another property than ALPHA, an alpha or a colour outside 0 to 1 (-1 to 1 with
     /// WXL_ANIMATION_ADD), any other number further than 10000 either way, a sheet without cells or with more frames than cells, ANGLES
     /// on a texture whose picture has borders or repeats, a structSize below that of the first version: what it did before stays.
     /// Never BLOCKED, a protected frame as the target included: it is a look.
@@ -346,10 +351,16 @@ typedef struct WXL_DrawingApi
     /// Only the drawing changes. The scripts read the alpha, the size and the coordinates the target has without the animation, the
     /// mouse finds it where it was, and what is anchored to it stays.
     ///
-    /// When. It plays with its group. In its start delay it changes nothing; once through it holds its last numbers until the group
+    /// When. It plays with its group. In its start delay it changes nothing, but with WXL_ANIMATION_HOLD_START; once through it holds its last numbers until the group
     /// ends, loops or is stopped, and then the target is as before, at once. Paused, or while the frame of the group is hidden, it
     /// holds. A hidden target is changed as well. A group whose animations take no time at all changes nothing and, as in the stock
     /// client, never ends. When the target ends the animation goes on in time and changes nothing, until another call for it.
+    ///
+    /// WXL_ANIMATION_HOLD_START. From the start of the group to its own, and once it is back there in a loop that bounces, the animation
+    /// holds `from`. It does not while another changed animation of the alpha of the same target, in the same order, has begun: of a fade in
+    /// at 0 seconds and a fade out at 3, the second waits as without the flag. Of several that wait the first to start holds. In a
+    /// later order it holds from the moment that order comes. A group that ends on its way back with WXL_GROUP_KEEP_ALPHA keeps that
+    /// first alpha.
     ///
     /// In the middle of a play. A call holds from the next picture on, at the point the animation has reached. Given back there, by a
     /// call or by the end of the extension, its target is as before and the class goes on from that point; the class "Animation" does
@@ -441,6 +452,21 @@ typedef struct WXL_DrawingApi
     /// region are its own: GetWidth of a size that was set stays the same number. A size that comes from two anchors does not grow, and
     /// GetWidth reads it divided by the scale. The letters of a text are made anew for the size. What is anchored to the region follows.
     int(__cdecl* Scale)(WXL_Widget region, float scale);
+
+    // As the others: read `structSize` before it.
+
+    /// Plays `group` from the middle: Play of the scripts, then the first update of the group counts `seconds` more, 0 to 86400, as after
+    /// one slow frame. The orders pass one after the other, and the scripts are told once of each end that was passed.
+    ///
+    /// Of a group that loops the whole loops are left out first, there and back for one that bounces, so that OnLoop is told once
+    /// at most. Past the end of one that does not loop the group ends at that update, with OnFinished. The picture of this frame can still
+    /// show the start, as after Play. While the frame of the group is hidden, or the group is paused, the seconds wait. A Stop before
+    /// that update forgets them, in OnPlay too: the answer is DONE all the same.
+    ///
+    /// REFUSED for anything but a group, seconds out of range, a group without animations or without a length, and one that plays or is
+    /// paused, its OnFinished and its OnStop included: stop it first, which runs its scripts. Never BLOCKED, as Play. Its OnPlay runs inside
+    /// the call, and may lead back here or end the extension. Nothing of it is taken back when the extension ends: the group plays on.
+    int(__cdecl* PlayFrom)(WXL_Widget group, float seconds);
 } WXL_DrawingApi;
 
 #ifdef __cplusplus
