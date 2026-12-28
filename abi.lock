@@ -336,6 +336,17 @@ define WXL_SOUND_API_NAME "wxl.sound"
 define WXL_SOUND_API_VERSION 1
 define WXL_STORAGE_API_VERSION 1
 define WXL_STRATA_FIXED 2u
+define WXL_VARIABLES_API_NAME "wxl.variables"
+define WXL_VARIABLES_API_VERSION 1
+define WXL_VARIABLES_MAX 512u
+define WXL_VARIABLE_ACCOUNT 2u
+define WXL_VARIABLE_CHARACTER 3u
+define WXL_VARIABLE_ENDED 3u
+define WXL_VARIABLE_MACHINE 1u
+define WXL_VARIABLE_MAX_NAME 63u
+define WXL_VARIABLE_MAX_NAME_AND_VALUE 251u
+define WXL_VARIABLE_READ 2u
+define WXL_VARIABLE_SET 1u
 define WXL_XML_AFTER 1u
 define WXL_XML_API_NAME "wxl.xml"
 define WXL_XML_API_VERSION 1
@@ -3907,6 +3918,13 @@ struct WXL_TextureSection size=24 align=4
   12 | uint32_t width
   16 | uint32_t height
   20 | uint32_t overlapMask
+struct WXL_VariablesApi size=24 align=4
+  0 | uint32_t structSize
+  4 | uint32_t apiVersion
+  8 | int (*)(const char *, const char *, uint32_t) __attribute__((cdecl)) Declare
+  12 | uint32_t (*)(const char *, char *, uint32_t) __attribute__((cdecl)) Get
+  16 | int (*)(const char *, const char *) __attribute__((cdecl)) Set
+  20 | int (*)(WXL_VariableFn, void *) __attribute__((cdecl)) OnChange
 struct WXL_XmlApi size=108 align=4
   0 | uint32_t structSize
   4 | uint32_t apiVersion

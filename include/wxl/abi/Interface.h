@@ -107,8 +107,9 @@ typedef struct WXL_InterfaceApi
     /// error goes to the error handler of the interface. A file that an XML names is not counted, only told in the client's log.
     /// WXL_E_INVALID_ARGUMENT: a null name, a null list with a `count`, or more than WXL_INTERFACE_MAX_FILES.
     /// WXL_E_DENIED: nothing was loaded and `failed` is not written; the client cannot do it here and now. Where it can is the
-    /// client's to say, so go by the answer. Today: on the login and character screens alone, once their first file is about to
-    /// load, so from a script function, an event, OnUpdate, or an OnLoad handler for WXL_INTERFACE_GLUE at _AFTER_LOAD, which is
+    /// client's to say, so go by the answer, and ask for the game the same way, in an OnLoad handler for WXL_INTERFACE_GAME at
+    /// _AFTER_LOAD: nothing but the client refuses it there. Today: on the login and character screens alone, once their first
+    /// file is about to load, so from a script function, an event, OnUpdate, or an OnLoad handler for WXL_INTERFACE_GLUE at _AFTER_LOAD, which is
     /// the place for what every screen needs. Not in a handler at _BEFORE_LOAD, in one of wxl.xml or of OnClose, while an addon's code
     /// runs, nor in a load that is eight deep. Also for a name that is not ASCII, does not start with Interface\, holds .. or :, has
     /// 260 characters or more, or ends with neither .lua nor .xml: then no file of the list is loaded.

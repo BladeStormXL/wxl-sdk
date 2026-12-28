@@ -34,7 +34,8 @@ namespace wxl
         Timeout = 8,
         /// The client's bytes are not the ones expected: another build, or someone patched them first.
         Mismatch = 9,
-        /// The extension's wxl.json does not grant the permission the call needs.
+        /// The call is not allowed: at this place or this moment, from this thread, for this value, or without a permission the
+        /// extension's wxl.json does not ask for. The call's own comment says which.
         Denied = 10,
     };
 
@@ -52,7 +53,7 @@ namespace wxl
         case Error::InvalidArgument: return "an argument is out of range or malformed";
         case Error::Timeout:         return "the wait ended before what it waited for came";
         case Error::Mismatch:        return "the client's bytes are not the ones expected; nothing was written";
-        case Error::Denied:          return "the call needs a permission: add it to \"permissions\" in wxl.json";
+        case Error::Denied:          return "not allowed here, now or with this value, or without a permission (\"permissions\" in wxl.json)";
         }
         return "unknown error";
     }
