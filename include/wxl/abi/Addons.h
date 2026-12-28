@@ -58,7 +58,8 @@ extern "C" {
 /// log of the client, the addon counts as not loaded, and what the extension had begun stays as it was.
 ///
 /// Nor may an answer ask for itself. A script run from State, Loadable or Metadata that has the client ask the same of the same addon
-/// again finds no answer there: the addon is unknown, or cannot be loaded, or has no such line.
+/// again gets none from the extension there: the addon is unknown, or has no such line; and it can be loaded, as the client answers for
+/// one of its own that needs itself.
 typedef struct WXL_AddonAnswers
 {
     uint32_t structSize; // set by the caller: sizeof(WXL_AddonAnswers)

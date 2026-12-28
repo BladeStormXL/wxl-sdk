@@ -142,6 +142,8 @@ typedef struct WXL_StagePoint
     float    x, y, z;
     float    forwardX, forwardY, forwardZ;
     float    upX, upY, upZ;
+    float    scale; // the size there, in the space of the stage: what stands on the point with a scale of 1 is so many times its own size.
+                    // Added later: 0 where the client does not tell it, and left as it was by an older core, so set it to 0 before
 } WXL_StagePoint;
 
 /// `flags` of Remove
@@ -167,7 +169,9 @@ typedef struct WXL_StagesApi
     /// The frame of the screen where a character is made is taken too, whatever its type, while it is shown. Its stage is seen by the
     /// camera of the background until SetCamera, and what is added is lit as the character. IT IS OVER AS SOON AS THE SCREEN IS LEFT, all
     /// its numbers with it, without a notice: open another when the frame is shown again. The two models of the client are then as if
-    /// nothing had been asked of them, as they are after Close.
+    /// nothing had been asked of them, as they are after Close. Left and shown again before a frame has passed, the screen has no stage
+    /// either, but the one that is over still counts in the share of its extension, until that one opens a stage or the screen
+    /// is left again.
     ///
     /// Denied: a frame that is gone, another kind, one with a model or a stage, that screen while it is hidden, no place for one more.
     int(__cdecl* Open)(WXL_Widget frame, WXL_Stage* stage);
