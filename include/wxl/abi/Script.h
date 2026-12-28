@@ -287,6 +287,20 @@ typedef struct WXL_ScriptApi
     ///
     /// The answers are FunctionCall's; 0 also on a client that cannot set the security aside.
     int(__cdecl* FunctionCallOwn)(WXL_KeptFunction function, const WXL_ScriptValue* values, uint32_t count);
+
+    // ---- the mouse, and the tooltips of the login screens ------------------------------------------------------------
+    // These two came after the others: read `structSize` before them. They are not there on a 32-bit client, nor on a 64-bit one
+    // that tells no frame under the mouse.
+
+    /// The frame under the mouse, 0 for none: what GetMouseFocus of the game answers, on the login screens too.
+    WXL_Widget(__cdecl* MouseFocus)(void);
+    /// Whether the login screens have the frame type GameTooltip, in XML and for CreateFrame, from their next load on: ask it when
+    /// the extension starts. They have it while one extension asks for it with a nonzero `on`; 0 takes back what the caller asked. Its
+    /// methods there are those of every frame and AddFontStrings, SetMinimumWidth, GetMinimumWidth, SetPadding, GetPadding, IsOwned,
+    /// GetOwner, SetOwner, GetAnchorType, SetAnchorType, ClearLines, AddLine, AddDoubleLine, AddTexture, SetText, AppendText, FadeOut
+    /// and NumLines. The others read the player or the world and are absent there. The game always has them all. WXL_OK, or
+    /// WXL_E_DENIED.
+    int(__cdecl* LoginTooltip)(int on);
 } WXL_ScriptApi;
 
 #ifdef __cplusplus

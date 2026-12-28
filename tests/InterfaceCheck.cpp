@@ -8,9 +8,11 @@
 
 #include <windows.h>
 
+#include <cstddef>
 #include <cstdio>
 #include <cstring>
 #include <string>
+#include <vector>
 
 using namespace wxl;
 
@@ -34,6 +36,10 @@ namespace
     bool Logged(const std::string& line) { return Line(line) != kNone; }
 
     Error Code(const Result<void>& result) { return result ? Error{} : result.Code(); }
+
+    std::string g_files;         ///< what a load of files was asked for
+    bool        g_loads  = true; ///< whether it is done
+    int         g_closed = 0;
 
     // WXL_Check_Double(n): twice n; an error for anything but a number.
     int __cdecl Double(void* state)
@@ -254,6 +260,39 @@ int main()
             CHECK(fake::ui::g_luaApi.RegisterFunction("WXL_Check_OneTooMany", &Double) == 0);
             CHECK(fake::ui::g_luaApi.RegisterFunction("WXL_Check_Double", &Double) == 1 && fake::ui::g_functions.size() == 256);
         }
+    }
+
+    // The files of the interface and its end: a table that stops before them, as in the 32-bit client, is not read past its end.
+    {
+        CHECK(!ui->CanLoadFiles() && Code(ui->OnClose([] {})) == Error::Unsupported);
+        const Result<uint32_t> none = ui->LoadFiles({ "Interface\\A.lua" });
+        CHECK(!none && none.Code() == Error::Unsupported);
+
+        static WXL_InterfaceApi table = fake::ui::g_interfaceApi;
+        table.structSize              = offsetof(WXL_InterfaceApi, OnClose); // half of the two is none of them
+        table.LoadFiles               = [](const char* const* files, uint32_t count, const char* addon, uint32_t* failed) -> int {
+            g_files.clear();
+            for (uint32_t i = 0; i < count; ++i) g_files += std::string(files[i]) + ";";
+            g_files += addon ? addon : "-";
+            if (g_loads) *failed = 2;
+            return g_loads ? WXL_OK : WXL_E_DENIED;
+        };
+        table.OnClose = [](uint32_t where, WXL_InterfaceCloseFn handler, void* user) -> int {
+            if (where != WXL_INTERFACE_GLUE) return WXL_E_INVALID_ARGUMENT;
+            handler(user, where);
+            return WXL_OK;
+        };
+        const Interface whole(&table);
+        CHECK(!whole.CanLoadFiles() && !whole.LoadFiles({ "Interface\\A.lua" }) && g_files.empty());
+        table.structSize = sizeof table;
+        Result<uint32_t> loaded = whole.LoadFiles({ "Interface\\A.lua", "Interface\\B.xml" }, "Name");
+        CHECK(whole.CanLoadFiles() && loaded && *loaded == 2 && g_files == "Interface\\A.lua;Interface\\B.xml;Name");
+        const std::vector<const char*> list = { "Interface\\C.lua" };
+        CHECK(whole.LoadFiles(list) && g_files == "Interface\\C.lua;-");
+        g_loads = false;
+        loaded  = whole.LoadFiles(list);
+        CHECK(!loaded && loaded.Code() == Error::Denied);
+        CHECK(whole.OnClose([] { ++g_closed; }) && g_closed == 1);
     }
     CHECK(fake::g_refused.empty());
 

@@ -9,6 +9,8 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <initializer_list>
+#include <span>
 #include <tuple>
 #include <type_traits>
 
@@ -163,6 +165,52 @@ namespace wxl
             return detail::InterfaceStatus(m_api->OnLoad(where, [](void*, const WXL_InterfaceLoad* load) {
                 detail::Boundary([load] { F{}(*load); });
             }, nullptr));
+        }
+
+        /// Whether this core and this client have LoadFiles and OnClose: not a 32-bit client. The place decides too, and only a
+        /// load tells: Error::Denied where the client loads none.
+        bool CanLoadFiles() const
+        {
+            return m_api && m_api->structSize >= offsetof(WXL_InterfaceApi, OnClose) + sizeof m_api->OnClose;
+        }
+
+        /// Loads files of the interface at once, in this order, from the archives and the patch folders alone; with `addon` their
+        /// scripts get ... = its name and one new table. Answers how many did not load. wxl/abi/Interface.h says where, and what
+        /// a name must be. Error::Denied: nothing was loaded; Error::Unsupported: see CanLoadFiles.
+        ///     ui->OnLoad(Interface::Glue, [](const WXL_InterfaceLoad& load) {
+        ///         if (load.when == Interface::AfterLoad) ui->LoadFiles({ "Interface\\AddOns\\MyAddon\\Main.lua" }, "MyAddon");
+        ///     });
+        Result<uint32_t> LoadFiles(std::span<const char* const> files, const char* addon = nullptr) const
+        {
+            if (!CanLoadFiles()) return Error::Unsupported;
+            uint32_t  failed = 0;
+            const int status = m_api->LoadFiles(files.data(), static_cast<uint32_t>(files.size()), addon, &failed);
+            if (status != WXL_OK) return static_cast<Error>(status);
+            return failed;
+        }
+        Result<uint32_t> LoadFiles(std::initializer_list<const char*> files, const char* addon = nullptr) const
+        {
+            return LoadFiles(std::span<const char* const>(files.begin(), files.size()), addon);
+        }
+
+        /// Calls handler() each time the login and character screens are about to end, their frames and scripts still there; not
+        /// when the client itself closes, which OnStop tells. The handler is a lambda without captures.
+        template <class F>
+        Result<void> OnClose(F) const
+        {
+            static_assert(std::is_empty_v<F> && std::is_default_constructible_v<F>,
+                          "Interface: the close handler captures nothing (the core keeps a plain function)");
+            static_assert(std::is_invocable_v<F>, "Interface: the close handler takes nothing");
+            if (!CanLoadFiles()) return Error::Unsupported;
+            return detail::InterfaceStatus(m_api->OnClose(Glue, [](void*, uint32_t) { detail::Boundary([] { F{}(); }); }, nullptr));
+        }
+
+        /// Whether the login screens have the frame type GameTooltip, from their next load on: ask it in OnStart. They have it
+        /// while one extension asks for it. Error::Unsupported on a client that has none to give, the 32-bit one included.
+        Result<void> LoginTooltip(bool on) const
+        {
+            const WXL_ScriptApi* api = detail::ScriptApi();
+            return detail::ScriptMouse(api) ? detail::InterfaceStatus(api->LoginTooltip(on ? 1 : 0)) : Result<void>(Error::Unsupported);
         }
 
         /// Adds a global script function to every script context, the one in place included: `f` is a lambda without

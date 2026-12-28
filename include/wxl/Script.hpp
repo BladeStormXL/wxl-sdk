@@ -57,6 +57,12 @@ namespace wxl
             return api && api->structSize >= offsetof(WXL_ScriptApi, FunctionCallOwn) + sizeof api->FunctionCallOwn;
         }
 
+        /// Whether `api` has MouseFocus and LoginTooltip: a 32-bit client and a core from before them have a shorter table.
+        inline bool ScriptMouse(const WXL_ScriptApi* api)
+        {
+            return api && api->structSize >= offsetof(WXL_ScriptApi, LoginTooltip) + sizeof api->LoginTooltip;
+        }
+
         inline WXL_ScriptValue ScriptNil()
         {
             WXL_ScriptValue value{};
@@ -81,6 +87,15 @@ namespace wxl
 
         Widget() = default;
         Widget(const WXL_ScriptApi* api, WXL_Widget id) : m_api(api), m_id(id) {}
+
+        /// The frame under the mouse, on the login screens too; empty for none, and on a client that does not tell it
+        /// (CanTellMouse), the 32-bit one included.
+        static Widget UnderMouse()
+        {
+            const WXL_ScriptApi* api = detail::ScriptApi();
+            return detail::ScriptMouse(api) ? Widget(api, api->MouseFocus()) : Widget();
+        }
+        static bool CanTellMouse() { return detail::ScriptMouse(detail::ScriptApi()); }
 
         /// Whether the object is still there.
         bool     Alive() const { return m_api && m_id && m_api->WidgetAlive(m_id) != 0; }

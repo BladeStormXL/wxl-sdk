@@ -450,9 +450,10 @@ namespace fake::ui
         return WXL_OK;
     }
 
-    inline const WXL_InterfaceApi g_interfaceApi = { sizeof(WXL_InterfaceApi), WXL_INTERFACE_API_VERSION, &AddEvent,
+    /// As the 32-bit core's: it ends before LoadFiles.
+    inline const WXL_InterfaceApi g_interfaceApi = { offsetof(WXL_InterfaceApi, LoadFiles), WXL_INTERFACE_API_VERSION, &AddEvent,
                                                      &EventReady,              &Signal,                   &AddScript,
-                                                     &OnLoad };
+                                                     &OnLoad,                  nullptr,                   nullptr };
 
     /// One moment of a load: the handlers, then the scripts.
     inline void Moment(const WXL_InterfaceLoad& load, const std::string& what)

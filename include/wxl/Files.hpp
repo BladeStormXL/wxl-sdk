@@ -7,7 +7,9 @@
 #include "wxl/Result.hpp"
 #include "wxl/abi/ByteSink.h"
 
+#include <cstddef>
 #include <cstdint>
+#include <string>
 #include <vector>
 
 namespace wxl
@@ -24,7 +26,44 @@ namespace wxl
         /// and what extensions serve included. `maxSize`: the largest size taken, in bytes. An empty file is no
         /// bytes. Error::NotFound: no such file, or the client cannot open files yet; Error::Denied: larger than
         /// `maxSize`; Error::Mismatch: its size is unknown or it was not read whole; Error::InvalidArgument: no name.
-        Result<std::vector<uint8_t>> Read(const char* name, uint32_t maxSize) const
+        Result<std::vector<uint8_t>> Read(const char* name, uint32_t maxSize) const { return ReadWith(m_api->Read, name, maxSize); }
+
+        /// Whether this core and this client have List and ReadArchived: not a 32-bit client.
+        bool CanList() const
+        {
+            return m_api && m_api->structSize >= offsetof(WXL_FilesApi, ReadArchived) + sizeof m_api->ReadArchived;
+        }
+
+        /// Read, of the archives and the patch folders alone, never of a loose file. Error::Unsupported: see CanList.
+        Result<std::vector<uint8_t>> ReadArchived(const char* name, uint32_t maxSize) const
+        {
+            if (!CanList()) return Error::Unsupported;
+            return ReadWith(m_api->ReadArchived, name, maxSize);
+        }
+
+        /// One name of a folder, without a path.
+        struct Entry
+        {
+            std::string name;
+            bool        folder = false;
+        };
+
+        /// The names right inside a folder ("Interface\\AddOns") in the archives and the patch folders, none for a folder that is
+        /// nowhere. The client reads the list of every archive at each call: keep the answer. Error::InvalidArgument: a folder the
+        /// client does not take (wxl/abi/Files.h); Error::NotFound: the client cannot open files yet; Error::Unsupported: see CanList.
+        Result<std::vector<Entry>> List(const char* folder) const
+        {
+            if (!CanList()) return Error::Unsupported;
+            std::vector<Entry> names;
+            const int          status = m_api->List(folder, [](void* user, const char* name, int isFolder) {
+                static_cast<std::vector<Entry>*>(user)->push_back(Entry{ name, isFolder != 0 });
+            }, &names);
+            if (status != WXL_OK) return static_cast<Error>(status);
+            return names;
+        }
+
+    private:
+        Result<std::vector<uint8_t>> ReadWith(decltype(WXL_FilesApi::Read) read, const char* name, uint32_t maxSize) const
         {
             std::vector<uint8_t> bytes;
             const WXL_ByteSink   sink{ &bytes, [](void* ctx, const void* data, unsigned int size) {
@@ -32,12 +71,11 @@ namespace wxl
                                          const auto from = static_cast<const uint8_t*>(data);
                                          if (data && size) out.insert(out.end(), from, from + size);
                                      } };
-            const int status = m_api->Read(name, maxSize, &sink);
+            const int status = read(name, maxSize, &sink);
             if (status != WXL_OK) return static_cast<Error>(status);
             return bytes;
         }
 
-    private:
         const WXL_FilesApi* m_api = nullptr;
     };
 

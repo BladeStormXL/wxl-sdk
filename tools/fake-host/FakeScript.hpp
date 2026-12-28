@@ -574,14 +574,15 @@ namespace fake::script
     inline bool  ObjectIsAlive(uint64_t object) { return ObjectAlive(object) != 0; }
     inline Value ObjectValueOf(uint64_t object) { return ObjectValue(object); }
 
+    /// As the 32-bit core's: it ends before MouseFocus.
     inline const WXL_ScriptApi g_api = {
-        sizeof(WXL_ScriptApi), WXL_SCRIPT_API_VERSION, &AddFunction,  &Count,       &Type,         &Number,
+        offsetof(WXL_ScriptApi, MouseFocus), WXL_SCRIPT_API_VERSION, &AddFunction, &Count, &Type,  &Number,
         &Bool,                 &Text,                  &WidgetOf,     &FunctionOf,  &Secure,       &StateOf,
         &Return,               &Fail,                  &WidgetAlive,  &WidgetType,  &WidgetIs,     &WidgetName,
         &WidgetParent,         &WidgetShown,           &WidgetVisible, &WidgetRect, &WidgetScale,  &WidgetAlpha,
         &FunctionAlive,        &FunctionCall,          &FunctionDrop,  &ObjectType, &ObjectNew,   &ObjectOf,
         &ObjectSelf,           &ObjectAlive,           &ObjectHold,    &ObjectRelease, &FunctionIs, &FunctionForward,
-        &GlobalText,           &FunctionCallOwn,
+        &GlobalText,           &FunctionCallOwn,       nullptr,        nullptr,
     };
 
     inline bool Has(const std::string& name)

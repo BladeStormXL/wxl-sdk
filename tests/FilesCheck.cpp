@@ -8,6 +8,7 @@
 
 #include <windows.h>
 
+#include <cstddef>
 #include <cstdio>
 #include <string>
 #include <vector>
@@ -127,6 +128,33 @@ int main()
         const Files               wrapped(&half);
         const auto                read = wrapped.Read("any", 64);
         CHECK(!read && read.Code() == Error::Mismatch);
+    }
+    // A folder, and a file of the archives alone: a table that stops before them, as in the 32-bit client, is not read past its end.
+    {
+        CHECK(!files->CanList() && files->List("Interface").Code() == Error::Unsupported);
+        CHECK(Code(files->ReadArchived("any", 64)) == Error::Unsupported);
+        static WXL_FilesApi table = fake::files::g_filesApi;
+        table.List                = [](const char* folder, WXL_FileListFn fn, void* user) -> int {
+            if (!folder || std::string(folder) == "..") return WXL_E_INVALID_ARGUMENT;
+            if (std::string(folder) != "Interface\\AddOns") return WXL_OK;
+            fn(user, "One", 1);
+            fn(user, "two.txt", 0);
+            return WXL_OK;
+        };
+        table.ReadArchived = [](const char* name, uint32_t maxSize, const WXL_ByteSink* sink) -> int {
+            if (maxSize < 8) return WXL_E_DENIED;
+            sink->Write(sink->ctx, name, 3);
+            return WXL_OK;
+        };
+        table.structSize = offsetof(WXL_FilesApi, ReadArchived); // half of the two is none of them
+        const Files whole(&table);
+        CHECK(!whole.CanList() && !whole.List("Interface\\AddOns") && !whole.ReadArchived("any", 64));
+        table.structSize = sizeof table;
+        const auto names = whole.List("Interface\\AddOns");
+        CHECK(whole.CanList() && names && names->size() == 2 && (*names)[0].name == "One" && (*names)[0].folder && (*names)[1].name == "two.txt" &&
+              !(*names)[1].folder);
+        CHECK(whole.List("nowhere") && whole.List("nowhere")->empty() && whole.List("..").Code() == Error::InvalidArgument);
+        CHECK(Text(whole.ReadArchived("any", 64)) == "any" && Code(whole.ReadArchived("any", 7)) == Error::Denied);
     }
     CHECK(fake::g_refused.empty());
 

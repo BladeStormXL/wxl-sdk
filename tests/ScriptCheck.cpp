@@ -148,6 +148,20 @@ int main()
     table                 = fs::g_api;
     CHECK(ScriptFunction::CanForward() && ScriptFunction::CanCallOwn());
 
+    // The mouse and the login tooltip: a table that stops before them, as in the 32-bit client, tells none.
+    {
+        CHECK(!Widget::CanTellMouse() && Widget::UnderMouse().Id() == 0 && Code(ui->LoginTooltip(true)) == Error::Unsupported);
+        static int asked   = -1;
+        table.MouseFocus   = []() -> WXL_Widget { return 77; };
+        table.LoginTooltip = [](int on) -> int { return asked = on, on ? WXL_OK : WXL_E_DENIED; };
+        table.structSize   = offsetof(WXL_ScriptApi, LoginTooltip); // half of the two is none of them
+        CHECK(!Widget::CanTellMouse() && Widget::UnderMouse().Id() == 0 && Code(ui->LoginTooltip(true)) == Error::Unsupported && asked == -1);
+        table.structSize = sizeof table;
+        CHECK(Widget::CanTellMouse() && Widget::UnderMouse().Id() == 77 && ui->LoginTooltip(true) && asked == 1);
+        CHECK(Code(ui->LoginTooltip(false)) == Error::Denied && asked == 0);
+        table = fs::g_api;
+    }
+
     // ---- 600 functions, and one replaced ------------------------------------------------------------------------
     for (int i = 0; i < 600; ++i)
     {

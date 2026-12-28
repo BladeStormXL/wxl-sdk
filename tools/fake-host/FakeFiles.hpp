@@ -9,6 +9,7 @@
 
 #include "wxl/abi/Files.h"
 
+#include <cstddef>
 #include <cstdint>
 #include <cstdio>
 #include <map>
@@ -97,7 +98,8 @@ namespace fake::files
         return WXL_OK;
     }
 
-    inline const WXL_FilesApi g_filesApi = { sizeof(WXL_FilesApi), WXL_FILES_API_VERSION, &Read };
+    /// As the 32-bit core's: it ends before List.
+    inline const WXL_FilesApi g_filesApi = { offsetof(WXL_FilesApi, List), WXL_FILES_API_VERSION, &Read, nullptr, nullptr };
 
     inline void PublishFiles()
     {

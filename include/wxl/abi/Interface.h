@@ -46,6 +46,12 @@ typedef struct WXL_InterfaceLoad
 
 typedef void(__cdecl* WXL_InterfaceLoadFn)(void* user, const WXL_InterfaceLoad* load);
 
+/// The interface `where` (one WXL_INTERFACE_*) is about to end.
+typedef void(__cdecl* WXL_InterfaceCloseFn)(void* user, uint32_t where);
+
+/// The most files of one LoadFiles.
+#define WXL_INTERFACE_MAX_FILES 1024
+
 /// Main thread only. From another thread, or from an extension that is disabled, a call answers WXL_E_DENIED (EventReady
 /// 0 from another thread). What an extension declared here is taken back when it is disabled, its events excepted: a
 /// frame may still be registered for them, and they are no longer raised.
@@ -54,6 +60,8 @@ typedef void(__cdecl* WXL_InterfaceLoadFn)(void* user, const WXL_InterfaceLoad* 
 /// not from inside a script function (wxl.lua): in the 32-bit client the core does not know which extension runs there,
 /// and what is declared is then the core's own. It stays when the extension is disabled, and Signal answers
 /// WXL_E_INVALID_ARGUMENT for such an event when the extension calls it from one of its handlers.
+///
+/// Members are only ever added at the end: read `structSize` before a member that came after the first version.
 typedef struct WXL_InterfaceApi
 {
     uint32_t structSize;
@@ -83,6 +91,39 @@ typedef struct WXL_InterfaceApi
     /// Calls `handler` before and after each load of `where`: before the scripts of that moment. Each call adds one.
     /// WXL_OK or WXL_E_INVALID_ARGUMENT.
     int(__cdecl* OnLoad)(uint32_t where, WXL_InterfaceLoadFn handler, void* user);
+
+    // ---- files of the interface ---------------------------------------------------------------------------------
+    // These two came after the others: read `structSize` before them. They are not there on a 32-bit client, nor on a 64-bit one
+    // that loads no file for an extension.
+
+    /// Loads files of the interface, .lua and .xml, in this order and at once, as the client loads those of a .toc file. The names,
+    /// "Interface\\AddOns\\MyAddon\\Main.lua", and `addon` are copied. With `addon` each script, those an XML names included, gets
+    /// ... = the addon's name and one new table for the whole call; with null it gets nothing. They run as the client's own code.
+    /// Every file, and all it includes, comes from the archives and the patch folders, never from a loose file. The frames, the
+    /// functions and the globals they make last as long as the interface: load them again at each of its loads (OnLoad).
+    ///
+    /// WXL_OK: the files were gone through, and `failed`, which may be null, says how many did not load: a file that is not there, an
+    /// XML that cannot be parsed, a script that does not compile or stops on an error. Those after it load all the same. A script
+    /// error goes to the error handler of the interface. A file that an XML names is not counted, only told in the client's log.
+    /// WXL_E_INVALID_ARGUMENT: a null name, a null list with a `count`, or more than WXL_INTERFACE_MAX_FILES.
+    /// WXL_E_DENIED: nothing was loaded and `failed` is not written; the client cannot do it here and now. Where it can is the
+    /// client's to say, so go by the answer. Today: on the login and character screens alone, once their first file is about to
+    /// load, so from a script function, an event, OnUpdate, or an OnLoad handler for WXL_INTERFACE_GLUE at _AFTER_LOAD, which is
+    /// the place for what every screen needs. Not in a handler at _BEFORE_LOAD, in one of wxl.xml or of OnClose, while an addon's code
+    /// runs, nor in a load that is eight deep. Also for a name that is not ASCII, does not start with Interface\, holds .. or :, has
+    /// 260 characters or more, or ends with neither .lua nor .xml: then no file of the list is loaded.
+    ///
+    /// A script may ask for more files while it runs: loads nest. A load asked from the OnLoad of a frame makes the frames that
+    /// inherit a template still being read at that moment without it. The handlers of OnLoad and the scripts of AddScript do not run for
+    /// these files, those of wxl.xml do; tell their end with an event of your own.
+    int(__cdecl* LoadFiles)(const char* const* files, uint32_t count, const char* addon, uint32_t* failed);
+
+    /// Calls `handler` each time an interface of `where` is about to end, for the game or for a reload, while its frames and its
+    /// scripts are still there: the moment to write what a player changed. Today the client tells it of WXL_INTERFACE_GLUE alone,
+    /// and any other `where` answers WXL_E_INVALID_ARGUMENT. Each call adds one; they are called in the order they were added, as
+    /// the client's own code. A handler loads no file. When the client itself closes it is not called: the extension ends then, with
+    /// the screens still there, so do the same in WXL_Unload (OnStop). WXL_OK, WXL_E_INVALID_ARGUMENT or WXL_E_DENIED.
+    int(__cdecl* OnClose)(uint32_t where, WXL_InterfaceCloseFn handler, void* user);
 } WXL_InterfaceApi;
 
 #ifdef __cplusplus
