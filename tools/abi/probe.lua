@@ -16,14 +16,32 @@ local function quote(s)
   return "'" .. s:gsub("'", "'\\''") .. "'"
 end
 
--- `#define NAME value` lines of a header whose value is a number or a string literal.
-local function defines_of(text, out)
-  for line in text:gmatch("[^\n]+") do
-    local name, value = line:match("^#define%s+([%w_]+)%s+(.-)%s*$")
-    local literal = name and (value:match("^%(?%-?%d+[uUlL]*%)?$") or value:match('^"[^"]*"$'))
-    if literal then out[name] = (value:gsub("[()]", "")) end
+-- What a number may look like once its parentheses are off: whole, hexadecimal, a bit (1u << 3), with a point or an exponent.
+local NUMBERS = {
+  "^%-?%d+[uUlL]*$", "^0[xX]%x+[uUlL]*$", "^%d+[uUlL]*%s*<<%s*%d+$",
+  "^%-?%d+%.%d*[fF]?$", "^%-?%d+[eE][%+%-]?%d+[fF]?$", "^%-?%d+%.%d*[eE][%+%-]?%d+[fF]?$",
+}
+
+-- The number or the string literal that `text`, what follows the name of a #define, holds beside a comment; nil for none.
+local function literal_of(text)
+  local str, rest = text:match('^("[^"]*")%s*(.*)$')
+  if str then return (rest == "" or rest:find("^/[/%*]")) and str or nil end
+  local value = text:gsub("%s*//.*$", ""):gsub("%s*/%*.*$", "")
+  value = value:match("^%((.*)%)$") or value
+  for _, number in ipairs(NUMBERS) do
+    if value:find(number) then return value end
   end
 end
+
+-- `#define NAME value` lines of a header whose value is a number or a string literal, with a comment behind it or not.
+local function defines_of(text, out)
+  for line in text:gmatch("[^\n]+") do
+    local name, rest = line:match("^#define%s+([%w_]+)%s+(.-)%s*$")
+    local value = name and literal_of(rest)
+    if value then out[name] = value end
+  end
+end
+M.defines_of = defines_of
 
 -- The enumerators of `enum class Name : type { A = 0, ... }` with explicit values, as Name::A.
 local function enums_of(text, out)

@@ -1,5 +1,5 @@
 -- SPDX-License-Identifier: GPL-3.0-or-later
--- check_abi_rules.lua <sdk dir>: the ABI lock's rules on made-up layouts (what needs which version bump).
+-- check_abi_rules.lua <sdk dir>: the ABI lock's rules on made-up layouts (what needs which version bump), and the constants it reads.
 
 package.path = arg[1] .. "/tools/abi/?.lua;" .. package.path
 local rules = require("rules")
@@ -39,6 +39,30 @@ check(rules.judge(base, model(function(m) m.events[1].args = "OtherArgs"; m.defi
       "a changed event row with a major bump is refused")
 check(rules.judge(base, model(function(m) m.structs.WXL_ThingsApi.fields[2] = "4 | uint16_t apiVersion"; m.defines.WXL_SDK_VERSION_MINOR = "4"; m.defines.WXL_THINGS_API_VERSION = "2" end), opts).bumped == false,
       "a changed member passes with a minor bump")
+
+-- The constants a header holds: each way a number is written, a comment behind it or not; no macro that computes.
+local held = {}
+require("probe").defines_of([[
+#define A_WHOLE 14u ///< how many there are
+#define A_NEGATIVE (-1)
+#define A_HEX   0xFFFFFFFFu // none
+#define A_BIT   (1u << 3)
+#define A_MOST  1e9
+#define A_HALF  0.5f /* of it */
+#define A_NAME  "wxl.//things" ///< its name
+#define A_PLAIN "plain"
+#define A_GUARD
+#define A_SUM   (A_BIT | 1)
+#define A_CALL(x) 4
+  #define A_INSIDE 4
+#define A_TEXTS "a" "b"
+]], held)
+for name, value in pairs({ A_WHOLE = "14u", A_NEGATIVE = "-1", A_HEX = "0xFFFFFFFFu", A_BIT = "1u << 3", A_MOST = "1e9", A_HALF = "0.5f",
+                           A_NAME = '"wxl.//things"', A_PLAIN = '"plain"' }) do
+  check(held[name] == value, name .. " is held as " .. tostring(held[name]))
+  held[name] = nil
+end
+for name, value in pairs(held) do check(false, name .. " is held, as " .. value) end
 
 print(failures .. " failure(s)")
 os.exit(failures == 0 and 0 or 1)
