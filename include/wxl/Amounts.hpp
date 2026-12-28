@@ -40,13 +40,17 @@ namespace wxl
         /// Over the heads: "1.2K", "12K".
         AmountFactors& Short() { return m_flags |= WXL_AMOUNTS_SHORT, *this; }
         /// The digits by three, with `separator` between them.
-        AmountFactors& Grouped(std::string separator = ",") { return m_flags |= WXL_AMOUNTS_GROUPED, m_thousands = std::move(separator), *this; }
+        AmountFactors& Grouped(std::string separator = ",")
+        {
+            return m_flags |= WXL_AMOUNTS_GROUPED, m_thousands = std::move(separator), *this;
+        }
         AmountFactors& Decimal(std::string separator) { return m_decimal = std::move(separator), *this; }
 
         /// The C structure, good as long as this one is and is not changed.
         WXL_AmountFactors Raw() const
         {
-            return { sizeof(WXL_AmountFactors), m_flags, m_factors.data(), static_cast<uint32_t>(m_factors.size()), 0, m_thousands.c_str(), m_decimal.c_str() };
+            const auto count = static_cast<uint32_t>(m_factors.size());
+            return { sizeof(WXL_AmountFactors), m_flags, m_factors.data(), count, 0, m_thousands.c_str(), m_decimal.c_str() };
         }
 
     private:
@@ -99,8 +103,8 @@ namespace wxl
         Result<void> NoFactors() const { return m_api ? Answer(m_api->SetFactors(nullptr)) : Error::Unsupported; }
 
         /// Calls handler(enchantment, name, value) for the name of an enchantment in the tooltip of an item: the name to write in its
-        /// place, or none. It answers from what the extension keeps: every service refuses meanwhile, but for wxl.dbc, wxl.progress and
-        /// Serves. A name longer than the client's room is cut between two letters.
+        /// place, or none. It answers from what the extension keeps: the services refuse meanwhile, but for those wxl/abi/Amounts.h
+        /// names. A name longer than the client's room is cut between two letters.
         template <class F>
         Result<void> SetEnchantmentText(F) const
         {
@@ -129,7 +133,7 @@ namespace wxl
         Result<void> NoEnchantmentText() const { return m_api ? Answer(m_api->SetEnchantmentText(nullptr, nullptr)) : Error::Unsupported; }
 
         /// Calls handler(points) for each effect a text of a spell reads, and for each number it is about to write: it changes `lowest` and
-        /// `highest`, and answers a PointsAnswer. Every service refuses meanwhile, as above.
+        /// `highest`, and answers a PointsAnswer. The services refuse meanwhile, as above.
         template <class F>
         Result<void> SetEffectPoints(F) const
         {

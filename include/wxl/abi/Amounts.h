@@ -59,7 +59,7 @@ extern "C" {
 /// WXL_AmountsApi::Served: what this client multiplies or asks. An extension that does not mix real and multiplied numbers on the
 /// screen asks for WXL_AMOUNTS_EVERY before it gives a factor:
 ///     if ((amounts->Served() & WXL_AMOUNTS_EVERY) == WXL_AMOUNTS_EVERY) ...
-#define WXL_AMOUNTS_FIGHT        1u  ///< the events of the combat log, of the combat text and of a blow on a unit, the numbers over the heads
+#define WXL_AMOUNTS_FIGHT        1u  ///< the events of the combat log, of the combat text and of a blow on a unit, numbers over the heads
 #define WXL_AMOUNTS_SPELLS       2u  ///< the texts of the spells, wherever the client writes them, and their costs in mana
 #define WXL_AMOUNTS_ITEMS        4u  ///< the tooltips of the items, the difference with what is worn, and what the lore of a beast tells
 #define WXL_AMOUNTS_ENCHANTMENTS 8u  ///< SetEnchantmentText is asked
@@ -74,7 +74,7 @@ typedef struct WXL_AmountFactors
     uint32_t      flags;      ///< WXL_AMOUNTS_SHORT, WXL_AMOUNTS_GROUPED, both or 0
     const double* factors;    ///< one for each kind, in the order of WXL_AMOUNT_*; above 0, at most WXL_AMOUNT_FACTOR_MOST
     uint32_t      count;      ///< of `factors`: a kind past it has the factor 1, a factor past WXL_AMOUNT_KINDS is not read
-    uint32_t      reserved;   ///< 0
+    uint32_t      reserved;   ///< 0, and refused otherwise
     const char*   thousands;  ///< 1 to WXL_AMOUNTS_SEPARATOR bytes, UTF-8; null for ","
     const char*   decimal;    ///< the same; null for "."
 } WXL_AmountFactors;
@@ -134,11 +134,11 @@ typedef struct WXL_AmountsApi
     ///
     /// THE ITEMS. Damage, armor, block, stats and resistances. A stat has the kind of its number: 0 and 43 mana, 1 and 46 health, 3 to 7
     /// stat, 12 to 37 and 44 rating, 38 to 40 attack power, 41, 42 and 45 spell power, 47 resistance, 48 block; another is real. The
-    /// attack power a weapon gives to the forms of a druid is whole(dps x 14) - 767 as soon as attack power has a factor. The name of
-    /// an enchantment is a text with numbers in it, and stays: see SetEnchantmentText.
+    /// attack power a weapon gives to the forms of a druid is whole(dps x 14) - 767, never below 0, as soon as attack power has a
+    /// factor. The name of an enchantment is a text with numbers in it, and stays: see SetEnchantmentText.
     ///
-    /// WXL_OK. WXL_E_INVALID_ARGUMENT with nothing changed: a structSize too small, an unknown flag, null `factors` with a `count`, a
-    /// factor that is not a number or out of its bounds, a separator that is empty or too long.
+    /// WXL_OK. WXL_E_INVALID_ARGUMENT with nothing changed: a structSize too small, an unknown flag, a `reserved` that is not 0, null
+    /// `factors` with a `count`, a factor that is not a number or out of its bounds, a separator that is empty or too long.
     int(__cdecl* SetFactors)(const WXL_AmountFactors* factors);
 
     /// From now on `fn` may write the name of an enchantment in the tooltips of the items: those an item has, the bonus of its sockets and
@@ -151,11 +151,13 @@ typedef struct WXL_AmountsApi
     /// Bonus", the time left or the charges around it.
     ///
     /// THE TOOLTIP IS HALF WRITTEN: `fn` answers from what the extension keeps, and calls nothing of the client. Until it returns every
-    /// service refuses as from another thread, but for wxl.dbc, wxl.progress and Served. It must return. The same holds below.
+    /// service refuses as from another thread, but for wxl.dbc, wxl.progress, a table of wxl.ecs opened before, Get and Visit of
+    /// wxl.settings, Served and FirstOpcode of wxl.net. FunctionDrop and ObjectRelease of wxl.script let go at the next frame. Emit no
+    /// event there: the extensions that hear it are refused too. It must return. The same holds below.
     ///
     /// WXL_OK, or WXL_E_UNSUPPORTED on a client that does not ask (WXL_AMOUNTS_ENCHANTMENTS).
-    int(__cdecl* SetEnchantmentText)(int(__cdecl* fn)(void* user, uint32_t enchantment, const char* name, int32_t value, char* out, uint32_t size),
-                                     void* user);
+    int(__cdecl* SetEnchantmentText)(
+        int(__cdecl* fn)(void* user, uint32_t enchantment, const char* name, int32_t value, char* out, uint32_t size), void* user);
 
     /// From now on `fn` may change the numbers that a text of a spell takes from its effects, wherever the client writes one: what an aura
     /// really has, a heal a rule reduces. Null gives it up. It is asked twice, and answers one of WXL_POINTS_KEPT, _CHANGED and

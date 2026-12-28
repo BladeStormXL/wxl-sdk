@@ -39,7 +39,8 @@ typedef struct WXL_SettingDecl
 /// that setting from the visitor changes the value).
 typedef void(__cdecl* WXL_SettingVisitFn)(void* user, const char* extension, const WXL_SettingDecl* setting);
 
-/// Main thread only; every change raises OnSettingChanged.
+/// Main thread only; every change raises OnSettingChanged. Inside a function that a client asks while it writes a tooltip (wxl.items,
+/// wxl.amounts) Declare, Set and SetOf answer WXL_E_DENIED, and change nothing.
 typedef struct WXL_SettingsApi
 {
     uint32_t structSize;

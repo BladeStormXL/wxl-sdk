@@ -50,9 +50,9 @@ typedef struct WXL_ItemAnswer
     uint32_t       reserved;
 } WXL_ItemAnswer;
 
-/// Main thread only: elsewhere, from an extension that is disabled, or from inside a function of OnNameLine, WXL_E_DENIED. WXL_OK when
-/// done, WXL_E_INVALID_ARGUMENT for a null function. Members are only ever added at the end: read `structSize` before one that comes
-/// after OnNameLine.
+/// Main thread only: elsewhere, from an extension that is disabled, or from inside a function of OnNameLine or one of wxl.amounts,
+/// WXL_E_DENIED. WXL_OK when done, WXL_E_INVALID_ARGUMENT for a null function. Members are only ever added at the end: read `structSize`
+/// before one that comes after OnNameLine.
 typedef struct WXL_ItemsApi
 {
     uint32_t structSize;
@@ -90,7 +90,9 @@ typedef struct WXL_ItemsApi
     ///   argb   its colour, 0xAARRGGBB; white when it comes in. The colour codes of a text work in it, "|cAARRGGBB" and "|r".
     ///
     /// THE TOOLTIP IS HALF WRITTEN: `fn` answers from what the extension keeps, and calls nothing of the client. Until it returns every
-    /// service refuses as from another thread, but for wxl.dbc and wxl.progress. It must return.
+    /// service refuses as from another thread, but for wxl.dbc, wxl.progress, a table of wxl.ecs opened before, Get and Visit of
+    /// wxl.settings, Served of wxl.amounts and FirstOpcode of wxl.net. FunctionDrop and ObjectRelease of wxl.script let go at the next
+    /// frame. Emit no event there: the extensions that hear it are refused too. It must return.
     ///
     /// The lines of several functions are one text for the client, a row for each: "|r" in any but the first goes back to the colour of
     /// the first. One that has no more room in WXL_ITEM_LINE_TEXT is left out whole. To change a line that is shown, have the tooltip

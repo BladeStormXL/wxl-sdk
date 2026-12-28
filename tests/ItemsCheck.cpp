@@ -51,12 +51,13 @@ int main()
     Service<Items> items;
     const Items    none;
     CHECK(!items && !none && !none.Table());
-    CHECK(Code(none.OnAnswer(note)) == Error::Unsupported && Code(none.SetVolatile(1, 2)) == Error::Unsupported && Code(none.NoVolatile()) == Error::Unsupported &&
-          Code(none.OnNameLine(line)) == Error::Unsupported);
+    CHECK(Code(none.OnAnswer(note)) == Error::Unsupported && Code(none.SetVolatile(1, 2)) == Error::Unsupported &&
+          Code(none.NoVolatile()) == Error::Unsupported && Code(none.OnNameLine(line)) == Error::Unsupported);
 
     fake::g_services.push_back({ WXL_ITEMS_API_NAME, WXL_ITEMS_API_VERSION, &g_items });
     CHECK(items && items->Table() == &g_items);
-    CHECK(items->SetVolatile(2000000, 2999999) && g_first == 2000000 && g_last == 2999999 && items->NoVolatile() && g_first == 0 && g_last == 0);
+    CHECK(items->SetVolatile(2000000, 2999999) && g_first == 2000000 && g_last == 2999999 && items->NoVolatile() && g_first == 0 &&
+          g_last == 0);
 
     // The answers.
     CHECK(items->OnAnswer(note) && g_told);
@@ -81,10 +82,12 @@ int main()
     CHECK(g_asked(nullptr, 25, text, WXL_ITEM_LINE_TEXT, &argb) == 1 && std::strlen(text) == WXL_ITEM_LINE_TEXT - 1);
     g_line.text.assign(WXL_ITEM_LINE_TEXT - 2, 'x');
     g_line.text += "\xC3\xA9 and more"; // its second byte would be the last one
-    CHECK(g_asked(nullptr, 25, text, WXL_ITEM_LINE_TEXT, &argb) == 1 && std::strlen(text) == WXL_ITEM_LINE_TEXT - 2 && text[WXL_ITEM_LINE_TEXT] == '?');
+    CHECK(g_asked(nullptr, 25, text, WXL_ITEM_LINE_TEXT, &argb) == 1 && std::strlen(text) == WXL_ITEM_LINE_TEXT - 2 &&
+          text[WXL_ITEM_LINE_TEXT] == '?');
 
     g_answer = WXL_E_DENIED;
-    CHECK(Code(items->SetVolatile(5, 6)) == Error::Denied && Code(items->OnAnswer(note)) == Error::Denied && Code(items->OnNameLine(line)) == Error::Denied);
+    CHECK(Code(items->SetVolatile(5, 6)) == Error::Denied && Code(items->OnAnswer(note)) == Error::Denied &&
+          Code(items->OnNameLine(line)) == Error::Denied);
 
     std::printf("items-check: %d failure(s)\n", g_failures);
     return g_failures == 0 ? 0 : 1;

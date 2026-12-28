@@ -372,8 +372,8 @@ typedef struct WXL_ScriptApi
     /// It is what the frame shows, not a thing beside it: it stays when the extension ends, as after SetCreature.
     int(__cdecl* ModelDisplay)(WXL_Widget frame, uint32_t display);
 
-    /// The clothes and the face of the models this frame shows of `outfit->display`, by ModelDisplay or by SetCreature: worn at once when it
-    /// shows one, and each time it does later. It is kept with the frame, and may come before the display or after it. The model of a
+    /// The clothes and the face of the models this frame shows of `outfit->display`, by ModelDisplay or by SetCreature: worn at once when
+    /// it shows one, and each time it does later. It is kept with the frame, and may come before the display or after it. The model of a
     /// unit (SetUnit, RefreshUnit) never wears it, whatever its display. It wins over the clothes of the display. No weapons, no
     /// colours of a guild. Of a DressUpModel, Undress and TryOn change what is worn, and Dress puts the outfit back.
     ///

@@ -170,8 +170,8 @@ namespace wxl
             return m_id && detail::ScriptTooltips(m_api) ? Widget(m_api, m_api->TooltipLine(m_id, line, right ? 1 : 0)) : Widget();
         }
 
-        /// Of a PlayerModel or a DressUpModel: shows a creature display, now or when it is next shown, with the clothes it has of its own; 0
-        /// empties it. Error::Unsupported on a client that cannot (CanDress), Error::Denied for another widget or an unknown display.
+        /// Of a PlayerModel or a DressUpModel: shows a creature display, now or when it is next shown, with the clothes it has of its own;
+        /// 0 empties it. Error::Unsupported on a client that cannot (CanDress), Error::Denied for another widget or an unknown display.
         Result<void> ShowDisplay(uint32_t display) const
         {
             return Model([&] { return m_api->ModelDisplay(m_id, display); });

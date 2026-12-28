@@ -196,7 +196,8 @@ int main()
         static bool            dressed = false;
         static int             answer  = WXL_OK;
         const Widget           frame(&table, 5);
-        const ModelOutfit      outfit = ModelOutfit(49, 5, 1, 8).Look(1, 2, 3, 4, 6).Item(WXL_OUTFIT_HEAD, 101).Item(WXL_OUTFIT_TABARD, 111).Item(WXL_OUTFIT_ITEMS, 7);
+        const ModelOutfit outfit =
+            ModelOutfit(49, 5, 1, 8).Look(1, 2, 3, 4, 6).Item(WXL_OUTFIT_HEAD, 101).Item(WXL_OUTFIT_TABARD, 111).Item(WXL_OUTFIT_ITEMS, 7);
         const auto             all    = [&](Error error) {
             return Code(frame.ShowDisplay(49)) == error && Code(frame.Dress(outfit)) == error && Code(frame.Undress()) == error;
         };
@@ -211,14 +212,16 @@ int main()
         CHECK(all(Error::Unsupported) && !Widget::CanDress() && !asked);
         table.structSize = sizeof table;
         CHECK(Widget::CanDress() && frame.ShowDisplay(49) && asked == 5 && display == 49 && frame.ShowDisplay(0) && display == 0);
-        CHECK(frame.Dress(outfit) && dressed && worn.structSize == sizeof worn && worn.display == 49 && worn.race == 5 && worn.sex == 1 && worn.classId == 8);
+        CHECK(frame.Dress(outfit) && dressed && worn.structSize == sizeof worn && worn.display == 49 && worn.race == 5 && worn.sex == 1 &&
+              worn.classId == 8);
         CHECK(worn.skin == 1 && worn.face == 2 && worn.hairStyle == 3 && worn.hairColour == 4 && worn.facialHair == 6);
         for (uint32_t i = 0; i < WXL_OUTFIT_ITEMS; ++i) CHECK(worn.items[i] == (i == 0 ? 101u : i == 10 ? 111u : 0u));
         CHECK(frame.Undress() && !dressed);
         answer = WXL_E_DENIED, asked = 0;
         CHECK(all(Error::Denied) && asked == 5);
         asked = 0;
-        CHECK(Code(Widget().ShowDisplay(49)) == Error::Denied && Code(Widget().Dress(outfit)) == Error::Denied && Code(Widget().Undress()) == Error::Denied && !asked);
+        CHECK(Code(Widget().ShowDisplay(49)) == Error::Denied && Code(Widget().Dress(outfit)) == Error::Denied &&
+              Code(Widget().Undress()) == Error::Denied && !asked);
         table = fs::g_api;
     }
 

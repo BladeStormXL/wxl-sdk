@@ -86,9 +86,11 @@ int main()
         CHECK(!amounts->Serves() && !amounts->Serves(part) && amounts->Serves(WXL_AMOUNTS_EVERY & ~part));
     }
 
-    CHECK(amounts->SetFactors(AmountFactors()) && g_factors == std::vector<double>(WXL_AMOUNT_KINDS, 1.0) && g_flags == 0 && g_separators == ",|.");
+    CHECK(amounts->SetFactors(AmountFactors()) && g_factors == std::vector<double>(WXL_AMOUNT_KINDS, 1.0) && g_flags == 0 &&
+          g_separators == ",|.");
     const AmountFactors some = AmountFactors().All(100).Of(WXL_AMOUNT_RATING, 1).Of(WXL_AMOUNT_KINDS, 7).Short().Grouped(" ").Decimal(",");
-    CHECK(amounts->SetFactors(some) && g_flags == (WXL_AMOUNTS_SHORT | WXL_AMOUNTS_GROUPED) && g_separators == " |," && g_factors.size() == WXL_AMOUNT_KINDS);
+    CHECK(amounts->SetFactors(some) && g_flags == (WXL_AMOUNTS_SHORT | WXL_AMOUNTS_GROUPED) && g_separators == " |," &&
+          g_factors.size() == WXL_AMOUNT_KINDS);
     CHECK(g_factors[WXL_AMOUNT_RATING] == 1.0 && std::count(g_factors.begin(), g_factors.end(), 100.0) == WXL_AMOUNT_KINDS - 1);
     CHECK(some.Of(WXL_AMOUNT_RATING) == 1.0 && some.Of(WXL_AMOUNT_MANA) == 100.0 && some.Of(WXL_AMOUNT_KINDS) == 1.0);
     CHECK(amounts->NoFactors() && g_factors.empty() && g_flags == 9);
@@ -113,8 +115,8 @@ int main()
     CHECK(amounts->NoEffectPoints() && !g_points);
 
     g_answer = WXL_E_DENIED;
-    CHECK(Code(amounts->SetFactors(some)) == Error::Denied && Code(amounts->NoFactors()) == Error::Denied && Code(amounts->SetEnchantmentText(name)) == Error::Denied &&
-          Code(amounts->SetEffectPoints(points)) == Error::Denied);
+    CHECK(Code(amounts->SetFactors(some)) == Error::Denied && Code(amounts->NoFactors()) == Error::Denied &&
+          Code(amounts->SetEnchantmentText(name)) == Error::Denied && Code(amounts->SetEffectPoints(points)) == Error::Denied);
 
     std::printf("amounts-check: %d failure(s)\n", g_failures);
     return g_failures == 0 ? 0 : 1;

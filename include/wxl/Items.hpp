@@ -76,11 +76,14 @@ namespace wxl
 
         /// The numbers of the items the server makes and takes back while it runs, both included. In OnStart, before the client reads its
         /// file. Error::Denied when there would be a gap with the ranges of other extensions.
-        Result<void> SetVolatile(uint32_t first, uint32_t last) const { return m_api ? Answer(m_api->SetVolatile(first, last)) : Error::Unsupported; }
+        Result<void> SetVolatile(uint32_t first, uint32_t last) const
+        {
+            return m_api ? Answer(m_api->SetVolatile(first, last)) : Error::Unsupported;
+        }
         Result<void> NoVolatile() const { return SetVolatile(0, 0); }
 
-        /// Calls handler(id) for each tooltip of an item: an ItemLine, or none. It answers from what the extension keeps: every service
-        /// refuses meanwhile, but for wxl.dbc and wxl.progress.
+        /// Calls handler(id) for each tooltip of an item: an ItemLine, or none. It answers from what the extension keeps: the
+        /// services refuse meanwhile, but for those wxl/abi/Items.h names.
         template <class F>
         Result<void> OnNameLine(F) const
         {
