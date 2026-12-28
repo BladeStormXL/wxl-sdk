@@ -213,6 +213,30 @@ namespace wxl
             return detail::ScriptMouse(api) ? detail::InterfaceStatus(api->LoginTooltip(on ? 1 : 0)) : Result<void>(Error::Unsupported);
         }
 
+        /// Calls handler(Widget) each time a tooltip has computed its size from its lines, before it is laid out: change the size,
+        /// the points and the look of this tooltip and of its lines there, nothing else. The handler is a lambda without captures.
+        /// Error::Unsupported on a client that does not tell it, the 32-bit one included.
+        template <class F>
+        Result<void> OnTooltipSized(F) const
+        {
+            CheckWidgetHandler<F>();
+            const WXL_ScriptApi* api = detail::ScriptApi();
+            if (!detail::ScriptTooltips(api)) return Error::Unsupported;
+            return detail::InterfaceStatus(api->OnTooltipSized(&TellWidget<F>, nullptr));
+        }
+
+        /// Calls handler(Widget) for each widget that has ended, at the next frame and before a new interface is loaded: to drop
+        /// what is kept beside one, by its Id. Not at the end of the extension, which OnStop tells. The handler is a lambda without
+        /// captures. Error::Unsupported on a client that does not tell it, the 32-bit one included.
+        template <class F>
+        Result<void> OnWidgetEnd(F) const
+        {
+            CheckWidgetHandler<F>();
+            const WXL_ScriptApi* api = detail::ScriptApi();
+            if (!detail::ScriptEnds(api)) return Error::Unsupported;
+            return detail::InterfaceStatus(api->OnWidgetEnd(&TellWidget<F>, nullptr));
+        }
+
         /// Adds a global script function to every script context, the one in place included: `f` is a lambda without
         /// captures that takes the call and returns what call.Return or call.Fail gave.
         ///     ui->AddFunction("MyAddon_IsWide", [](ScriptCall& call) {
@@ -251,6 +275,19 @@ namespace wxl
         }
 
     private:
+        template <class F>
+        static constexpr void CheckWidgetHandler()
+        {
+            static_assert(std::is_empty_v<F> && std::is_default_constructible_v<F>,
+                          "Interface: the widget handler captures nothing (the core keeps a plain function)");
+            static_assert(std::is_invocable_v<F, Widget>, "Interface: the widget handler takes a Widget");
+        }
+        template <class F>
+        static void __cdecl TellWidget(void*, WXL_Widget widget)
+        {
+            detail::Boundary([widget] { F{}(Widget(detail::ScriptApi(), widget)); });
+        }
+
         const WXL_InterfaceApi* m_api = nullptr;
     };
 

@@ -162,6 +162,32 @@ int main()
         table = fs::g_api;
     }
 
+    // The tooltips and the end of a widget: each group only when the table holds it.
+    {
+        static WXL_Widget heard = 0;
+        static void(__cdecl* told)(void*, WXL_Widget) = nullptr;
+        const auto        sized = [&] { return Code(ui->OnTooltipSized([](Widget tooltip) { heard = tooltip.Id(); })); };
+        const auto        ended = [&] { return Code(ui->OnWidgetEnd([](Widget widget) { heard = widget.Id() + 1000; })); };
+        const Widget      tooltip(&table, 5);
+        const auto        absent = [&] { return tooltip.TooltipLine(1).Id() == 0 && sized() == Error::Unsupported; };
+        CHECK(absent() && ended() == Error::Unsupported);
+        table.TooltipLine    = [](WXL_Widget of, uint32_t line, int right) -> WXL_Widget { return of * 100 + line * 10 + right; };
+        table.OnTooltipSized = [](void(__cdecl* fn)(void*, WXL_Widget), void*) -> int { return told = fn, WXL_OK; };
+        table.OnWidgetEnd    = [](void(__cdecl* fn)(void*, WXL_Widget), void*) -> int { return told = fn, fn ? WXL_OK : WXL_E_DENIED; };
+        table.structSize     = offsetof(WXL_ScriptApi, OnTooltipSized); // half of the two is none of them
+        CHECK(absent() && ended() == Error::Unsupported && !told);
+        table.structSize = offsetof(WXL_ScriptApi, OnWidgetEnd);
+        CHECK(tooltip.TooltipLine(3).Id() == 530 && tooltip.TooltipLine(3, true).Id() == 531 && Widget().TooltipLine(1).Id() == 0);
+        CHECK(ended() == Error::Unsupported && !told && sized() == Error{} && told);
+        told(nullptr, 7);
+        CHECK(heard == 7);
+        table.structSize = sizeof table;
+        CHECK(ended() == Error{});
+        told(nullptr, 7);
+        CHECK(heard == 1007);
+        table = fs::g_api;
+    }
+
     // ---- 600 functions, and one replaced ------------------------------------------------------------------------
     for (int i = 0; i < 600; ++i)
     {

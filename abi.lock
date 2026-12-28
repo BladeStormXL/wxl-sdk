@@ -18,6 +18,8 @@ define WXL_API_VERSION 2
 define WXL_APPEARANCE_API_NAME "wxl.appearance"
 define WXL_APPEARANCE_API_VERSION 1
 define WXL_ARCH_X86 1
+define WXL_ATTACK_KEEP_ASKED 1u
+define WXL_ATTACK_SHOOT_MOVING 2u
 define WXL_BONE_POSE_API_NAME "wxl.m2.bone-pose"
 define WXL_BONE_POSE_API_VERSION 1
 define WXL_CHARACTERS_API_NAME "wxl.characters"
@@ -334,6 +336,10 @@ define WXL_SETTING_KIND_NUMBER 2
 define WXL_SETTING_KIND_TEXT 3
 define WXL_SOUND_API_NAME "wxl.sound"
 define WXL_SOUND_API_VERSION 1
+define WXL_SPELLS_API_NAME "wxl.spells"
+define WXL_SPELLS_API_VERSION 1
+define WXL_SPELL_MAX_TOOLS 16u
+define WXL_SPELL_TEXT 1024u
 define WXL_STORAGE_API_VERSION 1
 define WXL_STRATA_FIXED 2u
 define WXL_VARIABLES_API_NAME "wxl.variables"
@@ -3793,7 +3799,7 @@ struct WXL_SceneOcclusionApi size=40 align=4
   28 | void (*)(const float *, const float *, uint32_t) __attribute__((cdecl)) DebugBox
   32 | void (*)(uint32_t) __attribute__((cdecl)) GpuTimerBegin
   36 | void (*)(uint32_t) __attribute__((cdecl)) GpuTimerEnd
-struct WXL_ScriptApi size=160 align=4
+struct WXL_ScriptApi size=172 align=4
   0 | uint32_t structSize
   4 | uint32_t apiVersion
   8 | int (*)(const char *, WXL_ScriptFn) __attribute__((cdecl)) AddFunction
@@ -3834,6 +3840,9 @@ struct WXL_ScriptApi size=160 align=4
   148 | int (*)(WXL_KeptFunction, const WXL_ScriptValue *, uint32_t) __attribute__((cdecl)) FunctionCallOwn
   152 | WXL_Widget (*)(void) __attribute__((cdecl)) MouseFocus
   156 | int (*)(int) __attribute__((cdecl)) LoginTooltip
+  160 | WXL_Widget (*)(WXL_Widget, uint32_t, int) __attribute__((cdecl)) TooltipLine
+  164 | int (*)(void (*)(void *, WXL_Widget) __attribute__((cdecl)), void *) __attribute__((cdecl)) OnTooltipSized
+  168 | int (*)(void (*)(void *, WXL_Widget) __attribute__((cdecl)), void *) __attribute__((cdecl)) OnWidgetEnd
 struct WXL_ScriptCall size=12 align=4
   0 | uint32_t structSize
   4 | uint32_t reserved
@@ -3899,6 +3908,15 @@ struct WXL_SoundKitInfo size=32 align=4
   20 | float minDistance
   24 | float distanceCutoff
   28 | uint32_t soundType
+struct WXL_SpellsApi size=32 align=4
+  0 | uint32_t structSize
+  4 | uint32_t apiVersion
+  8 | uint32_t (*)(uint32_t, char *, uint32_t) __attribute__((cdecl)) Description
+  12 | int (*)(const uint32_t *, uint32_t) __attribute__((cdecl)) SetHeldTools
+  16 | int (*)(int) __attribute__((cdecl)) SetReplacements
+  20 | uint32_t (*)(uint32_t) __attribute__((cdecl)) Replacement
+  24 | int (*)(void (*)(void *) __attribute__((cdecl)), void *) __attribute__((cdecl)) OnReplacements
+  28 | int (*)(uint32_t) __attribute__((cdecl)) SetAttackPolicy
 struct WXL_StorageApi size=20 align=4
   0 | uint32_t structSize
   4 | uint32_t apiVersion

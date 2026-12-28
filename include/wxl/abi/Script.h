@@ -301,6 +301,34 @@ typedef struct WXL_ScriptApi
     /// and NumLines. The others read the player or the world and are absent there. The game always has them all. WXL_OK, or
     /// WXL_E_DENIED.
     int(__cdecl* LoginTooltip)(int on);
+
+    // ---- tooltips, and the end of widgets ----------------------------------------------------------------------------
+    // TooltipLine and OnTooltipSized came together, OnWidgetEnd after them: read `structSize` before each group. None of them is
+    // there on a 32-bit client. OnTooltipSized and OnWidgetEnd are called on the main thread; elsewhere, or from an extension that is
+    // disabled, WXL_E_DENIED, and WXL_E_INVALID_ARGUMENT for a null function. Each call adds one, all are told in the order
+    // they were added, whatever the one before did, and an extension's own go when it ends.
+
+    /// The font string at the left of a line of a tooltip, or at its right when `right` is not 0. Lines are counted from 1 to the last
+    /// one the tooltip has, shown or not. 0 for another line, and for a widget that is not a tooltip. A tooltip gets its lines
+    /// after its OnLoad, or by AddFontStrings.
+    WXL_Widget(__cdecl* TooltipLine)(WXL_Widget tooltip, uint32_t line, int right);
+
+    /// Calls `fn` each time a tooltip with an owner has computed its width and its height from its lines, on the login screens and in
+    /// the game, before it is laid out: the place to correct them, for a room on four sides or lines that are indented.
+    ///
+    /// IN IT CHANGE THE SIZE, THE POINTS AND THE LOOK OF THIS TOOLTIP AND OF ITS LINES, AND NOTHING ELSE; never end the tooltip. It is not
+    /// told again of the same tooltip meanwhile. Several extensions correct one after the other, each what the one before
+    /// left: add to the width and the height that are there. It runs as the client's own code, in combat too.
+    int(__cdecl* OnTooltipSized)(void(__cdecl* fn)(void* user, WXL_Widget tooltip), void* user);
+
+    /// Calls `fn` for each widget that has ended after an extension or the core had its handle: the client destroyed it, or built the
+    /// interface again. To drop what is kept beside a widget, a table that would grow otherwise: the handle answers nothing
+    /// any more, and is given to no other.
+    ///
+    /// It is told once, at the next frame, and before the first file of a new interface: not inside what ended the widget, so
+    /// WidgetAlive may answer 0 before it is told. Not while the client closes or the extension ends: drop everything there. One
+    /// that ended before the function was added may be told too.
+    int(__cdecl* OnWidgetEnd)(void(__cdecl* fn)(void* user, WXL_Widget widget), void* user);
 } WXL_ScriptApi;
 
 #ifdef __cplusplus

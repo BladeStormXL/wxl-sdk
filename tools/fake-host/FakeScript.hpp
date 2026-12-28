@@ -582,7 +582,8 @@ namespace fake::script
         &WidgetParent,         &WidgetShown,           &WidgetVisible, &WidgetRect, &WidgetScale,  &WidgetAlpha,
         &FunctionAlive,        &FunctionCall,          &FunctionDrop,  &ObjectType, &ObjectNew,   &ObjectOf,
         &ObjectSelf,           &ObjectAlive,           &ObjectHold,    &ObjectRelease, &FunctionIs, &FunctionForward,
-        &GlobalText,           &FunctionCallOwn,       nullptr,        nullptr,
+        &GlobalText,           &FunctionCallOwn,       nullptr,        nullptr,     nullptr,      nullptr,
+        nullptr,
     };
 
     inline bool Has(const std::string& name)

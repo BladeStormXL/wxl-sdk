@@ -63,6 +63,16 @@ namespace wxl
             return api && api->structSize >= offsetof(WXL_ScriptApi, LoginTooltip) + sizeof api->LoginTooltip;
         }
 
+        /// Whether `api` has TooltipLine and OnTooltipSized, and whether it has OnWidgetEnd.
+        inline bool ScriptTooltips(const WXL_ScriptApi* api)
+        {
+            return api && api->structSize >= offsetof(WXL_ScriptApi, OnTooltipSized) + sizeof api->OnTooltipSized;
+        }
+        inline bool ScriptEnds(const WXL_ScriptApi* api)
+        {
+            return api && api->structSize >= offsetof(WXL_ScriptApi, OnWidgetEnd) + sizeof api->OnWidgetEnd;
+        }
+
         inline WXL_ScriptValue ScriptNil()
         {
             WXL_ScriptValue value{};
@@ -124,6 +134,13 @@ namespace wxl
 
         /// What a script gets from IsObjectType: this type or one it derives from.
         bool Is(const char* type) const { return m_api && m_id && type && m_api->WidgetIs(m_id, type) != 0; }
+
+        /// Of a tooltip: the font string at the left of a line, or at its right. Lines are counted from 1. Empty for a line it has not, for
+        /// another widget, and on a client that does not tell it, the 32-bit one included.
+        Widget TooltipLine(uint32_t line, bool right = false) const
+        {
+            return m_id && detail::ScriptTooltips(m_api) ? Widget(m_api, m_api->TooltipLine(m_id, line, right ? 1 : 0)) : Widget();
+        }
 
         /// The parent; an empty widget when there is none, or none a script can see.
         Widget Parent() const { return m_api && m_id ? Widget(m_api, m_api->WidgetParent(m_id)) : Widget(); }
