@@ -264,6 +264,11 @@ define WXL_INTERFACE_API_NAME "wxl.interface"
 define WXL_INTERFACE_API_VERSION 1
 define WXL_INTERFACE_MAX_EVENT_NAME 63
 define WXL_INTERFACE_MAX_FILES 1024
+define WXL_ITEMS_API_NAME "wxl.items"
+define WXL_ITEMS_API_VERSION 1
+define WXL_ITEM_ANSWERED 1u
+define WXL_ITEM_LINE_TEXT 1024u
+define WXL_ITEM_REFUSED 2u
 define WXL_LEVEL_FIXED 1u
 define WXL_LIGHT_API_NAME "wxl.light"
 define WXL_LIGHT_API_VERSION 1
@@ -3340,10 +3345,24 @@ struct WXL_InterfaceLoad size=20 align=4
   8 | uint32_t when
   12 | const char * toc
   16 | const char * addon
+struct WXL_ItemAnswer size=28 align=4
+  0 | uint32_t structSize
+  4 | uint32_t id
+  8 | uint32_t what
+  12 | uint32_t flags
+  16 | const uint8_t * tail
+  20 | uint32_t size
+  24 | uint32_t reserved
 struct WXL_ItemGeoModify size=12 align=4
   0 | uint32_t geosetType
   4 | uint32_t original
   8 | uint32_t replacement
+struct WXL_ItemsApi size=20 align=4
+  0 | uint32_t structSize
+  4 | uint32_t apiVersion
+  8 | int (*)(int (*)(void *, const WXL_ItemAnswer *) __attribute__((cdecl)), void *) __attribute__((cdecl)) OnAnswer
+  12 | int (*)(uint32_t, uint32_t) __attribute__((cdecl)) SetVolatile
+  16 | int (*)(int (*)(void *, uint32_t, char *, uint32_t, uint32_t *) __attribute__((cdecl)), void *) __attribute__((cdecl)) OnNameLine
 struct WXL_LegacyLook size=20 align=4
   0 | uint8_t[5] bytes
   5 | uint8_t[5] exact
