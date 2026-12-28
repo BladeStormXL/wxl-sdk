@@ -409,6 +409,90 @@ typedef struct WXL_ScriptApi
     /// WXL_OK, WXL_E_INVALID_ARGUMENT for a null `given` or a structSize below that of the first version, WXL_E_DENIED from another
     /// thread or a disabled extension.
     int(__cdecl* ModelGiven)(WXL_Widget frame, WXL_ModelGiven* given);
+
+    // ---- a model that stays, the mouse, and script types of the extensions ---------------------------------------------
+    // These seven came together, after the others: read `structSize` before them. They are not there on a 32-bit client. Main thread; from
+    // another thread or a disabled extension, WXL_E_DENIED, and 0 of those that answer yes or no.
+
+    /// The model of the frame plays this animation, a row of AnimationData, from now on, and so does each model it shows later, that of a
+    /// unit too. The client no longer puts standing back. SetSequence of a script still works, until this is called again or another
+    /// model comes. `variation`: one of those the model has of the animation, from 0; -1, or one it has not, for any. Where the model
+    /// lacks the animation it plays the one the client falls back to.
+    ///
+    /// One that plays once stays in its last pose, and the script OnAnimFinished tells its end, as it tells each turn of one that
+    /// loops. The same numbers again play it from the start. An `animation` of -1: the model stands again, as the client has it, whoever
+    /// held one.
+    ///
+    /// One for a frame: the last call holds, of any extension. When the extension that made it ends, the model stands again at the next
+    /// frame. For the frames of ModelDisplay, and as there: WXL_OK, or WXL_E_DENIED with nothing changed, also for a number below -1 or
+    /// above 65535.
+    int(__cdecl* ModelAnimation)(WXL_Widget frame, int32_t animation, int32_t variation);
+
+    /// `on` not 0: the model stays when the frame, or one it is in, is hidden, and what ModelDisplay or SetCreature asks of the hidden
+    /// frame is loaded at once, so that it can be ready before it is shown. It is neither animated nor drawn while hidden, and goes on
+    /// from there. The model of a unit (SetUnit) never stays. It costs the memory of a model for as long as the frame lives.
+    /// 0: as the client has it, and the model of a frame that is hidden goes now.
+    ///
+    /// One for a frame: the last call holds, of any extension, and it goes when the extension that made it ends, at the next frame. The
+    /// OnUpdateModel of the frame may run inside. The answers are those of ModelDisplay.
+    int(__cdecl* ModelKeep)(WXL_Widget frame, int on);
+
+    /// Calls `fn` for each model put in a PlayerModel or a DressUpModel from now on, by an extension, a script or the client, once it and
+    /// what it wears can be drawn: once for a model, after the OnUpdate scripts of a frame and before the interface is drawn, so what
+    /// is done there is in that picture. The client has set its camera: this is the place to set another. To show nothing before:
+    /// a hidden frame, ModelKeep, and the frame shown here.
+    ///
+    /// Of a hidden frame too, when it has a model. Never of a model replaced before, of one whose file is missing (have a time limit),
+    /// nor while the client is minimised. Clothes given to a model already told of are not told, a model made again is. Two may
+    /// be drawn before: one put from inside OnUpdateModel, and a body whose helm, shoulders or weapon is still read.
+    ///
+    /// It is told as OnTooltipSized is: several extensions, in the order they asked, as the client's own code. So do nothing in it for
+    /// a script that the client refused that script. `fn` may do anything to the frame; the next one is told of it all the same.
+    int(__cdecl* OnModelReady)(void(__cdecl* fn)(void* user, WXL_Widget frame), void* user);
+
+    /// Calls `fn` for each press (`down` 1) and each release (0) of a button of the mouse, before a frame gets it, on the login screens
+    /// too. `button`: 1 left, 2 right, 3 middle, 4 and 5; none past them. `frame` is the one about to get it, 0 for none: of a press, the
+    /// one under the mouse, or the one that holds the mouse since an earlier press; of a release, the one that got the press,
+    /// wherever the mouse is. The world is a frame as another, also while the mouse is hidden.
+    ///
+    /// IT IS TOLD, NOTHING MORE: it takes no press, changes none and makes none. The frame was chosen before, for every extension, and
+    /// hiding it there does not give the press to the one below: nobody gets it. Not told: Click of a script, a key bound to a button,
+    /// what a loading screen or the console takes.
+    ///
+    /// Several extensions, in the order they asked, as the client's own code, in combat too. So do not do there for the script of an
+    /// addon what the client refuses that addon: signal an event, whose scripts run with their own security. WXL_E_INVALID_ARGUMENT for a
+    /// null function.
+    int(__cdecl* OnMouseButton)(void(__cdecl* fn)(void* user, WXL_Widget frame, uint32_t button, int down), void* user);
+
+    /// Nonzero while the player holds this slider with the mouse, from inside the first OnValueChanged of the press on; a press beside the
+    /// thumb counts, since the thumb comes there. 0 once it is released, anywhere, or hidden, for a slider that was disabled at the
+    /// press, and for what is no slider.
+    int(__cdecl* SliderHeld)(WXL_Widget slider);
+
+    /// Declares a script type for a kind of frame ("Frame", "Button", "PlayerModel"...) and for all that come from it. The scripts then use
+    /// the name as one of the client's: SetScript, HookScript, GetScript, HasScript and an element of <Scripts> take it. The client never
+    /// runs it: RunScript does.
+    ///
+    /// `name`: letters and digits after "On", 63 bytes at most. `arguments`: the names an XML body has them by, "self,x,y", the frame
+    /// first, a comma and no blank between them, 255 bytes at most; null for "self".
+    ///
+    /// Declare it when the extension starts, before the interface loads its files: later it is for the next load. It holds for each
+    /// load after that, also when the extension ends, so that no file of an addon stops at the name.
+    ///
+    /// Several extensions share a name: one may declare it again with the same arguments, for the same kind or another, and each may run
+    /// it. With other arguments it is refused, and the log says who has the name. WXL_OK; WXL_E_INVALID_ARGUMENT for no kind, no name, or a
+    /// text that is too long; WXL_E_DENIED for a kind there is not, a name or arguments not as above, a name the client has for this kind,
+    /// for one it comes from or for one that comes from it.
+    int(__cdecl* DeclareScript)(const char* kind, const char* name, const char* arguments);
+
+    /// Runs what the frame has for a declared type, with `count` values as its arguments after the frame itself, 99 at most. It runs with
+    /// the security of whoever set it, whatever the caller's, which is put back after it; a script error goes where the client sends
+    /// them. The values are made anew, as the client's own, and carry nothing of whoever gave them: see FunctionCallOwn, and never let a
+    /// script name the type or the values freely.
+    ///
+    /// The script may do anything: end this frame, reload the interface, end the extension. Nonzero when one ran, with an error too. 0
+    /// when nothing did: a frame that is gone, a name not declared for it in this load, a frame nobody set one on, too many values.
+    int(__cdecl* RunScript)(WXL_Widget frame, const char* name, const WXL_ScriptValue* values, uint32_t count);
 } WXL_ScriptApi;
 
 #ifdef __cplusplus

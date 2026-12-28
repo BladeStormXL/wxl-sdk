@@ -245,6 +245,63 @@ int main()
         table = fs::g_api;
     }
 
+    // A model that stays, the mouse and the script types: only when the table holds them all.
+    {
+        static std::string said;
+        static int         answer = WXL_OK;
+        static WXL_Widget  heard  = 0;
+        static void(__cdecl* ready)(void*, WXL_Widget)                  = nullptr;
+        static void(__cdecl* button)(void*, WXL_Widget, uint32_t, int) = nullptr;
+        const Widget frame(&table, 5);
+        const auto all = [&](Error error)
+        {
+            return Code(frame.Animate(69)) == error && Code(frame.Stand()) == error && Code(frame.KeepModel()) == error &&
+                   Code(ui->OnModelReady([](Widget model) { heard = model.Id(); })) == error &&
+                   Code(ui->OnMouseButton([](Widget on, uint32_t which, bool down)
+                                          { heard = on.Id() * 100 + which * 10 + (down ? 1 : 0); })) == error &&
+                   Code(ui->AddScriptType("Model", "OnLoaded")) == error;
+        };
+        CHECK(all(Error::Unsupported) && !Widget::CanAnimate() && !frame.ThumbHeld() && !frame.RunScript("OnLoaded", 1));
+        table.ModelAnimation = [](WXL_Widget of, int32_t animation, int32_t variation) -> int {
+            return said = std::to_string(of) + " " + std::to_string(animation) + " " + std::to_string(variation), answer;
+        };
+        table.ModelKeep = [](WXL_Widget of, int on) -> int { return said = std::to_string(of) + " kept " + std::to_string(on), answer; };
+        table.OnModelReady  = [](void(__cdecl* fn)(void*, WXL_Widget), void*) -> int { return ready = fn, answer; };
+        table.OnMouseButton = [](void(__cdecl* fn)(void*, WXL_Widget, uint32_t, int), void*) -> int { return button = fn, answer; };
+        table.SliderHeld    = [](WXL_Widget of) -> int { return of == 5; };
+        table.DeclareScript = [](const char* kind, const char* name, const char* arguments) -> int {
+            return said = std::string(kind) + " " + name + " " + arguments, answer;
+        };
+        table.RunScript = [](WXL_Widget of, const char* name, const WXL_ScriptValue* values, uint32_t count) -> int {
+            said = std::to_string(of) + " " + name + " " + std::to_string(count);
+            for (uint32_t i = 0; i < count; ++i) said += " " + std::to_string(values[i].type);
+            return answer == WXL_OK;
+        };
+        table.structSize = offsetof(WXL_ScriptApi, RunScript); // without the last there is none of them
+        CHECK(all(Error::Unsupported) && !Widget::CanAnimate() && !frame.ThumbHeld() && !frame.RunScript("OnLoaded") && said.empty() &&
+              !ready);
+        table.structSize = sizeof table;
+        CHECK(Widget::CanAnimate() && all(Error{}) && said == "Model OnLoaded self");
+        CHECK(frame.Animate(69, 2) && said == "5 69 2" && frame.Animate(4) && said == "5 4 -1" && frame.Stand() && said == "5 -1 -1");
+        CHECK(frame.KeepModel() && said == "5 kept 1" && frame.KeepModel(false) && said == "5 kept 0");
+        CHECK(ui->AddScriptType("Frame", "OnStirred", "self,x,y") && said == "Frame OnStirred self,x,y");
+        CHECK(frame.ThumbHeld() && !Widget(&table, 6).ThumbHeld() && !Widget().ThumbHeld());
+        ready(nullptr, 7);
+        CHECK(heard == 7);
+        button(nullptr, 7, 3, 1);
+        CHECK(heard == 731);
+        button(nullptr, 0, 5, 0);
+        CHECK(heard == 50);
+        CHECK(frame.RunScript("OnStirred") && said == "5 OnStirred 0" && frame.RunScript("OnStirred", 1.5, "text", true, nullptr, frame) &&
+              said == "5 OnStirred 5 3 4 1 0 100");
+        answer = WXL_E_DENIED;
+        CHECK(all(Error::Denied) && !frame.RunScript("OnStirred"));
+        said.clear();
+        CHECK(Code(Widget().Animate(1)) == Error::Denied && Code(Widget().KeepModel()) == Error::Denied &&
+              !Widget().RunScript("OnStirred") && said.empty());
+        table = fs::g_api;
+    }
+
     // ---- 600 functions, and one replaced ------------------------------------------------------------------------
     for (int i = 0; i < 600; ++i)
     {

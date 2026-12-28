@@ -4294,7 +4294,7 @@ struct WXL_SceneOcclusionApi size=72 align=8
   48 | void (*)(const float *, const float *, uint32_t) __attribute__((cdecl)) DebugBox
   56 | void (*)(uint32_t) __attribute__((cdecl)) GpuTimerBegin
   64 | void (*)(uint32_t) __attribute__((cdecl)) GpuTimerEnd
-struct WXL_ScriptApi size=360 align=8
+struct WXL_ScriptApi size=416 align=8
   0 | uint32_t structSize
   4 | uint32_t apiVersion
   8 | int (*)(const char *, WXL_ScriptFn) __attribute__((cdecl)) AddFunction
@@ -4341,6 +4341,13 @@ struct WXL_ScriptApi size=360 align=8
   336 | int (*)(WXL_Widget, uint32_t) __attribute__((cdecl)) ModelDisplay
   344 | int (*)(WXL_Widget, const WXL_ModelOutfit *) __attribute__((cdecl)) ModelOutfit
   352 | int (*)(WXL_Widget, WXL_ModelGiven *) __attribute__((cdecl)) ModelGiven
+  360 | int (*)(WXL_Widget, int32_t, int32_t) __attribute__((cdecl)) ModelAnimation
+  368 | int (*)(WXL_Widget, int) __attribute__((cdecl)) ModelKeep
+  376 | int (*)(void (*)(void *, WXL_Widget) __attribute__((cdecl)), void *) __attribute__((cdecl)) OnModelReady
+  384 | int (*)(void (*)(void *, WXL_Widget, uint32_t, int) __attribute__((cdecl)), void *) __attribute__((cdecl)) OnMouseButton
+  392 | int (*)(WXL_Widget) __attribute__((cdecl)) SliderHeld
+  400 | int (*)(const char *, const char *, const char *) __attribute__((cdecl)) DeclareScript
+  408 | int (*)(WXL_Widget, const char *, const WXL_ScriptValue *, uint32_t) __attribute__((cdecl)) RunScript
 struct WXL_ScriptCall size=16 align=8
   0 | uint32_t structSize
   4 | uint32_t reserved

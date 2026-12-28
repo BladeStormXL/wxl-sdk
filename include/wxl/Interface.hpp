@@ -237,6 +237,52 @@ namespace wxl
             return detail::InterfaceStatus(api->OnWidgetEnd(&TellWidget<F>, nullptr));
         }
 
+        /// Calls handler(Widget) for each model put in a PlayerModel or a DressUpModel from now on, by whoever, once it and what it wears
+        /// can be drawn and before that picture: the place for a camera, or for showing a frame that was hidden and kept
+        /// (Widget::KeepModel). Never for a model whose file is missing. The handler is a lambda without captures.
+        /// Error::Unsupported on a client that does not tell it, the 32-bit one included.
+        template <class F>
+        Result<void> OnModelReady(F) const
+        {
+            CheckWidgetHandler<F>();
+            const WXL_ScriptApi* api = detail::ScriptApi();
+            if (!detail::ScriptTypes(api)) return Error::Unsupported;
+            return detail::InterfaceStatus(api->OnModelReady(&TellWidget<F>, nullptr));
+        }
+
+        /// Calls handler(Widget frame, uint32_t button, bool down) for each press and release of a button of the mouse, before the frame
+        /// gets it: 1 left, 2 right, 3 middle, 4 and 5; an empty widget for no frame. It is told, no more: it changes nothing of the press.
+        /// It runs as the client's own code: signal an event there, and do nothing for an addon that the client refuses it.
+        ///     ui->OnMouseButton([](Widget, uint32_t button, bool down) { if (down) pressed.Raise(button); }); // an InterfaceEvent
+        /// The handler is a lambda without captures. Error::Unsupported on a client that does not tell it, the 32-bit one included.
+        template <class F>
+        Result<void> OnMouseButton(F) const
+        {
+            static_assert(std::is_empty_v<F> && std::is_default_constructible_v<F>,
+                          "Interface: the handler of the mouse captures nothing (the core keeps a plain function)");
+            static_assert(std::is_invocable_v<F, Widget, uint32_t, bool>,
+                          "Interface: the handler of the mouse takes a Widget, a uint32_t and a bool");
+            const WXL_ScriptApi* api = detail::ScriptApi();
+            if (!detail::ScriptTypes(api)) return Error::Unsupported;
+            return detail::InterfaceStatus(api->OnMouseButton(
+                [](void*, WXL_Widget frame, uint32_t button, int down) {
+                    detail::Boundary([=] { F{}(Widget(detail::ScriptApi(), frame), button, down != 0); });
+                },
+                nullptr));
+        }
+
+        /// Declares a script type that SetScript, HookScript, GetScript, HasScript and <Scripts> then take on the frames of `kind` and on
+        /// those that come from it; Widget::RunScript runs it. In OnStart: later it is for the next load. `arguments` are the names an XML
+        /// body has them by, the frame first. Another extension may add the same with the same arguments; with others it is Error::Denied,
+        /// as is a name the client has there. Error::Unsupported on a client that takes none, the 32-bit one included.
+        ///     ui->AddScriptType("Model", "OnModelLoaded");
+        Result<void> AddScriptType(const char* kind, const char* name, const char* arguments = "self") const
+        {
+            const WXL_ScriptApi* api = detail::ScriptApi();
+            if (!detail::ScriptTypes(api)) return Error::Unsupported;
+            return detail::InterfaceStatus(api->DeclareScript(kind, name, arguments));
+        }
+
         /// Adds a global script function to every script context, the one in place included: `f` is a lambda without
         /// captures that takes the call and returns what call.Return or call.Fail gave.
         ///     ui->AddFunction("MyAddon_IsWide", [](ScriptCall& call) {

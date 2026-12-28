@@ -83,6 +83,12 @@ namespace wxl
             return api && api->structSize >= offsetof(WXL_ScriptApi, ModelGiven) + sizeof api->ModelGiven;
         }
 
+        /// Whether `api` has ModelAnimation, ModelKeep, OnModelReady, OnMouseButton, SliderHeld, DeclareScript and RunScript.
+        inline bool ScriptTypes(const WXL_ScriptApi* api)
+        {
+            return api && api->structSize >= offsetof(WXL_ScriptApi, RunScript) + sizeof api->RunScript;
+        }
+
         inline WXL_ScriptValue ScriptNil()
         {
             WXL_ScriptValue value{};
@@ -212,6 +218,34 @@ namespace wxl
             return GivenModel{ given.display, given.displayOwn != 0, given.outfit, given.outfitOwn != 0 };
         }
 
+        /// Whether this client has the six below; the 32-bit one has not.
+        static bool CanAnimate() { return detail::ScriptTypes(detail::ScriptApi()); }
+        /// The model plays this animation, a row of AnimationData, from now on, and those the frame shows later too; one that plays once
+        /// stays in its last pose. The last call holds, of any extension, and goes with its extension. Called again, it starts again.
+        Result<void> Animate(int32_t animation, int32_t variation = -1) const
+        {
+            return More([&] { return m_api->ModelAnimation(m_id, animation, variation); });
+        }
+        /// The model stands again, whoever held an animation.
+        Result<void> Stand() const { return Animate(-1); }
+        /// The model stays while the frame is hidden, never that of a unit, and what is asked of a hidden frame is loaded at once.
+        ///     portrait.KeepModel();
+        ///     portrait.ShowDisplay(display);     // hidden: shown by the handler of Interface::OnModelReady
+        Result<void> KeepModel(bool on = true) const
+        {
+            return More([&] { return m_api->ModelKeep(m_id, on ? 1 : 0); });
+        }
+
+        /// Of a slider: whether the player holds its thumb with the mouse. False on a client that does not tell it (CanAnimate).
+        bool ThumbHeld() const { return m_id && detail::ScriptTypes(m_api) && m_api->SliderHeld(m_id) != 0; }
+
+        /// Runs what the frame has for a script type of Interface::AddScriptType, the values after the frame itself: numbers, booleans,
+        /// texts, nullptr, widgets, objects, tables. With the security of whoever set it; the values are made anew, as the client's own,
+        /// so pass only what the script may be told by anybody. True when one ran. It may do anything, the end of this frame included.
+        ///     model.RunScript("OnModelLoaded");
+        template <class... A>
+        bool RunScript(const char* name, const A&... values) const;
+
         /// The parent; an empty widget when there is none, or none a script can see.
         Widget Parent() const { return m_api && m_id ? Widget(m_api, m_api->WidgetParent(m_id)) : Widget(); }
 
@@ -235,12 +269,22 @@ namespace wxl
 
     private:
         template <class F>
-        Result<void> Model(F&& call) const
+        Result<void> Ask(bool has, F&& call) const
         {
             if (!m_api) return Error::Denied; // an empty handle
-            if (!detail::ScriptModels(m_api)) return Error::Unsupported;
+            if (!has) return Error::Unsupported;
             const int status = call();
             return status == WXL_OK ? Result<void>() : Result<void>(static_cast<Error>(status));
+        }
+        template <class F>
+        Result<void> Model(F&& call) const
+        {
+            return Ask(detail::ScriptModels(m_api), call);
+        }
+        template <class F>
+        Result<void> More(F&& call) const
+        {
+            return Ask(detail::ScriptTypes(m_api), call);
         }
 
         const WXL_ScriptApi* m_api = nullptr;
@@ -488,6 +532,19 @@ namespace wxl
         const WXL_ScriptApi* m_api = nullptr;
         WXL_KeptFunction     m_id  = 0;
     };
+
+    template <class... A>
+    bool Widget::RunScript(const char* name, const A&... values) const
+    {
+        static_assert((detail::ScriptValue<A> && ...), "Widget::RunScript: numbers, booleans, texts, nullptr, widgets, objects or tables");
+        if (!m_id || !detail::ScriptTypes(m_api)) return false;
+        if constexpr (sizeof...(A) == 0) return m_api->RunScript(m_id, name, nullptr, 0) != 0;
+        else
+        {
+            const WXL_ScriptValue list[] = { detail::ToScriptValue(values)... };
+            return m_api->RunScript(m_id, name, list, static_cast<uint32_t>(sizeof...(A))) != 0;
+        }
+    }
 
     /// What a script function answers: made by ScriptCall::Return and ScriptCall::Fail only.
     class ScriptResult
