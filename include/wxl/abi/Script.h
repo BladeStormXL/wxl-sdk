@@ -185,7 +185,8 @@ typedef struct WXL_ScriptApi
     int(__cdecl* Secure)(WXL_ScriptCall* call);
     /// The script state of the call, for the wxl.lua-values service (a table read, a table given back). A function
     /// raises a script error with Fail only: one raised by hand on this state (wxl.lua's Error, a push that fails)
-    /// leaves the function by a jump, and what its frames held is lost.
+    /// leaves the function by a jump, and what its frames held is lost. A jump of the extension's own over functions of the
+    /// core, in any service, must unwind the stack as longjmp of the C runtime does: the core ends its calls by that.
     void*(__cdecl* State)(WXL_ScriptCall* call);
 
     /// The call answers `count` values, copied now. The last Return or Fail of a call is the one that counts; a call
