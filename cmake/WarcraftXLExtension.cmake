@@ -52,6 +52,23 @@ function(wxl_link_options out)
     endif()
 endfunction()
 
+# The lines of the log a build has. Empty: its type says it, all of them in Debug, the errors alone in the types that
+# define NDEBUG (Release, RelWithDebInfo, MinSizeRel). ON: all of them, in an optimised build too. OFF: the errors.
+set(WXL_LOG_VERBOSE "" CACHE STRING "Lines of the log below an error: ON, OFF, or empty for what the build type says")
+set_property(CACHE WXL_LOG_VERBOSE PROPERTY STRINGS "" ON OFF)
+
+# wxl_log_definitions(<out>): the definition of WXL_LOG_VERBOSE for everything built on the SDK; empty when the build
+# type decides, in the headers.
+function(wxl_log_definitions out)
+    if("${WXL_LOG_VERBOSE}" STREQUAL "")
+        set(${out} "" PARENT_SCOPE)
+    elseif(WXL_LOG_VERBOSE)
+        set(${out} "WXL_LOG_VERBOSE=1" PARENT_SCOPE)
+    else()
+        set(${out} "WXL_LOG_VERBOSE=0" PARENT_SCOPE)
+    endif()
+endfunction()
+
 # _wxl_find_libclang(<out>): the libclang the settings tool loads, a host library. The WXL_LIBCLANG
 # environment variable, else the WXL_LIBCLANG cache entry, found once among versions 23 down to 17:
 # beside each clang and llvm-config on the PATH first, then in the host's library folders. <out> is

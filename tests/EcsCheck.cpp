@@ -285,7 +285,9 @@ int main()
     CHECK(Code(ecs->Unset(500, hits)) == Error::Denied);
     g_answer = WXL_ECS_OK;
     ecs->Log(WXL_ECS_LOG_WARNING, "a line");
-    CHECK(g_logged == "1:a line" && std::strcmp(ecs->LastError(), "the last error") == 0 && g_opens == 1);
+    CHECK(g_logged == (Log::kVerbose ? "1:a line" : "")); // a build with the errors alone does not have it
+    ecs->Log(WXL_ECS_LOG_ERROR, "an error");
+    CHECK(g_logged == "2:an error" && std::strcmp(ecs->LastError(), "the last error") == 0 && g_opens == 1);
 
     std::printf("%d failure(s)\n", g_failures);
     return g_failures == 0 ? 0 : 1;

@@ -12,13 +12,16 @@ if(NOT TARGET WarcraftXL::sdk)
     add_library(WarcraftXL::sdk INTERFACE IMPORTED)
     wxl_compile_options(_wxl_options)
     wxl_link_options(_wxl_link)
+    wxl_log_definitions(_wxl_log)
     set_target_properties(WarcraftXL::sdk PROPERTIES
         INTERFACE_INCLUDE_DIRECTORIES "${_wxl_prefix}/include"
         INTERFACE_COMPILE_FEATURES cxx_std_20
         INTERFACE_COMPILE_OPTIONS "${_wxl_options}"
+        INTERFACE_COMPILE_DEFINITIONS "${_wxl_log}"
         INTERFACE_LINK_OPTIONS "${_wxl_link}")
     unset(_wxl_options)
     unset(_wxl_link)
+    unset(_wxl_log)
 
     # The client's addresses and the bindings on them are the 32-bit client's.
     wxl_target_arch(_wxl_arch)

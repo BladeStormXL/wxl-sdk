@@ -6,6 +6,7 @@
 #pragma once
 
 #include "wxl/CoreServices.hpp"
+#include "wxl/Log.hpp"
 #include "wxl/Result.hpp"
 
 #include <cstddef>
@@ -368,10 +369,11 @@ namespace wxl
             return t ? detail::EcsStatus(t->Unset(t, entity, component.Id())) : Status();
         }
 
-        /// One line through the table, under the name it was opened with. Any thread, once the table is open.
+        /// One line through the table, under the name it was opened with. Any thread, once the table is open. An error
+        /// alone in a build without Log::kVerbose.
         void Log(int32_t level, const char* text) const
         {
-            if (m_table) m_table->Log(m_table, level, text);
+            if (m_table && (::wxl::Log::kVerbose || level >= WXL_ECS_LOG_ERROR)) m_table->Log(m_table, level, text);
         }
 
         /// Why the table refused the last call; "" without a table.

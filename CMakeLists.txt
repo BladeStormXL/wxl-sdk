@@ -33,6 +33,8 @@ wxl_compile_options(WXL_COMPILE_OPTIONS)
 target_compile_options(wxl_sdk INTERFACE ${WXL_COMPILE_OPTIONS})
 wxl_link_options(WXL_LINK_OPTIONS)
 target_link_options(wxl_sdk INTERFACE ${WXL_LINK_OPTIONS})
+wxl_log_definitions(WXL_LOG_DEFINITIONS)
+target_compile_definitions(wxl_sdk INTERFACE ${WXL_LOG_DEFINITIONS})
 add_library(WarcraftXL::sdk ALIAS wxl_sdk)
 
 # The client's addresses and the bindings on them are the 32-bit client's: an x64 build has neither target.

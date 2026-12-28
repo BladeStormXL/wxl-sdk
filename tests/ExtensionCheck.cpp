@@ -189,15 +189,15 @@ int main()
     fake::g_walking = 0;
 
     // Log: std::format syntax, under the extension's name; long lines are cut, not allocated.
-    Log::Info("x={} {:04X} {:.1f} {}", 42, 0xBEEFu, 0.25, "ok");
+    Log::Error("x={} {:04X} {:.1f} {}", 42, 0xBEEFu, 0.25, "ok");
     CHECK(fake::Logged("check: x=42 BEEF 0.2 ok") || fake::Logged("check: x=42 BEEF 0.3 ok"));
-    Log::Info("{}", std::string(3000, 'a'));
+    Log::Error("{}", std::string(3000, 'a'));
     CHECK(fake::g_log.back().size() == std::strlen("check: ") + Log::kLineSize - 1);
     detail::g_link.level = WXL_LOG_WARN;
     const size_t lines = fake::g_log.size();
     Log::Info("below the threshold");
     Log::Warn("at it");
-    CHECK(fake::g_log.size() == lines + 1 && fake::Logged("check: at it"));
+    CHECK(fake::g_log.size() == lines + (Log::kVerbose ? 1 : 0) && fake::Logged("check: at it") == Log::kVerbose);
     detail::g_link.level = WXL_LOG_INFO;
 
     // On: priority order, Once, TryOn, a handler without arguments, Stop.

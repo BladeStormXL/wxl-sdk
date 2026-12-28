@@ -137,10 +137,10 @@ int main()
 
     api.Log = &KeepLine;
     const char* name = "hot";
-    CHECK(AllocationsPerRun("Log::Info format", [&] { wxl::Log::Info("{} {:08X} {:.2f} {}", 42, 0xBEEFu, 0.5, name); }) == 0);
+    CHECK(AllocationsPerRun("Log::Error format", [&] { wxl::Log::Error("{} {:08X} {:.2f} {}", 42, 0xBEEFu, 0.5, name); }) == 0);
     CHECK(g_lines == kWarmUp + kCalls && std::strcmp(g_lastLine, "hot-path-check: 42 0000BEEF 0.50 hot") == 0);
-    wxl::detail::g_link.level = WXL_LOG_ERROR;
-    CHECK(AllocationsPerRun("Log::Info below the threshold", [&] { wxl::Log::Info("{}", 42); }) == 0);
+    wxl::detail::g_link.level = WXL_LOG_ERROR + 1;
+    CHECK(AllocationsPerRun("Log::Error below the threshold", [&] { wxl::Log::Error("{}", 42); }) == 0);
     CHECK(g_lines == kWarmUp + kCalls);
     wxl::detail::g_link.level = WXL_LOG_INFO;
     api.Log = &fake::Log;

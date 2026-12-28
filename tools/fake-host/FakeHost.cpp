@@ -8,6 +8,7 @@
 #include "FakeScript.hpp"
 
 #include "wxl/Events.hpp"
+#include "wxl/Log.hpp"
 #include "wxl/abi/Plugin.h"
 #include "wxl/abi/Settings.h"
 #include "wxl/abi/Storage.h"
@@ -287,6 +288,8 @@ int main(int argc, char** argv)
                     "  &name a script function of the client's own code and &Addon/name one of an addon; each logs what\n"
                     "  it is called with under \"script\", and one named raise raises a script error. A glue or game\n"
                     "  load ends every widget and every kept function.\n"
+                    "  --expect-log: the line must be logged; one of the extension's own (\"<name>: ...\") is not checked in a\n"
+                    "  build that logs errors alone (WXL_LOG_VERBOSE).\n"
                     "  --files: the folder wxl.files reads from, \"DBFilesClient\\Map.dbc\" being the file\n"
                     "  <folder>/dbfilesclient/map.dbc (lowercase); each read is logged under \"files\".\n");
         return 2;
@@ -364,6 +367,7 @@ int main(int argc, char** argv)
     fake::files::PublishFiles();
     const size_t ours = fake::g_services.size();
 
+    const std::string name = info->name ? info->name : "?";
     const WXL_Api api    = fake::MakeApi();
     const int     loaded = entry(&api);
     CHECK(loaded != 0);
@@ -426,11 +430,17 @@ int main(int argc, char** argv)
         ++g_failures;
     }
     for (const std::string& line : expected)
-        if (!fake::Logged(line))
+    {
+        if (fake::Logged(line)) continue;
+        // This host is built as the extension is: with the errors alone, what is missing may be a line they do not have.
+        if (!wxl::Log::kVerbose && line.starts_with(name + ": "))
         {
-            std::printf("FAIL not logged: %s\n", line.c_str());
-            ++g_failures;
+            std::printf("not checked, this build logs errors alone: %s\n", line.c_str());
+            continue;
         }
+        std::printf("FAIL not logged: %s\n", line.c_str());
+        ++g_failures;
+    }
 
     std::printf("%d failure(s)\n", g_failures);
     // Without this process's static destructors: the fake core outlives anything the extension left.
