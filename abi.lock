@@ -5,6 +5,18 @@ enum DamageKind::Periodic 2
 enum DamageKind::Shield 4
 enum DamageKind::Spell 1
 enum DamageKind::Split 3
+define WXL_AMOUNTS_API_NAME "wxl.amounts"
+define WXL_AMOUNTS_API_VERSION 1
+define WXL_AMOUNTS_EVERY 31u
+define WXL_AMOUNTS_SEPARATOR 7u
+define WXL_AMOUNT_ARMOR 9u
+define WXL_AMOUNT_ATTACK_POWER 7u
+define WXL_AMOUNT_HEALTH 12u
+define WXL_AMOUNT_MANA 13u
+define WXL_AMOUNT_RATING 6u
+define WXL_AMOUNT_RESISTANCE 11u
+define WXL_AMOUNT_SPELL_POWER 8u
+define WXL_AMOUNT_STAT 5u
 define WXL_ANIMATE_ALPHA 1u
 define WXL_ANIMATE_ANGLES 7u
 define WXL_ANIMATE_COLOUR 8u
@@ -422,6 +434,21 @@ event 28 OnUnitDamage UnitDamageArgs
 event 29 OnUnitDeath UnitDeathArgs
 event 30 OnUnitNameChanged UnitNameArgs
 event 31 OnChatMessage ChatMessageArgs
+struct WXL_AmountFactors size=28 align=4
+  0 | uint32_t structSize
+  4 | uint32_t flags
+  8 | const double * factors
+  12 | uint32_t count
+  16 | uint32_t reserved
+  20 | const char * thousands
+  24 | const char * decimal
+struct WXL_AmountsApi size=24 align=4
+  0 | uint32_t structSize
+  4 | uint32_t apiVersion
+  8 | uint32_t (*)(void) __attribute__((cdecl)) Served
+  12 | int (*)(const WXL_AmountFactors *) __attribute__((cdecl)) SetFactors
+  16 | int (*)(int (*)(void *, uint32_t, const char *, int32_t, char *, uint32_t) __attribute__((cdecl)), void *) __attribute__((cdecl)) SetEnchantmentText
+  20 | int (*)(int (*)(void *, WXL_EffectPoints *) __attribute__((cdecl)), void *) __attribute__((cdecl)) SetEffectPoints
 struct WXL_Api size=64 align=4
   0 | uint32_t structSize
   4 | uint32_t apiVersion
@@ -2939,6 +2966,18 @@ struct WXL_DrawingText size=24 align=4
   12 | int32_t fadeStart
   16 | int32_t fadeLength
   20 | uint32_t flags
+struct WXL_EffectPoints size=48 align=8
+  0 | uint32_t structSize
+  4 | uint32_t spell
+  8 | uint32_t stage
+  12 | uint32_t effect
+  16 | uint32_t effects
+  20 | uint32_t stacks
+  24 | uint32_t pet
+  28 | uint32_t slot
+  32 | uint64_t unit
+  40 | float lowest
+  44 | float highest
 struct WXL_FdidApi size=20 align=4
   0 | uint32_t structSize
   4 | uint32_t apiVersion
