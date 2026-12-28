@@ -466,7 +466,8 @@ typedef struct WXL_ScriptApi
     ///
     /// IT IS TOLD, NOTHING MORE: it takes no press, changes none and makes none. The frame was chosen before, for every extension, and
     /// hiding it there does not give the press to the one below: nobody gets it. Not told: Click of a script, a key bound to a button,
-    /// what a loading screen or the console takes.
+    /// what a loading screen or the console takes, the Ctrl or Alt press that moves a frame. The release that ends the drag of a window
+    /// by its title is told with frame 0.
     ///
     /// Several extensions, in the order they asked, as the client's own code, in combat too. So do not do there for the script of an
     /// addon what the client refuses that addon: signal an event, whose scripts run with their own security. WXL_E_INVALID_ARGUMENT for a

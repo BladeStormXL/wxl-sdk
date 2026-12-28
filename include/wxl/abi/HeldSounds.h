@@ -75,7 +75,8 @@ typedef struct WXL_HeldSoundsApi
     /// A loop whose channel is off is kept, silent and still, and goes on from there with the setting; it may be started so, and holds a
     /// place meanwhile. A sound that plays once is refused while its channel is off; turned off later, it goes on unheard to its end.
     /// When more sounds play than can be mixed, the loops go first and those that play once last, after the sounds of the game: one that
-    /// finds no place is soon over. During a film loops stand still and nothing starts.
+    /// finds no place is soon over. During a film loops stand still and nothing starts. During a cinematic of the game the music channel
+    /// counts as off: a loop on it stands still, a music that plays once is refused.
     ///
     /// As long as a sound of WXL_SOUND_CHANNEL_MUSIC is held, silent or not, the zone has no music. StopMusic of a script does not stop
     /// it. The music of the login screens is another: StopGlueMusic stops it.
