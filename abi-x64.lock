@@ -110,11 +110,16 @@ define WXL_DB2_ANIM_KIT_BONE_SET_API_VERSION 1
 define WXL_DB2_ANIM_KIT_CONFIG_BONE_SET_API_VERSION 1
 define WXL_DB2_ANIM_KIT_PRIORITY_API_VERSION 1
 define WXL_DB2_ANIM_KIT_SEGMENT_API_VERSION 1
+define WXL_DB2_ANIM_REPLACEMENT_API_VERSION 1
+define WXL_DB2_ANIM_REPLACEMENT_SET_API_VERSION 1
 define WXL_DB2_API_NAME "wxl.db2"
 define WXL_DB2_API_VERSION 1
 define WXL_DB2_AREA_TABLE_API_VERSION 1
 define WXL_DB2_BONE_WIND_MODIFIERS_API_VERSION 1
 define WXL_DB2_BONE_WIND_MODIFIER_MODEL_API_VERSION 1
+define WXL_DB2_CAMERA_EFFECT_API_VERSION 1
+define WXL_DB2_CAMERA_EFFECT_ENTRY_API_VERSION 1
+define WXL_DB2_CAMERA_MODE_API_VERSION 1
 define WXL_DB2_CHARACTER_LOADOUT_API_VERSION 1
 define WXL_DB2_CHARACTER_LOADOUT_ITEM_API_VERSION 1
 define WXL_DB2_CHAR_BASE_INFO_API_VERSION 1
@@ -149,6 +154,8 @@ define WXL_DB2_CREATURE_DISPLAY_INFO_API_VERSION 1
 define WXL_DB2_CREATURE_DISPLAY_INFO_GEOSET_DATA_API_VERSION 1
 define WXL_DB2_CREATURE_DISPLAY_INFO_OPTION_API_VERSION 1
 define WXL_DB2_CREATURE_MODEL_DATA_API_VERSION 1
+define WXL_DB2_CURVE_API_VERSION 1
+define WXL_DB2_CURVE_POINT_API_VERSION 1
 define WXL_DB2_EMOTES_API_VERSION 1
 define WXL_DB2_GLOBAL_COLOR_API_VERSION 1
 define WXL_DB2_HELMET_GEOSET_DATA_API_VERSION 1
@@ -174,6 +181,10 @@ define WXL_DB2_PARTICLE_COLOR_API_VERSION 1
 define WXL_DB2_POSITIONER_API_VERSION 1
 define WXL_DB2_POSITIONER_STATE_API_VERSION 1
 define WXL_DB2_POSITIONER_STATE_ENTRY_API_VERSION 1
+define WXL_DB2_SCENE_SCRIPT_API_VERSION 1
+define WXL_DB2_SCENE_SCRIPT_PACKAGE_API_VERSION 1
+define WXL_DB2_SCENE_SCRIPT_PACKAGE_MEMBER_API_VERSION 1
+define WXL_DB2_SCENE_SCRIPT_TEXT_API_VERSION 1
 define WXL_DB2_SKILL_LINE_X_TRAIT_TREE_API_VERSION 1
 define WXL_DB2_SOUND_EMITTERS_API_VERSION 1
 define WXL_DB2_SOUND_EMITTER_PILL_POINTS_API_VERSION 1
@@ -199,9 +210,14 @@ define WXL_DB2_TABLE_ANIM_KIT_BONE_SET 104
 define WXL_DB2_TABLE_ANIM_KIT_CONFIG_BONE_SET 103
 define WXL_DB2_TABLE_ANIM_KIT_PRIORITY 105
 define WXL_DB2_TABLE_ANIM_KIT_SEGMENT 43
+define WXL_DB2_TABLE_ANIM_REPLACEMENT 132
+define WXL_DB2_TABLE_ANIM_REPLACEMENT_SET 131
 define WXL_DB2_TABLE_AREA_TABLE 111
 define WXL_DB2_TABLE_BONE_WIND_MODIFIERS 112
 define WXL_DB2_TABLE_BONE_WIND_MODIFIER_MODEL 113
+define WXL_DB2_TABLE_CAMERA_EFFECT 138
+define WXL_DB2_TABLE_CAMERA_EFFECT_ENTRY 139
+define WXL_DB2_TABLE_CAMERA_MODE 137
 define WXL_DB2_TABLE_CHARACTER_LOADOUT 99
 define WXL_DB2_TABLE_CHARACTER_LOADOUT_ITEM 100
 define WXL_DB2_TABLE_CHAR_BASE_INFO 25
@@ -236,6 +252,8 @@ define WXL_DB2_TABLE_CREATURE_DISPLAY_INFO 15
 define WXL_DB2_TABLE_CREATURE_DISPLAY_INFO_GEOSET_DATA 17
 define WXL_DB2_TABLE_CREATURE_DISPLAY_INFO_OPTION 21
 define WXL_DB2_TABLE_CREATURE_MODEL_DATA 16
+define WXL_DB2_TABLE_CURVE 140
+define WXL_DB2_TABLE_CURVE_POINT 141
 define WXL_DB2_TABLE_EMOTES 122
 define WXL_DB2_TABLE_GLOBAL_COLOR 130
 define WXL_DB2_TABLE_HELMET_GEOSET_DATA 121
@@ -261,6 +279,10 @@ define WXL_DB2_TABLE_PARTICLE_COLOR 26
 define WXL_DB2_TABLE_POSITIONER 45
 define WXL_DB2_TABLE_POSITIONER_STATE 46
 define WXL_DB2_TABLE_POSITIONER_STATE_ENTRY 47
+define WXL_DB2_TABLE_SCENE_SCRIPT 135
+define WXL_DB2_TABLE_SCENE_SCRIPT_PACKAGE 133
+define WXL_DB2_TABLE_SCENE_SCRIPT_PACKAGE_MEMBER 134
+define WXL_DB2_TABLE_SCENE_SCRIPT_TEXT 136
 define WXL_DB2_TABLE_SKILL_LINE_X_TRAIT_TREE 92
 define WXL_DB2_TABLE_SOUND_EMITTERS 123
 define WXL_DB2_TABLE_SOUND_EMITTER_PILL_POINTS 124
@@ -1074,6 +1096,35 @@ struct WXL_Db2AnimKitSegmentRow size=64 align=4
   52 | float speed
   56 | uint32_t loopToSegmentIndex
   60 | uint32_t blendInTimeMs
+struct WXL_Db2AnimReplacementApi size=64 align=8
+  0 | uint32_t structSize
+  4 | uint32_t apiVersion
+  8 | int (*)(void) __attribute__((cdecl)) Status
+  16 | uint32_t (*)(void) __attribute__((cdecl)) Count
+  24 | int (*)(uint32_t, WXL_Db2AnimReplacementRow *) __attribute__((cdecl)) At
+  32 | int (*)(uint32_t, WXL_Db2AnimReplacementRow *) __attribute__((cdecl)) Find
+  40 | void (*)(void) __attribute__((cdecl)) Prefetch
+  48 | uint32_t (*)(uint32_t) __attribute__((cdecl)) ChildCount
+  56 | int (*)(uint32_t, uint32_t, WXL_Db2AnimReplacementRow *) __attribute__((cdecl)) ChildAt
+struct WXL_Db2AnimReplacementRow size=24 align=4
+  0 | uint32_t structSize
+  4 | uint32_t id
+  8 | uint32_t parentAnimReplacementSetId
+  12 | uint32_t srcAnimId
+  16 | uint32_t dstAnimId
+  20 | uint32_t conditionalFlags
+struct WXL_Db2AnimReplacementSetApi size=48 align=8
+  0 | uint32_t structSize
+  4 | uint32_t apiVersion
+  8 | int (*)(void) __attribute__((cdecl)) Status
+  16 | uint32_t (*)(void) __attribute__((cdecl)) Count
+  24 | int (*)(uint32_t, WXL_Db2AnimReplacementSetRow *) __attribute__((cdecl)) At
+  32 | int (*)(uint32_t, WXL_Db2AnimReplacementSetRow *) __attribute__((cdecl)) Find
+  40 | void (*)(void) __attribute__((cdecl)) Prefetch
+struct WXL_Db2AnimReplacementSetRow size=12 align=4
+  0 | uint32_t structSize
+  4 | uint32_t id
+  8 | uint32_t execOrder
 struct WXL_Db2AnimationDataApi size=48 align=8
   0 | uint32_t structSize
   4 | uint32_t apiVersion
@@ -1145,6 +1196,69 @@ struct WXL_Db2BoneWindModifiersRow size=24 align=4
   4 | uint32_t id
   8 | float[3] multiplier
   20 | float phaseMultiplier
+struct WXL_Db2CameraEffectApi size=48 align=8
+  0 | uint32_t structSize
+  4 | uint32_t apiVersion
+  8 | int (*)(void) __attribute__((cdecl)) Status
+  16 | uint32_t (*)(void) __attribute__((cdecl)) Count
+  24 | int (*)(uint32_t, WXL_Db2CameraEffectRow *) __attribute__((cdecl)) At
+  32 | int (*)(uint32_t, WXL_Db2CameraEffectRow *) __attribute__((cdecl)) Find
+  40 | void (*)(void) __attribute__((cdecl)) Prefetch
+struct WXL_Db2CameraEffectEntryApi size=64 align=8
+  0 | uint32_t structSize
+  4 | uint32_t apiVersion
+  8 | int (*)(void) __attribute__((cdecl)) Status
+  16 | uint32_t (*)(void) __attribute__((cdecl)) Count
+  24 | int (*)(uint32_t, WXL_Db2CameraEffectEntryRow *) __attribute__((cdecl)) At
+  32 | int (*)(uint32_t, WXL_Db2CameraEffectEntryRow *) __attribute__((cdecl)) Find
+  40 | void (*)(void) __attribute__((cdecl)) Prefetch
+  48 | uint32_t (*)(uint32_t) __attribute__((cdecl)) ChildCount
+  56 | int (*)(uint32_t, uint32_t, WXL_Db2CameraEffectEntryRow *) __attribute__((cdecl)) ChildAt
+struct WXL_Db2CameraEffectEntryRow size=72 align=4
+  0 | uint32_t structSize
+  4 | uint32_t id
+  8 | uint32_t cameraEffectId
+  12 | uint32_t orderIndex
+  16 | uint32_t amplitudeCurveId
+  20 | float duration
+  24 | float delay
+  28 | float phase
+  32 | float amplitude
+  36 | float amplitudeB
+  40 | float frequency
+  44 | float radiusMin
+  48 | float radiusMax
+  52 | uint32_t flags
+  56 | uint32_t effectType
+  60 | uint32_t directionType
+  64 | uint32_t movementType
+  68 | uint32_t attenuationType
+struct WXL_Db2CameraEffectRow size=12 align=4
+  0 | uint32_t structSize
+  4 | uint32_t id
+  8 | uint32_t flags
+struct WXL_Db2CameraModeApi size=48 align=8
+  0 | uint32_t structSize
+  4 | uint32_t apiVersion
+  8 | int (*)(void) __attribute__((cdecl)) Status
+  16 | uint32_t (*)(void) __attribute__((cdecl)) Count
+  24 | int (*)(uint32_t, WXL_Db2CameraModeRow *) __attribute__((cdecl)) At
+  32 | int (*)(uint32_t, WXL_Db2CameraModeRow *) __attribute__((cdecl)) Find
+  40 | void (*)(void) __attribute__((cdecl)) Prefetch
+struct WXL_Db2CameraModeRow size=68 align=4
+  0 | uint32_t structSize
+  4 | uint32_t id
+  8 | float[3] positionOffset
+  20 | float[3] targetOffset
+  32 | uint32_t type
+  36 | uint32_t flags
+  40 | float positionSmoothing
+  44 | float rotationSmoothing
+  48 | float fieldOfView
+  52 | uint32_t lockedPositionOffsetBase
+  56 | uint32_t lockedPositionOffsetDirection
+  60 | uint32_t lockedTargetOffsetBase
+  64 | uint32_t lockedTargetOffsetDirection
 struct WXL_Db2CharBaseInfoApi size=48 align=8
   0 | uint32_t structSize
   4 | uint32_t apiVersion
@@ -1739,6 +1853,33 @@ struct WXL_Db2CreatureModelDataRow size=20 align=4
   8 | uint32_t fileDataId
   12 | uint32_t creatureGeosetDataId
   16 | float modelScale
+struct WXL_Db2CurveApi size=48 align=8
+  0 | uint32_t structSize
+  4 | uint32_t apiVersion
+  8 | int (*)(void) __attribute__((cdecl)) Status
+  16 | uint32_t (*)(void) __attribute__((cdecl)) Count
+  24 | int (*)(uint32_t, WXL_Db2CurveRow *) __attribute__((cdecl)) At
+  32 | int (*)(uint32_t, WXL_Db2CurveRow *) __attribute__((cdecl)) Find
+  40 | void (*)(void) __attribute__((cdecl)) Prefetch
+struct WXL_Db2CurvePointApi size=48 align=8
+  0 | uint32_t structSize
+  4 | uint32_t apiVersion
+  8 | int (*)(void) __attribute__((cdecl)) Status
+  16 | uint32_t (*)(void) __attribute__((cdecl)) Count
+  24 | int (*)(uint32_t, WXL_Db2CurvePointRow *) __attribute__((cdecl)) At
+  32 | int (*)(uint32_t, WXL_Db2CurvePointRow *) __attribute__((cdecl)) Find
+  40 | void (*)(void) __attribute__((cdecl)) Prefetch
+struct WXL_Db2CurvePointRow size=24 align=4
+  0 | uint32_t structSize
+  4 | uint32_t id
+  8 | float[2] pos
+  16 | uint32_t curveId
+  20 | uint32_t orderIndex
+struct WXL_Db2CurveRow size=16 align=4
+  0 | uint32_t structSize
+  4 | uint32_t id
+  8 | uint32_t type
+  12 | uint32_t flags
 struct WXL_Db2EmotesApi size=48 align=8
   0 | uint32_t structSize
   4 | uint32_t apiVersion
@@ -2174,6 +2315,61 @@ struct WXL_Db2PositionerStateRow size=36 align=4
   24 | uint32_t scaleEntryId
   28 | uint32_t flags
   32 | float endLife
+struct WXL_Db2SceneScriptApi size=48 align=8
+  0 | uint32_t structSize
+  4 | uint32_t apiVersion
+  8 | int (*)(void) __attribute__((cdecl)) Status
+  16 | uint32_t (*)(void) __attribute__((cdecl)) Count
+  24 | int (*)(uint32_t, WXL_Db2SceneScriptRow *) __attribute__((cdecl)) At
+  32 | int (*)(uint32_t, WXL_Db2SceneScriptRow *) __attribute__((cdecl)) Find
+  40 | void (*)(void) __attribute__((cdecl)) Prefetch
+struct WXL_Db2SceneScriptPackageApi size=48 align=8
+  0 | uint32_t structSize
+  4 | uint32_t apiVersion
+  8 | int (*)(void) __attribute__((cdecl)) Status
+  16 | uint32_t (*)(void) __attribute__((cdecl)) Count
+  24 | int (*)(uint32_t, WXL_Db2SceneScriptPackageRow *) __attribute__((cdecl)) At
+  32 | int (*)(uint32_t, WXL_Db2SceneScriptPackageRow *) __attribute__((cdecl)) Find
+  40 | void (*)(void) __attribute__((cdecl)) Prefetch
+struct WXL_Db2SceneScriptPackageMemberApi size=64 align=8
+  0 | uint32_t structSize
+  4 | uint32_t apiVersion
+  8 | int (*)(void) __attribute__((cdecl)) Status
+  16 | uint32_t (*)(void) __attribute__((cdecl)) Count
+  24 | int (*)(uint32_t, WXL_Db2SceneScriptPackageMemberRow *) __attribute__((cdecl)) At
+  32 | int (*)(uint32_t, WXL_Db2SceneScriptPackageMemberRow *) __attribute__((cdecl)) Find
+  40 | void (*)(void) __attribute__((cdecl)) Prefetch
+  48 | uint32_t (*)(uint32_t) __attribute__((cdecl)) ChildCount
+  56 | int (*)(uint32_t, uint32_t, WXL_Db2SceneScriptPackageMemberRow *) __attribute__((cdecl)) ChildAt
+struct WXL_Db2SceneScriptPackageMemberRow size=24 align=4
+  0 | uint32_t structSize
+  4 | uint32_t id
+  8 | uint32_t sceneScriptPackageId
+  12 | uint32_t sceneScriptId
+  16 | uint32_t childSceneScriptPackageId
+  20 | uint32_t orderIndex
+struct WXL_Db2SceneScriptPackageRow size=16 align=8
+  0 | uint32_t structSize
+  4 | uint32_t id
+  8 | const char * name
+struct WXL_Db2SceneScriptRow size=16 align=4
+  0 | uint32_t structSize
+  4 | uint32_t id
+  8 | uint32_t firstSceneScriptId
+  12 | uint32_t nextSceneScriptId
+struct WXL_Db2SceneScriptTextApi size=48 align=8
+  0 | uint32_t structSize
+  4 | uint32_t apiVersion
+  8 | int (*)(void) __attribute__((cdecl)) Status
+  16 | uint32_t (*)(void) __attribute__((cdecl)) Count
+  24 | int (*)(uint32_t, WXL_Db2SceneScriptTextRow *) __attribute__((cdecl)) At
+  32 | int (*)(uint32_t, WXL_Db2SceneScriptTextRow *) __attribute__((cdecl)) Find
+  40 | void (*)(void) __attribute__((cdecl)) Prefetch
+struct WXL_Db2SceneScriptTextRow size=24 align=8
+  0 | uint32_t structSize
+  4 | uint32_t id
+  8 | const char * name
+  16 | const char * script
 struct WXL_Db2SkillLineXTraitTreeApi size=80 align=8
   0 | uint32_t structSize
   4 | uint32_t apiVersion
