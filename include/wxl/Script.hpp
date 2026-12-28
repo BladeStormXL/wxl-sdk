@@ -177,7 +177,7 @@ namespace wxl
             return Model([&] { return m_api->ModelDisplay(m_id, display); });
         }
         /// The clothes and the face of the models of `outfit.display` in this frame, now and later, in place of those it had. They are
-        /// never those of a unit's model, and come off when the extension ends.
+        /// never those of a unit's model. They come off when the extension ends, and the frame that showed them by ShowDisplay is emptied.
         Result<void> Dress(const ModelOutfit& outfit) const
         {
             return Model([&] { return m_api->ModelOutfit(m_id, &outfit); });

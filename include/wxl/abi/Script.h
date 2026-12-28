@@ -369,7 +369,8 @@ typedef struct WXL_ScriptApi
     /// SetCreature and ClearModel of a script take its place as it takes that of theirs. The camera is that of the whole body
     /// once the model is loaded, as after those: set yours after that.
     ///
-    /// It is what the frame shows, not a thing beside it: it stays when the extension ends, as after SetCreature.
+    /// It is what the frame shows, not a thing beside it: it stays when the extension ends, as after SetCreature, but for a body whose
+    /// outfit goes then: see ModelOutfit.
     int(__cdecl* ModelDisplay)(WXL_Widget frame, uint32_t display);
 
     /// The clothes and the face of the models this frame shows of `outfit->display`, by ModelDisplay or by SetCreature: worn at once when
@@ -379,7 +380,10 @@ typedef struct WXL_ScriptApi
     ///
     /// One for a frame: a new one, of any extension, takes the place of the last, whose end then changes nothing. The struct is copied.
     /// Null takes it off, whoever gave it: a model that wore it is made again, bare or in its own clothes, with its camera as at first.
-    /// When the extension that gave it ends it goes the same way, at the next frame.
+    /// When the extension that gave it ends, by a fault or not, it goes the same way, at the next frame. If the frame shows
+    /// `outfit->display` by ModelDisplay, of any extension, it is emptied then, and no bare body stays; it is left as it is when another
+    /// extension gave that display after the outfit. A model that a script of the client has put there since (SetUnit, SetCreature)
+    /// cannot be told from it, and goes too.
     ///
     /// An item display no file has is left out. A class or a number of the look above 255 counts as 0, and one of the look the
     /// race does not have becomes another it has. Denied for a display, a race or a sex that is unknown; WXL_E_INVALID_ARGUMENT for a
