@@ -56,6 +56,9 @@ extern "C" {
 /// They run as the client's own code, whoever asks: do nothing in them that a script may not have. They must return, and let no
 /// script error out: one that leaves State, Loadable or Metadata ends there and counts as no answer; one that leaves Load is told in the
 /// log of the client, the addon counts as not loaded, and what the extension had begun stays as it was.
+///
+/// Nor may an answer ask for itself. A script run from State, Loadable or Metadata that has the client ask the same of the same addon
+/// again finds no answer there: the addon is unknown, or cannot be loaded, or has no such line.
 typedef struct WXL_AddonAnswers
 {
     uint32_t structSize; // set by the caller: sizeof(WXL_AddonAnswers)
@@ -78,7 +81,8 @@ typedef struct WXL_AddonAnswers
     /// LoadFiles OF wxl.interface IS TAKEN HERE even when an addon of the player asks, as the client does for its own addons. Directly in
     /// this function and as long as it runs: not inside FunctionCallOwn or a Signal, not in a script function, one that the files call
     /// included, nor in another function the client calls meanwhile. There the rules of LoadFiles hold as everywhere. The functions
-    /// handed to Read or List of wxl.files from here are part of it.
+    /// handed to Read or List of wxl.files from here are part of it. So are the redirects and the providers of wxl.storage that the
+    /// client asks for a file meanwhile, those of other extensions too.
     int(__cdecl* Load)(void* user, const char* name);
 
     /// The text of a line of its table of contents, `key` being "Title", "Notes", "Version", "X-...", in any case; null without one. It is

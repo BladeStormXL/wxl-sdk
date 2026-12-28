@@ -133,7 +133,7 @@ namespace wxl
 
         Result<void> Place(const WXL_StagePlace& place) const { return Ask([&] { return m_api->Place(m_id, &place); }); }
         Result<void> Animate(const WXL_StageAnimation& what) const { return Ask([&] { return m_api->Animate(m_id, &what); }); }
-        /// With all that stands on it. `letEnd`: once its particles are gone, and its places are given back 30 seconds later.
+        /// With all that stands on it. `letEnd`: once its particles are gone, and its places are given back then.
         Result<void> Remove(bool letEnd = false) const
         {
             return Ask([&] { return m_api->Remove(m_id, letEnd ? WXL_STAGE_LET_END : 0); });

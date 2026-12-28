@@ -168,9 +168,10 @@ typedef struct WXL_StagesApi
 
     /// Takes a model off with all that stands on it. Their numbers are no longer good and nothing more is told of them. With
     /// WXL_STAGE_LET_END they stay to be seen, 30 seconds at most, until their particles and ribbons are gone; at once all the same where
-    /// they are not seen. THEY KEEP THEIR PLACES in the share of the extension for the whole of the 30 seconds, or until the frame is
-    /// hidden, since the client does not tell that they are gone: use it for what has particles in the air, and 0 for the rest. Denied:
-    /// an unknown flag.
+    /// they are not seen. THEY KEEP THEIR PLACES in the share of the extension until they are gone. The extension does not hear of that:
+    /// the numbers are dead for it. A client that does not tell it either has them keep their places for the whole of the 30 seconds,
+    /// or until the frame is hidden, those that were not ready too: use the flag for what has particles in the air, and 0 for the rest.
+    /// Denied: an unknown flag.
     int(__cdecl* Remove)(WXL_StageModel model, uint32_t flags);
 
     /// Calls `fn` with what becomes of the models of the caller: each is told ready or never once, and each end of an animation, with the
