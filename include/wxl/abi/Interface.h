@@ -105,6 +105,7 @@ typedef struct WXL_InterfaceApi
     /// WXL_OK: the files were gone through, and `failed`, which may be null, says how many did not load: a file that is not there, an
     /// XML that cannot be parsed, a script that does not compile or stops on an error. Those after it load all the same. A script
     /// error goes to the error handler of the interface. A file that an XML names is not counted, only told in the client's log.
+    /// The core's log names those that could not be read, and the client's, Logs\Extensions.log, each one with its reason.
     /// WXL_E_INVALID_ARGUMENT: a null name, a null list with a `count`, or more than WXL_INTERFACE_MAX_FILES.
     /// WXL_E_DENIED: nothing was loaded and `failed` is not written; the client cannot do it here and now. Where it can is the
     /// client's to say, so go by the answer: one that loads none in the game answers this for each load there. Otherwise:
@@ -118,7 +119,8 @@ typedef struct WXL_InterfaceApi
     ///
     /// NEVER LOAD IN A NOTICE WHAT A SCRIPT ASKED FOR. An addon's code is refused by its taint, which is set aside in a notice, in what
     /// Signal raises and in what FunctionCallOwn runs. The core refuses a load inside a Signal or a FunctionCallOwn that an addon's
-    /// code led to; inside a notice of the client that such code led to (a tooltip it shows, a setting it changes) nothing does.
+    /// code led to; inside a notice of the client that such code led to (a tooltip it shows, a setting it changes) not every client
+    /// does.
     ///
     /// A script may ask for more files while it runs: loads nest. A load asked from the OnLoad of a frame makes the frames that
     /// inherit a template still being read at that moment without it. The handlers of OnLoad and the scripts of AddScript do not run for
