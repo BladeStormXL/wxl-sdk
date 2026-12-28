@@ -27,7 +27,8 @@ namespace
     namespace fs = fake::script;
     using fake::ui::Value;
 
-    Error Code(const Result<void>& result) { return result ? Error{} : result.Code(); }
+    template <class T>
+    Error Code(const Result<T>& result) { return result ? Error{} : result.Code(); }
 
     int g_destroyed = 0;
     struct Counted
@@ -222,6 +223,25 @@ int main()
         asked = 0;
         CHECK(Code(Widget().ShowDisplay(49)) == Error::Denied && Code(Widget().Dress(outfit)) == Error::Denied &&
               Code(Widget().Undress()) == Error::Denied && !asked);
+
+        // What was given, of a table that has it.
+        static WXL_ModelGiven said = {};
+        table.ModelGiven           = [](WXL_Widget of, WXL_ModelGiven* given) -> int {
+            if (given->structSize != sizeof *given) return WXL_E_INVALID_ARGUMENT;
+            return asked = of, *given = said, answer;
+        };
+        answer = WXL_OK, said = { sizeof said, 49, 1, 50, 0 };
+        auto given = frame.Given();
+        CHECK(given && asked == 5 && given->display == 49 && given->displayOwn && given->outfit == 50 && !given->outfitOwn);
+        said  = { sizeof said, 0, 0, 51, 1 };
+        given = frame.Given();
+        CHECK(given && given->display == 0 && !given->displayOwn && given->outfit == 51 && given->outfitOwn);
+        answer = WXL_E_DENIED, asked = 0;
+        CHECK(Code(frame.Given()) == Error::Denied && asked == 5);
+        asked = 0;
+        CHECK(Code(Widget().Given()) == Error::Denied);
+        table.structSize = offsetof(WXL_ScriptApi, ModelGiven);
+        CHECK(Code(frame.Given()) == Error::Unsupported && Widget::CanDress() && !asked);
         table = fs::g_api;
     }
 

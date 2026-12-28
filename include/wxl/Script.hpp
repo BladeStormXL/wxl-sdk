@@ -78,6 +78,10 @@ namespace wxl
         {
             return api && api->structSize >= offsetof(WXL_ScriptApi, ModelOutfit) + sizeof api->ModelOutfit;
         }
+        inline bool ScriptGiven(const WXL_ScriptApi* api)
+        {
+            return api && api->structSize >= offsetof(WXL_ScriptApi, ModelGiven) + sizeof api->ModelGiven;
+        }
 
         inline WXL_ScriptValue ScriptNil()
         {
@@ -106,6 +110,15 @@ namespace wxl
             if (place < WXL_OUTFIT_ITEMS) items[place] = itemDisplay;
             return *this;
         }
+    };
+
+    /// What the extensions gave a model frame, by ShowDisplay and by Dress.
+    struct GivenModel
+    {
+        uint32_t display    = 0;     ///< 0 for none
+        bool     displayOwn = false; ///< given by this extension
+        uint32_t outfit     = 0;     ///< the display it is for; 0 for none
+        bool     outfitOwn  = false;
     };
 
     /// A widget of the interface: a frame, a texture, a font string, any object a script holds. A handle: copy it,
@@ -188,6 +201,16 @@ namespace wxl
         }
         /// Whether this client has the three above; the 32-bit one has not.
         static bool CanDress() { return detail::ScriptModels(detail::ScriptApi()); }
+        /// What this frame has by them, of any extension: ask before you change a frame that another may use. What a script of the client
+        /// put there since (SetUnit, SetCreature) is not seen. Error::Unsupported also on a core that has the three above alone.
+        Result<GivenModel> Given() const
+        {
+            if (!m_api) return Error::Denied; // an empty handle
+            if (!detail::ScriptGiven(m_api)) return Error::Unsupported;
+            WXL_ModelGiven given = { sizeof(WXL_ModelGiven), 0, 0, 0, 0 };
+            if (const int status = m_api->ModelGiven(m_id, &given); status != WXL_OK) return static_cast<Error>(status);
+            return GivenModel{ given.display, given.displayOwn != 0, given.outfit, given.outfitOwn != 0 };
+        }
 
         /// The parent; an empty widget when there is none, or none a script can see.
         Widget Parent() const { return m_api && m_id ? Widget(m_api, m_api->WidgetParent(m_id)) : Widget(); }

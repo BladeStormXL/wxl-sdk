@@ -4101,6 +4101,12 @@ struct WXL_ModelFileData size=40 align=4
   8 | uint32_t lodCount
   12 | uint32_t modelResourcesId
   16 | float[6] geoBox
+struct WXL_ModelGiven size=20 align=4
+  0 | uint32_t structSize
+  4 | uint32_t display
+  8 | uint32_t displayOwn
+  12 | uint32_t outfit
+  16 | uint32_t outfitOwn
 struct WXL_ModelOutfit size=84 align=4
   0 | uint32_t structSize
   4 | uint32_t display
@@ -4282,7 +4288,7 @@ struct WXL_SceneOcclusionApi size=72 align=8
   48 | void (*)(const float *, const float *, uint32_t) __attribute__((cdecl)) DebugBox
   56 | void (*)(uint32_t) __attribute__((cdecl)) GpuTimerBegin
   64 | void (*)(uint32_t) __attribute__((cdecl)) GpuTimerEnd
-struct WXL_ScriptApi size=352 align=8
+struct WXL_ScriptApi size=360 align=8
   0 | uint32_t structSize
   4 | uint32_t apiVersion
   8 | int (*)(const char *, WXL_ScriptFn) __attribute__((cdecl)) AddFunction
@@ -4328,6 +4334,7 @@ struct WXL_ScriptApi size=352 align=8
   328 | int (*)(void (*)(void *, WXL_Widget) __attribute__((cdecl)), void *) __attribute__((cdecl)) OnWidgetEnd
   336 | int (*)(WXL_Widget, uint32_t) __attribute__((cdecl)) ModelDisplay
   344 | int (*)(WXL_Widget, const WXL_ModelOutfit *) __attribute__((cdecl)) ModelOutfit
+  352 | int (*)(WXL_Widget, WXL_ModelGiven *) __attribute__((cdecl)) ModelGiven
 struct WXL_ScriptCall size=16 align=8
   0 | uint32_t structSize
   4 | uint32_t reserved

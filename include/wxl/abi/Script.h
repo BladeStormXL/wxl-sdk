@@ -120,6 +120,16 @@ typedef struct WXL_ModelOutfit
     uint32_t items[WXL_OUTFIT_ITEMS]; ///< of ItemDisplayInfo, not items, at WXL_OUTFIT_*; 0 for nothing
 } WXL_ModelOutfit;
 
+/// What the extensions gave a model frame, for ModelGiven. Members are only ever added at the end.
+typedef struct WXL_ModelGiven
+{
+    uint32_t structSize; ///< in: sizeof(WXL_ModelGiven) of the caller
+    uint32_t display;    ///< the last of ModelDisplay; 0 for none, and once emptied
+    uint32_t displayOwn; ///< 1 when the caller gave it
+    uint32_t outfit;     ///< the display that the outfit of ModelOutfit is for; 0 for none, and once taken off
+    uint32_t outfitOwn;  ///< 1 when the caller gave it
+} WXL_ModelGiven;
+
 /// Main thread only. From another thread, or from an extension that is disabled, AddFunction answers WXL_E_DENIED and
 /// every other call answers 0, null or nothing. Members are only ever added at the end: read `structSize` before a
 /// member that came after the first version.
@@ -389,6 +399,16 @@ typedef struct WXL_ScriptApi
     /// race does not have becomes another it has. Denied for a display, a race or a sex that is unknown; WXL_E_INVALID_ARGUMENT for a
     /// structSize below that of the first version.
     int(__cdecl* ModelOutfit)(WXL_Widget frame, const WXL_ModelOutfit* outfit);
+
+    // This member came after the others: read `structSize` before it.
+
+    /// What the frame has by the two above, of any extension: so that several can work on one frame. It answers what was given, and asks
+    /// nothing of the client: a model that a script put there since (SetUnit, SetCreature, ClearModel) is not seen, and a widget of
+    /// another kind has nothing. What an extension that ended gave is there until it goes, and is nobody's own.
+    ///
+    /// WXL_OK, WXL_E_INVALID_ARGUMENT for a null `given` or a structSize below that of the first version, WXL_E_DENIED from another
+    /// thread or a disabled extension.
+    int(__cdecl* ModelGiven)(WXL_Widget frame, WXL_ModelGiven* given);
 } WXL_ScriptApi;
 
 #ifdef __cplusplus
