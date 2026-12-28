@@ -20,8 +20,31 @@ define WXL_APPEARANCE_API_VERSION 1
 define WXL_ARCH_X64 1
 define WXL_BONE_POSE_API_NAME "wxl.m2.bone-pose"
 define WXL_BONE_POSE_API_VERSION 1
+define WXL_CHARACTERS_API_NAME "wxl.characters"
+define WXL_CHARACTERS_API_VERSION 1
+define WXL_CHARACTERS_ARRIVED 2u
+define WXL_CHARACTERS_ASKED 1u
+define WXL_CHARACTERS_CANCELLED 2
+define WXL_CHARACTERS_CHANGED 4u
+define WXL_CHARACTERS_DISCONNECTED 3
+define WXL_CHARACTERS_EMPTIED 5u
+define WXL_CHARACTERS_FAILED 3u
+define WXL_CHARACTERS_MAX 255u
+define WXL_CHARACTERS_NOT_CONNECTED 4
+define WXL_CHARACTERS_SHOWN 6u
+define WXL_CHARACTERS_STOCK 10u
+define WXL_CHARACTERS_WRONG_LIST 45
+define WXL_CHARACTER_CREATION 1u
+define WXL_CHARACTER_CUSTOMIZATION 3u
+define WXL_CHARACTER_DELETION 2u
+define WXL_CHARACTER_DONE 1u
+define WXL_CHARACTER_ENDED 2u
+define WXL_CHARACTER_FACTION 5u
 define WXL_CHARACTER_LOOK_API_NAME "wxl.character-look"
 define WXL_CHARACTER_LOOK_API_VERSION 1
+define WXL_CHARACTER_NAME_GOOD 87u
+define WXL_CHARACTER_RACE 4u
+define WXL_CHARACTER_REFUSED 0u
 define WXL_CLIENT_BUILD 12340
 define WXL_CLIP_CHILDREN 1u
 define WXL_CLIP_MOUSE 4u
@@ -441,6 +464,40 @@ struct WXL_BoneSet size=12 align=4
 struct WXL_ByteSink size=16 align=8
   0 | void * ctx
   8 | void (*)(void *, const void *, unsigned int) __attribute__((cdecl)) Write
+struct WXL_Character size=56 align=8
+  0 | uint32_t structSize
+  4 | uint32_t map
+  8 | uint64_t guid
+  16 | const char * name
+  24 | uint32_t zone
+  28 | uint32_t guild
+  32 | uint32_t flags
+  36 | uint32_t customize
+  40 | uint8_t race
+  41 | uint8_t classId
+  42 | uint8_t sex
+  43 | uint8_t level
+  44 | uint8_t firstLogin
+  45 | uint8_t[5] look
+  50 | uint8_t[6] reserved
+struct WXL_CharacterAnswer size=32 align=8
+  0 | uint32_t structSize
+  4 | uint32_t what
+  8 | uint64_t guid
+  16 | const char * token
+  24 | int32_t code
+  28 | uint32_t result
+struct WXL_CharacterList size=48 align=8
+  0 | uint32_t structSize
+  4 | uint32_t state
+  8 | const WXL_Character * characters
+  16 | uint32_t count
+  20 | uint32_t characterSize
+  24 | int32_t code
+  28 | uint32_t region
+  32 | uint32_t battlegroup
+  36 | uint32_t realm
+  40 | const char * account
 struct WXL_CharacterLookApi size=72 align=8
   0 | uint32_t structSize
   4 | uint32_t apiVersion
@@ -452,6 +509,15 @@ struct WXL_CharacterLookApi size=72 align=8
   48 | int (*)(uint64_t, WXL_LookState *, uint32_t) __attribute__((cdecl)) GetState
   56 | uint32_t (*)(WXL_LookShownFn, void *) __attribute__((cdecl)) Listen
   64 | void (*)(uint32_t) __attribute__((cdecl)) Unlisten
+struct WXL_CharactersApi size=56 align=8
+  0 | uint32_t structSize
+  4 | uint32_t apiVersion
+  8 | int (*)(WXL_CharacterListFn, void *) __attribute__((cdecl)) OnList
+  16 | int (*)(const uint64_t *, uint32_t) __attribute__((cdecl)) SetOrder
+  24 | int (*)(uint32_t) __attribute__((cdecl)) SetLimit
+  32 | int (*)(WXL_CharacterAnswerFn, void *) __attribute__((cdecl)) OnAnswer
+  40 | int (*)(const uint8_t *, uint32_t) __attribute__((cdecl)) SetCreationLook
+  48 | int (*)(const char *, uint32_t *, const char **) __attribute__((cdecl)) CheckName
 struct WXL_ChrChoice size=20 align=4
   0 | uint32_t id
   4 | uint32_t orderIndex
