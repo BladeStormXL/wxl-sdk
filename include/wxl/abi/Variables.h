@@ -26,8 +26,8 @@
 // nothing protected when one changes.
 //
 // SEVERAL EXTENSIONS share the settings by name: two that declare the same one, with the same default and scope, have one value. Every
-// function given to OnChange is told of every declared setting, so look at the name. A fault in one stops its extension, a script
-// error in one ends there with a line in the log, and the others are told all the same.
+// function given to OnChange is told of every declared setting, and one given to OnAnyChange of every setting, so look at the name. A
+// fault in one stops its extension, a script error in one ends there with a line in the log, and the others are told all the same.
 
 #pragma once
 
@@ -61,6 +61,7 @@ extern "C" {
 
 /// The two texts are valid during the call only.
 typedef void(__cdecl* WXL_VariableFn)(void* user, const char* name, const char* value, uint32_t why);
+typedef void(__cdecl* WXL_AnyVariableFn)(void* user, const char* name, const char* value);
 
 /// Main thread only: elsewhere, or from an extension that is disabled, WXL_E_DENIED (Get: 0). Members are only ever added at the end: read
 /// `structSize` before one that comes after OnChange. Names are the same in any case.
@@ -102,6 +103,26 @@ typedef struct WXL_VariablesApi
     /// `fn` may set and declare others: those changes are told inside the call, to all, before this one is told to the next extension.
     /// It runs as the client's own code, with no taint in place.
     int(__cdecl* OnChange)(WXL_VariableFn fn, void* user);
+
+    // ---- added later: read `structSize` before this one. The table ends before it on a client that does not tell it. ----
+
+    /// Calls `fn` for each setting GetCVar finds that has another value than before, whoever gave it: a script, the console, a key, the
+    /// client itself, an extension; a declared one too, which OnChange tells besides. Each call adds one; an extension's own go when it
+    /// ends. WXL_OK; WXL_E_INVALID_ARGUMENT for a null one; WXL_E_UNSUPPORTED on a client that does not tell it.
+    ///
+    /// It is told at the next frame, on the login screens too, whatever thread made the change: once for each setting, in the order they
+    /// first changed, with the value it has then, already in place. Of three changes in one frame the last is told, and one that is back
+    /// at its value is not; another case of the same letters is no change. A setting the client only takes at the next start of its
+    /// graphics is told then.
+    ///
+    /// NOT TOLD: the first value of a setting, and what a file gives or the end of an account or a character takes back. Read what you
+    /// follow with Get at your start, and again at VARIABLES_LOADED. Nor a setting that GetCVar does not answer. One changed in the very
+    /// frame of this call may be told or not.
+    ///
+    /// The name is written as the setting was made: compare it without regard to case. `fn` may set any setting, the one it is told of
+    /// included: that is told at the frame after, so two that answer each other go on for ever, one step a frame. It runs as the
+    /// client's own code, with no taint in place.
+    int(__cdecl* OnAnyChange)(WXL_AnyVariableFn fn, void* user);
 } WXL_VariablesApi;
 
 #ifdef __cplusplus

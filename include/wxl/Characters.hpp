@@ -160,6 +160,17 @@ namespace wxl
             return out;
         }
 
+        /// Whether this core and this client have EndConnection.
+        bool CanEndConnection() const
+        {
+            return m_api && m_api->structSize >= offsetof(WXL_CharactersApi, EndConnection) + sizeof m_api->EndConnection;
+        }
+
+        /// Ends the login and the connection to the realm, made or being made, and shows the login screen; scripts and the handlers above
+        /// run inside it. Asked from one of those, or from the handler of a script event, it is done at the start of the next frame.
+        /// Error::Denied, with nothing changed: no login begun, or in the world. Error::Unsupported: see CanEndConnection.
+        Result<void> EndConnection() const { return CanEndConnection() ? Answer(m_api->EndConnection()) : Error::Unsupported; }
+
     private:
         static Result<void> Answer(int status) { return status == WXL_OK ? Result<void>() : Result<void>(static_cast<Error>(status)); }
 

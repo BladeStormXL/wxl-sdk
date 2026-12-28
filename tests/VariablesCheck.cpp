@@ -33,7 +33,9 @@ namespace
     }
     int __cdecl Set(const char* name, const char* value) { return g_asked = std::string(name) + "=" + value, g_answer; }
     int __cdecl OnChange(WXL_VariableFn fn, void*) { return g_change = fn, g_answer; }
-    WXL_VariablesApi g_variables = { sizeof(WXL_VariablesApi), WXL_VARIABLES_API_VERSION, &Declare, &Get, &Set, &OnChange };
+    WXL_AnyVariableFn g_any = nullptr;
+    int __cdecl OnAnyChange(WXL_AnyVariableFn fn, void*) { return g_any = fn, g_answer; }
+    WXL_VariablesApi g_variables = { sizeof(WXL_VariablesApi), WXL_VARIABLES_API_VERSION, &Declare, &Get, &Set, &OnChange, &OnAnyChange };
 
     Error Code(const Result<void>& result) { return result ? Error{} : result.Code(); }
 }
@@ -69,6 +71,19 @@ int main()
     }) && g_change);
     g_change(nullptr, "tryScale", "3", WXL_VARIABLE_READ);
     CHECK(g_heard == "tryScale=3 2 it");
+
+    // Every setting: a table that ends before the member is not asked.
+    const auto any = [](const VariableChange& change) { g_heard = std::string(change.name) + "=" + change.value + " any" + std::to_string(change.why); };
+    CHECK(!none.CanTellAny() && Code(none.OnAnyChange(any)) == Error::Unsupported);
+    g_variables.structSize = offsetof(WXL_VariablesApi, OnAnyChange);
+    CHECK(!variables->CanTellAny() && Code(variables->OnAnyChange(any)) == Error::Unsupported && !g_any && variables->Set("tryScale", "2"));
+    g_variables.structSize = sizeof g_variables;
+    CHECK(variables->CanTellAny() && variables->OnAnyChange(any) && g_any);
+    g_any(nullptr, "clientOwn", "4");
+    CHECK(g_heard == "clientOwn=4 any0");
+    g_answer = WXL_E_UNSUPPORTED;
+    CHECK(Code(variables->OnAnyChange(any)) == Error::Unsupported);
+    g_answer = WXL_OK;
     CHECK(fake::g_refused.empty());
 
     // A refusal is one of a place or a moment as well as one of a permission.

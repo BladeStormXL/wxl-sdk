@@ -13,6 +13,7 @@
 #include "wxl/Service.hpp"
 #include "wxl/abi/Variables.h"
 
+#include <cstddef>
 #include <cstdint>
 #include <string>
 #include <type_traits>
@@ -24,7 +25,7 @@ namespace wxl
     {
         const char* name;
         const char* value;
-        uint32_t    why; ///< WXL_VARIABLE_SET, _READ or _ENDED
+        uint32_t    why; ///< WXL_VARIABLE_SET, _READ or _ENDED; 0 from OnAnyChange, which does not tell it
 
         /// Whether it is the setting `other`; the case of the letters does not count.
         bool Is(const char* other) const
@@ -84,6 +85,23 @@ namespace wxl
             if (!m_api) return Error::Unsupported;
             return Answer(m_api->OnChange([](void*, const char* name, const char* value, uint32_t why) {
                 detail::Boundary([&] { F{}(VariableChange{ name, value, why }); });
+            }, nullptr));
+        }
+
+        /// Whether this core and this client have OnAnyChange.
+        bool CanTellAny() const { return m_api && m_api->structSize >= offsetof(WXL_VariablesApi, OnAnyChange) + sizeof m_api->OnAnyChange; }
+
+        /// Calls handler(const VariableChange&) at the next frame for each setting of the client, declared or not, that has another value,
+        /// whoever gave it; what a file gives is not told. The handler is a lambda without captures. Error::Unsupported: see CanTellAny.
+        template <class F>
+        Result<void> OnAnyChange(F) const
+        {
+            static_assert(std::is_empty_v<F> && std::is_default_constructible_v<F>,
+                          "Variables: the change handler captures nothing (the core keeps a plain function)");
+            static_assert(std::is_invocable_v<F, const VariableChange&>, "Variables: the change handler takes `const VariableChange&`");
+            if (!CanTellAny()) return Error::Unsupported;
+            return Answer(m_api->OnAnyChange([](void*, const char* name, const char* value) {
+                detail::Boundary([&] { F{}(VariableChange{ name, value, 0 }); });
             }, nullptr));
         }
 

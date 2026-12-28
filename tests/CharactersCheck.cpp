@@ -45,8 +45,9 @@ namespace
         *token = std::strcmp(name, "Good") ? "CHAR_NAME_NO_NAME" : nullptr;
         return WXL_OK;
     }
+    int __cdecl EndConnection() { return g_asked = "end", g_answer; }
     WXL_CharactersApi g_characters = { sizeof(WXL_CharactersApi), WXL_CHARACTERS_API_VERSION, &OnList, &SetOrder, &SetLimit, &OnAnswer,
-                                       &SetCreationLook, &CheckName };
+                                       &SetCreationLook, &CheckName, &EndConnection };
 
     Error Code(const Result<void>& result) { return result ? Error{} : result.Code(); }
 
@@ -89,6 +90,17 @@ int main()
     CHECK(name && !name->Good() && name->code == 88 && !std::strcmp(name->token, "CHAR_NAME_NO_NAME"));
     g_answer = WXL_E_NOT_FOUND;
     CHECK(characters->CheckName("Good").Code() == Error::NotFound && Code(characters->SetLimit(9)) == Error::NotFound);
+    g_answer = WXL_OK;
+
+    // The end of the login: a table that ends before the member is not asked.
+    CHECK(!none.CanEndConnection() && Code(none.EndConnection()) == Error::Unsupported);
+    g_asked.clear();
+    g_characters.structSize = offsetof(WXL_CharactersApi, EndConnection);
+    CHECK(!characters->CanEndConnection() && Code(characters->EndConnection()) == Error::Unsupported && g_asked.empty() && characters->SetLimit(60));
+    g_characters.structSize = sizeof g_characters;
+    CHECK(characters->CanEndConnection() && characters->EndConnection() && g_asked == "end");
+    g_answer = WXL_E_DENIED;
+    CHECK(Code(characters->EndConnection()) == Error::Denied);
     g_answer = WXL_OK;
 
     // A list is walked by the size the core gives.

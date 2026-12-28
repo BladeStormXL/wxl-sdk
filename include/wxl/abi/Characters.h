@@ -195,6 +195,30 @@ typedef struct WXL_CharactersApi
     /// stays valid until the client closes. Either may be null. WXL_OK; WXL_E_INVALID_ARGUMENT: a null name; WXL_E_NOT_FOUND, with
     /// nothing written: before the first login to a realm, which loads the rules. They stay those of the last realm joined.
     int(__cdecl* CheckName)(const char* name, uint32_t* code, const char** token);
+
+    // ---- added later: read `structSize` before this one. The table ends before it on a client that has it not. ----
+
+    /// Ends the login and all that came of it, and shows the login screen: the connection to the login server, being made or made, the one
+    /// to the realm, being joined, in its queue or joined, and what was asked of either. For a player who wants another account or another
+    /// server; the cancel of the waiting box while a realm is joined goes to the list of realms, this does not.
+    ///
+    /// WXL_OK: done when the call returns, and a login may begin in the next line. Scripts and the functions of this table run inside it:
+    /// CLOSE_STATUS_DIALOG, SET_GLUE_SCREEN unless the login screen is there, FAILED with WXL_CHARACTERS_CANCELLED for a list that was
+    /// asked, EMPTIED for a list, ENDED for a request. What those begin or ask for is ended too, but for a login begun at
+    /// SET_GLUE_SCREEN. There is no DISCONNECTED_FROM_SERVER and no box, and what the scripts opened themselves, as the list of realms,
+    /// is theirs to hide.
+    ///
+    /// ASKED IN THE MIDDLE OF THE CLIENT'S WORK it answers WXL_OK as well, and is done at the start of the next frame: from the handler of
+    /// an event of the scripts, a function of this table, the handler of a message of the server, a load of the login interface. A login
+    /// begun before that frame is ended too. When the way into the world or the download of a patch begins before it, the end is
+    /// dropped and nothing tells it. OnClick and OnUpdate of a frame are no such place.
+    ///
+    /// A login of Battle.net may still tell its end a little later: do not begin the next one in the same line there. A server given by a
+    /// name and not by a number can hold the call for some seconds, while the name is looked up.
+    ///
+    /// WXL_E_DENIED, with nothing changed: no login begun, in the world or on the way into it, while a patch is downloaded.
+    /// WXL_E_UNSUPPORTED on a client that has it not.
+    int(__cdecl* EndConnection)(void);
 } WXL_CharactersApi;
 
 #ifdef __cplusplus
