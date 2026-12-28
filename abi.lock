@@ -703,16 +703,22 @@ define WXL_SPELL_MAX_TOOLS 16u
 define WXL_SPELL_TEXT 1024u
 define WXL_STAGES_API_NAME "wxl.stages"
 define WXL_STAGES_API_VERSION 1
+define WXL_STAGE_BACKGROUND 1u
 define WXL_STAGE_BLEND 1u
+define WXL_STAGE_CHARACTER 2u
 define WXL_STAGE_ENDED 3u
 define WXL_STAGE_FARTHEST 100000.0f
 define WXL_STAGE_HIDDEN 1u
 define WXL_STAGE_LARGEST 1000.0f
 define WXL_STAGE_LET_END 1u
+define WXL_STAGE_MAIN_HAND 0u
 define WXL_STAGE_NEVER 2u
+define WXL_STAGE_OFF_HAND 1u
 define WXL_STAGE_ONCE 2u
+define WXL_STAGE_RANGED 2u
 define WXL_STAGE_READY 1u
 define WXL_STAGE_SMALLEST 0.0001f
+define WXL_STAGE_WEAPONS 3u
 define WXL_STORAGE_API_VERSION 1
 define WXL_STRATA_FIXED 2u
 define WXL_VARIABLES_API_NAME "wxl.variables"
@@ -4418,6 +4424,10 @@ struct WXL_StageCamera size=44 align=4
   32 | float fieldOfView
   36 | float nearClip
   40 | float farClip
+struct WXL_StageClothes size=72 align=4
+  0 | uint32_t structSize
+  4 | uint32_t[11] items
+  48 | WXL_StageWeapon[3] weapons
 struct WXL_StagePlace size=56 align=8
   0 | uint32_t structSize
   4 | uint32_t flags
@@ -4443,7 +4453,10 @@ struct WXL_StagePoint size=40 align=4
   28 | float upX
   32 | float upY
   36 | float upZ
-struct WXL_StagesApi size=56 align=4
+struct WXL_StageWeapon size=8 align=4
+  0 | uint32_t display
+  4 | uint32_t inventoryType
+struct WXL_StagesApi size=64 align=4
   0 | uint32_t structSize
   4 | uint32_t apiVersion
   8 | int (*)(WXL_Widget, WXL_Stage *) __attribute__((cdecl)) Open
@@ -4458,6 +4471,8 @@ struct WXL_StagesApi size=56 align=4
   44 | int (*)(WXL_StageModel, uint32_t, WXL_StagePoint *) __attribute__((cdecl)) Point
   48 | int (*)(WXL_StageModel, uint32_t, int32_t, uint32_t *) __attribute__((cdecl)) Sequence
   52 | int (*)(WXL_StageModel, uint32_t) __attribute__((cdecl)) HasBone
+  56 | int (*)(WXL_Stage, uint32_t, WXL_StageModel *) __attribute__((cdecl)) ClientModel
+  60 | int (*)(WXL_StageModel, const WXL_StageClothes *) __attribute__((cdecl)) Wear
 struct WXL_StorageApi size=20 align=4
   0 | uint32_t structSize
   4 | uint32_t apiVersion

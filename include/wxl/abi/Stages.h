@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // The wxl.stages service: several models in one frame, seen by one camera, each with its place and its animations. The models of a shop,
-// the trophies of a shelf, a rider and what is ridden.
+// the trophies of a shelf, a rider and what is ridden, the character that is being made.
 //
 // A 64-bit client that has them publishes it through the core. ON A 32-BIT CLIENT, and on a 64-bit one that has them not, there is no
 // such service: GetInterface answers null.
@@ -12,6 +12,11 @@
 //
 // Known limits of the client. For now a model in a format newer than 3.3.5 lacks its particles and its ribbons in a window. Two large
 // see-through models that cross may be drawn in the wrong order. What bends the picture behind it draws nothing in a window.
+//
+// THE SCREEN WHERE A CHARACTER IS MADE can be a stage too, beside the background and the character the client has there: Open takes its
+// frame, ClientModel gives the two. It is what is seen that changes, never what the server is told. The client has one such screen: THE
+// FIRST EXTENSION THAT OPENS ITS STAGE HOLDS IT, another is refused, and the log says once who has it. It is free again when that one
+// closes it, when that one has ended, from the next frame on, and when the screen is left.
 //
 // EACH ITS OWN. An extension reaches its own stages, and is told of their models alone; the number of another's is one there is not. A
 // frame has one stage: the second to open one there is refused. The stages of an extension that ends, by a fault or not, are closed at
@@ -90,6 +95,31 @@ typedef struct WXL_StagePlace
     uint32_t       reserved; // 0
 } WXL_StagePlace;
 
+/// The places of WXL_StageClothes::weapons. A later one takes the place of an earlier one in the same hand.
+#define WXL_STAGE_MAIN_HAND 0u
+#define WXL_STAGE_OFF_HAND  1u
+#define WXL_STAGE_RANGED    2u
+#define WXL_STAGE_WEAPONS   3u
+
+typedef struct WXL_StageWeapon
+{
+    uint32_t display;       // of ItemDisplayInfo, not an item; 0 for an empty hand
+    uint32_t inventoryType; // of the item: 14 is a shield, in the off hand alone; 25 and 26, what is thrown, guns, crossbows and wands,
+                            // are held in the right hand
+} WXL_StageWeapon;
+
+/// All that a character wears and holds: what is 0 is not worn, and all at 0 is bare.
+typedef struct WXL_StageClothes
+{
+    uint32_t        structSize;
+    uint32_t        items[WXL_OUTFIT_ITEMS]; // of ItemDisplayInfo, at WXL_OUTFIT_* of wxl.script
+    WXL_StageWeapon weapons[WXL_STAGE_WEAPONS];
+} WXL_StageClothes;
+
+/// `which` of ClientModel
+#define WXL_STAGE_BACKGROUND 1u
+#define WXL_STAGE_CHARACTER  2u
+
 /// WXL_StageAnimation::flags
 #define WXL_STAGE_BLEND 1u // it goes over from the pose of before instead of jumping
 #define WXL_STAGE_ONCE  2u // one that loops plays once too, and stays in its last pose
@@ -122,9 +152,9 @@ typedef struct WXL_StagePoint
 #define WXL_STAGE_NEVER 2u // its file is not there, or cannot be read. It keeps its number, and its place, until it is removed
 #define WXL_STAGE_ENDED 3u // the animation of a part is over, and the part in its last pose
 
-/// Open to OnTold answer WXL_OK; WXL_E_INVALID_ARGUMENT for a null pointer and for a structSize below that of the first version;
-/// WXL_E_DENIED for all the rest, with nothing changed: what each says, a number that is over or another's, another thread, a disabled
-/// extension.
+/// Open to OnTold, ClientModel and Wear answer WXL_OK; WXL_E_INVALID_ARGUMENT for a null pointer, the clothes of Wear aside, and for a
+/// structSize below that of the first version; WXL_E_DENIED for all the rest, with nothing changed: what each says, a number that is
+/// over or another's, another thread, a disabled extension.
 typedef struct WXL_StagesApi
 {
     uint32_t structSize;
@@ -132,14 +162,21 @@ typedef struct WXL_StagesApi
 
     /// Has a frame show a new stage, empty; `stage` gets its number, 0 when refused. Of the type Model itself: no PlayerModel, nor any
     /// other kind made from it. The frame shows no model of its own; one that a script gives it later is shown in place of the stage,
-    /// which waits until ClearModel. Denied: a frame that is gone, another kind, one with a model or a stage, no place for one more.
+    /// which waits until ClearModel.
+    ///
+    /// The frame of the screen where a character is made is taken too, whatever its type, while it is shown. Its stage is seen by the
+    /// camera of the background until SetCamera, and what is added is lit as the character. IT IS OVER AS SOON AS THE SCREEN IS LEFT, all
+    /// its numbers with it, without a notice: open another when the frame is shown again. The two models of the client are then as if
+    /// nothing had been asked of them, as they are after Close.
+    ///
+    /// Denied: a frame that is gone, another kind, one with a model or a stage, that screen while it is hidden, no place for one more.
     int(__cdecl* Open)(WXL_Widget frame, WXL_Stage* stage);
 
     /// Takes the stage away with all its models, of which nothing more is told.
     int(__cdecl* Close)(WXL_Stage stage);
 
-    /// The camera, copied. The client never moves it. Until the first call nothing is drawn. Denied: numbers other than WXL_StageCamera
-    /// says.
+    /// The camera, copied. The client never moves it. Until the first call nothing is drawn, but for the screen above. Denied: numbers
+    /// other than WXL_StageCamera says.
     int(__cdecl* SetCamera)(WXL_Stage stage, const WXL_StageCamera* camera);
 
     /// Puts a model on the stage: at 0, 0, 0, of its own size, doing what it does by itself. `model` gets its number, 0 when refused, good
@@ -171,10 +208,11 @@ typedef struct WXL_StagesApi
     /// they are not seen. THEY KEEP THEIR PLACES in the share of the extension until they are gone. The extension does not hear of that:
     /// the numbers are dead for it. A client that does not tell it either has them keep their places for the whole of the 30 seconds,
     /// or until the frame is hidden, those that were not ready too: use the flag for what has particles in the air, and 0 for the rest.
-    /// Denied: an unknown flag.
+    /// Denied: an unknown flag, a model of the client.
     int(__cdecl* Remove)(WXL_StageModel model, uint32_t flags);
 
-    /// Calls `fn` with what becomes of the models of the caller: each is told ready or never once, and each end of an animation, with the
+    /// Calls `fn` with what becomes of the models of the caller: each is told ready or never once, those of ClientModel ready again for
+    /// each one the client makes in their place, and each end of an animation, with the
     /// `keyBone` it was asked for, -1 for the whole. It is told at the start of a frame, never inside a call of this table, and may call
     /// them all. A hidden stage is told of too when a model is ready, so that it can be shown full. Ask before the first Add: what was told
     /// before is not told again.
@@ -196,6 +234,34 @@ typedef struct WXL_StagesApi
     int(__cdecl* Sequence)(WXL_StageModel model, uint32_t animation, int32_t variation, uint32_t* ms);
     /// Nonzero when a part of the model is moved by this key bone.
     int(__cdecl* HasBone)(WXL_StageModel model, uint32_t keyBone);
+
+    // ---- added later: read `structSize` before these. WXL_E_UNSUPPORTED on a client that has the stages without them. ----
+
+    /// `model` gets the number of a model the client itself has on the screen where a character is made, 0 when refused: `which` is
+    /// WXL_STAGE_BACKGROUND or WXL_STAGE_CHARACTER. The same number each time, good as long as the stage. It is told of from now on, and
+    /// all of this table works on it but Remove. The two take no place in the share of the extension.
+    ///
+    /// The background stands where the client puts it until Place, and on nothing. The character stands on its point 0, or at 0, 0, 0 where
+    /// it lacks that point, until Place; the way the scripts of the screen turn it is added to `yaw`. When what it stands on is removed it
+    /// goes back to the background, with all that stands on it.
+    ///
+    /// THE CLIENT MAKES THEM AGAIN: the character for another race, sex, class or body, the background for another race. The number stays,
+    /// and before anybody sees the new one it has the place, the alpha and WXL_STAGE_HIDDEN of the last one, the clothes of Wear and the
+    /// models that stand on it; one whose point it lacks is not drawn. It is told WXL_STAGE_READY again, once for each. ITS ANIMATIONS ARE
+    /// NOT KEPT, for another body has others, and the client has it stand: give them again from the function of OnTold, where Sequence
+    /// tells what this body has. Until then it is not ready, and the four above answer 0.
+    ///
+    /// Denied: a stage of another frame, another `which`.
+    int(__cdecl* ClientModel)(WXL_Stage stage, uint32_t which, WXL_StageModel* model);
+
+    /// Has a character wear and hold what `clothes` says and nothing else: that of the client, or a display with a character of its own.
+    /// The face stays. Null gives back the clothes of its class, or those the display came with. They come once they are read, and nothing
+    /// is told of it. A display that has its clothes painted on its skin is not drawn for a few pictures, until its bare skin is made. A
+    /// weapon that only tables newer than 3.3.5 have leaves the hand empty, as in the world: Add its file and Place it on the hand. What
+    /// stands there stays when a weapon comes. The way it stands with a weapon is for Animate.
+    ///
+    /// Denied: a model that is no character, a type of item there is not, a shield anywhere but in the off hand.
+    int(__cdecl* Wear)(WXL_StageModel model, const WXL_StageClothes* clothes);
 } WXL_StagesApi;
 
 #ifdef __cplusplus

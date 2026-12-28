@@ -5,6 +5,7 @@
 
 #include "wxl/Stages.hpp"
 
+#include <cstddef>
 #include <cstdio>
 #include <cstring>
 #include <string>
@@ -46,6 +47,11 @@ namespace
     int __cdecl Sequence(WXL_StageModel, uint32_t animation, int32_t variation, uint32_t* ms)
     { return animation == 4 ? *ms = 800 + uint32_t(variation), 1 : 0; }
     int __cdecl   HasBone(WXL_StageModel, uint32_t keyBone) { return keyBone == 26; }
+    WXL_StageClothes g_clothes = {};
+    int __cdecl      ClientModel(WXL_Stage stage, uint32_t which, WXL_StageModel* model)
+    { return *model = g_answer == WXL_OK ? 20 + which : 0, Say("client", stage, which); }
+    int __cdecl Wear(WXL_StageModel model, const WXL_StageClothes* clothes)
+    { return g_clothes = clothes ? *clothes : WXL_StageClothes{}, Say("wear", model, clothes != nullptr); }
     WXL_StagesApi g_stages = { sizeof(WXL_StagesApi),
                                WXL_STAGES_API_VERSION,
                                &Open,
@@ -59,7 +65,9 @@ namespace
                                &Camera,
                                &Point,
                                &Sequence,
-                               &HasBone };
+                               &HasBone,
+                               &ClientModel,
+                               &Wear };
 
     template <class T>
     Error Code(const Result<T>& result) { return result ? Error{} : result.Code(); }
@@ -122,6 +130,21 @@ int main()
     CHECK(body->Camera(1) && body->Camera(1)->x == 7 && !body->Camera() && body->Point(1) && body->Point(1)->upZ == 1 && !body->Point(2));
     CHECK(body->Length(4, 1) == 801u && body->Length(4) == 799u && !body->Length(5) && body->HasPart(26) && !body->HasPart(1));
 
+    // The models of the client, and clothes.
+    const auto character = shop->ClientModel(StageBody::Character);
+    CHECK(character && character->Id() == 22 && g_said == "client 5 2" && shop->ClientModel(StageBody::Background)->Id() == 21);
+    CHECK(character->Wear(StageClothes().Item(WXL_OUTFIT_CHEST, 7).Item(11, 8).Weapon(WXL_STAGE_OFF_HAND, 9, 14).Weapon(3, 1, 1)) &&
+          g_said == "wear 22 1" && g_clothes.structSize == sizeof g_clothes && g_clothes.items[WXL_OUTFIT_CHEST] == 7 &&
+          !g_clothes.items[0] && !g_clothes.items[10] && !g_clothes.weapons[0].display && g_clothes.weapons[1].display == 9 &&
+          g_clothes.weapons[1].inventoryType == 14 && !g_clothes.weapons[2].display && !g_clothes.weapons[2].inventoryType);
+    CHECK(character->WearOwn() && g_said == "wear 22 0");
+    // A table that ends before them.
+    g_stages.structSize = offsetof(WXL_StagesApi, Wear), g_said.clear();
+    CHECK(Code(shop->ClientModel(StageBody::Character)) == Error::Unsupported &&
+          Code(character->Wear(StageClothes())) == Error::Unsupported && Code(character->WearOwn()) == Error::Unsupported &&
+          g_said.empty() && Code(nobody.WearOwn()) == Error::Denied && Code(closed.ClientModel(StageBody::Character)) == Error::Denied);
+    g_stages.structSize = sizeof g_stages;
+
     CHECK(stages->OnTold(note) && g_told);
     g_told(nullptr, 9, WXL_STAGE_ENDED, 26);
     CHECK(g_heard == *body && g_notice.Ended() && !g_notice.Ready() && !g_notice.Never() && g_notice.keyBone == 26 && g_heard.HasPart(26));
@@ -133,7 +156,9 @@ int main()
 
     g_answer = WXL_E_DENIED;
     CHECK(Code(stages->Open(frame)) == Error::Denied && Code(shop->Add(ModelToAdd(1u))) == Error::Denied &&
-          Code(shop->Close()) == Error::Denied && Code(body->Remove()) == Error::Denied && Code(stages->OnTold(note)) == Error::Denied);
+          Code(shop->Close()) == Error::Denied && Code(body->Remove()) == Error::Denied &&
+          Code(shop->ClientModel(StageBody::Character)) == Error::Denied && Code(body->WearOwn()) == Error::Denied &&
+          Code(stages->OnTold(note)) == Error::Denied);
 
     std::printf("stages-check: %d failure(s)\n", g_failures);
     return g_failures == 0 ? 0 : 1;
