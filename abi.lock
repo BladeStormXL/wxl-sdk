@@ -531,6 +531,10 @@ define WXL_GX_NATIVE_VOLUME_RG16F 2u
 define WXL_GX_NATIVE_VOLUME_RGBA16F 1u
 define WXL_GX_NATIVE_VOLUME_RGBA8 4u
 define WXL_GX_NATIVE_WRONG_THREAD 2u
+define WXL_HELD_SOUNDS_API_NAME "wxl.held-sounds"
+define WXL_HELD_SOUNDS_API_VERSION 1
+define WXL_HELD_SOUNDS_OWN 16u
+define WXL_HELD_SOUND_LOOPS_OWN 4u
 define WXL_HOOK_DEFAULT_PRIORITY 0
 define WXL_HOOK_RESIDENT 1
 define WXL_HOST_MESSAGE_FIRST 520
@@ -664,9 +668,14 @@ define WXL_SETTING_KIND_NUMBER 2
 define WXL_SETTING_KIND_TEXT 3
 define WXL_SOUND_API_NAME "wxl.sound"
 define WXL_SOUND_API_VERSION 1
+define WXL_SOUND_CHANNEL_AMBIENCE 3u
+define WXL_SOUND_CHANNEL_EFFECTS 1u
+define WXL_SOUND_CHANNEL_MASTER 0u
+define WXL_SOUND_CHANNEL_MUSIC 2u
 define WXL_SOUND_KIT_CLIENT 1
 define WXL_SOUND_KIT_NONE 0
 define WXL_SOUND_KIT_RETAIL 2
+define WXL_SOUND_PLAY_LOOP 1u
 define WXL_SPELLS_API_NAME "wxl.spells"
 define WXL_SPELLS_API_VERSION 1
 define WXL_SPELL_MAX_TOOLS 16u
@@ -3648,6 +3657,14 @@ struct WXL_GxNativeScene size=208 align=8
 struct WXL_Handle size=8 align=4
   0 | uint32_t index
   4 | uint32_t generation
+struct WXL_HeldSoundsApi size=28 align=4
+  0 | uint32_t structSize
+  4 | uint32_t apiVersion
+  8 | int (*)(const WXL_SoundPlay *, WXL_HeldSound *) __attribute__((cdecl)) Play
+  12 | int (*)(WXL_HeldSound, float) __attribute__((cdecl)) Stop
+  16 | int (*)(WXL_HeldSound) __attribute__((cdecl)) Playing
+  20 | int (*)(WXL_HeldSound, float) __attribute__((cdecl)) SetVolume
+  24 | int (*)(void (*)(void *, WXL_HeldSound) __attribute__((cdecl)), void *) __attribute__((cdecl)) OnEnded
 struct WXL_HostSharedChannel size=32 align=8
   0 | uint32_t structSize
   4 | uint32_t created
@@ -4311,6 +4328,14 @@ struct WXL_SoundKitInfo size=32 align=4
   20 | float minDistance
   24 | float distanceCutoff
   28 | uint32_t soundType
+struct WXL_SoundPlay size=28 align=4
+  0 | uint32_t structSize
+  4 | uint32_t fileId
+  8 | const char * file
+  12 | uint32_t channel
+  16 | uint32_t flags
+  20 | float volume
+  24 | float fadeIn
 struct WXL_SpellsApi size=32 align=4
   0 | uint32_t structSize
   4 | uint32_t apiVersion
