@@ -107,12 +107,18 @@ typedef struct WXL_InterfaceApi
     /// error goes to the error handler of the interface. A file that an XML names is not counted, only told in the client's log.
     /// WXL_E_INVALID_ARGUMENT: a null name, a null list with a `count`, or more than WXL_INTERFACE_MAX_FILES.
     /// WXL_E_DENIED: nothing was loaded and `failed` is not written; the client cannot do it here and now. Where it can is the
-    /// client's to say, so go by the answer, and ask for the game the same way, in an OnLoad handler for WXL_INTERFACE_GAME at
-    /// _AFTER_LOAD: nothing but the client refuses it there. Today: on the login and character screens alone, once their first
-    /// file is about to load, so from a script function, an event, OnUpdate, or an OnLoad handler for WXL_INTERFACE_GLUE at _AFTER_LOAD, which is
-    /// the place for what every screen needs. Not in a handler at _BEFORE_LOAD, in one of wxl.xml or of OnClose, while an addon's code
-    /// runs, nor in a load that is eight deep. Also for a name that is not ASCII, does not start with Interface\, holds .. or :, has
-    /// 260 characters or more, or ends with neither .lua nor .xml: then no file of the list is loaded.
+    /// client's to say, so go by the answer: one that loads none in the game answers this for each load there. Otherwise:
+    ///   - on the login and character screens, once their first file is about to load;
+    ///   - in the game, once the files of its interface are loaded, until a reload or a logout begins, PLAYER_LOGOUT included.
+    /// In both an OnLoad handler at _AFTER_LOAD, for WXL_INTERFACE_GLUE or WXL_INTERFACE_GAME, is the first place and the one for what
+    /// every load needs; in the game it comes before the addons of the player. Later: a script function, an event, OnUpdate. Not in
+    /// a handler at _BEFORE_LOAD, in one of wxl.xml or of OnClose, while an addon's code runs, nor in a load that is eight deep. Also
+    /// for a name that is not ASCII, does not start with Interface\, holds .. or :, has 260 characters or more, or ends with neither
+    /// .lua nor .xml: then no file of the list is loaded.
+    ///
+    /// NEVER LOAD IN A NOTICE WHAT A SCRIPT ASKED FOR. An addon's code is refused by its taint, which is set aside in a notice, in what
+    /// Signal raises and in what FunctionCallOwn runs. The core refuses a load inside a Signal or a FunctionCallOwn that an addon's
+    /// code led to; inside a notice of the client that such code led to (a tooltip it shows, a setting it changes) nothing does.
     ///
     /// A script may ask for more files while it runs: loads nest. A load asked from the OnLoad of a frame makes the frames that
     /// inherit a template still being read at that moment without it. The handlers of OnLoad and the scripts of AddScript do not run for

@@ -66,6 +66,8 @@ typedef struct WXL_SpellsApi
     /// With a player in the world the scripts of the action bars and of an open craft window run inside this call. A category of
     /// totems may also fill empty places of the totem bar, and send them to the server, as when such an item arrives.
     ///
+    /// NEVER LET A SCRIPT DECIDE IT: it answers the same whatever code led to the call, an addon's included, and in combat.
+    ///
     /// WXL_OK. WXL_E_INVALID_ARGUMENT: a null list with a count, more than WXL_SPELL_MAX_TOOLS, or an id that is no category.
     /// WXL_E_DENIED: more than WXL_SPELL_MAX_TOOLS with those of the others. What the caller asked before holds in both.
     int(__cdecl* SetHeldTools)(const uint32_t* categories, uint32_t count);
@@ -92,7 +94,7 @@ typedef struct WXL_SpellsApi
 
     /// Calls `fn` when what replaces what may have changed with the auras or the spells the player knows, after the buttons were told. Not
     /// for a call of SetReplacements, whoever makes it. Each call adds one; an extension's own go when it ends. WXL_OK, or
-    /// WXL_E_INVALID_ARGUMENT for a null one.
+    /// WXL_E_INVALID_ARGUMENT for a null one. It runs as the client's own code, with no taint in place, in combat too.
     int(__cdecl* OnReplacements)(void(__cdecl* fn)(void* user), void* user);
 
     /// The caller's WXL_ATTACK_ flags, in place of those it asked before; 0 for none: once, at the start. They count for a player who knows
@@ -105,6 +107,8 @@ typedef struct WXL_SpellsApi
     /// forget it.
     /// WXL_ATTACK_SHOOT_MOVING: the client also asks for the first shot while the player moves or turns, facing the target. A server that
     /// lets nobody shoot on the move holds the shot until the player stops. It does nothing for a mounted player.
+    ///
+    /// NEVER LET A SCRIPT DECIDE IT, as for SetHeldTools.
     ///
     /// WXL_OK, or WXL_E_INVALID_ARGUMENT for another flag.
     int(__cdecl* SetAttackPolicy)(uint32_t flags);

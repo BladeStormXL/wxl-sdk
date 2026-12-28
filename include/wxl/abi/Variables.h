@@ -7,7 +7,9 @@
 // such service: GetInterface answers null.
 //
 // WHERE A SETTING IS KEPT, AND WHEN ITS VALUE COUNTS
-//   WXL_VARIABLE_MACHINE    in Config.wtf. From the start.
+//   WXL_VARIABLE_MACHINE    in Config.wtf. From the start for an extension of the stage "before-archives" or "engine". One of the
+//                           stage "startup" starts before the client has read that file: there Get answers the default, Set
+//                           answers WXL_E_DENIED, and OnChange is told of the file's value as WXL_VARIABLE_READ.
 //   WXL_VARIABLE_ACCOUNT    in the file of the account. In the game, from VARIABLES_LOADED on; after a logout it keeps the last value
 //                           until the next login; before the first one it is the default.
 //   WXL_VARIABLE_CHARACTER  in the file of the character. In the game, from VARIABLES_LOADED on; elsewhere it is the default.
@@ -67,8 +69,9 @@ typedef struct WXL_VariablesApi
     uint32_t structSize;
     uint32_t apiVersion;
 
-    /// Declares a setting with its default. A value its file already gave is kept, and OnChange is not told of it. A declaration stays
-    /// until the client closes, also when the extension ends first: the value is still written. RegisterCVar of a script changes nothing.
+    /// Declares a setting with its default. A value its file already gave is kept, and OnChange is not told of it; one the file gives
+    /// later, for a setting declared before the file was read, is told as WXL_VARIABLE_READ. A declaration stays until the client
+    /// closes, also when the extension ends first: the value is still written. RegisterCVar of a script changes nothing.
     ///
     /// WXL_OK, also for the same declaration again. WXL_E_INVALID_ARGUMENT: a null argument, another scope, a name that is not 1 to
     /// WXL_VARIABLE_MAX_NAME letters, digits, '_' and '.', a value with a '"' or a line end, or both longer than
@@ -81,13 +84,14 @@ typedef struct WXL_VariablesApi
     /// beyond, those declared last are not written, with a line in the client's log.
     int(__cdecl* Declare)(const char* name, const char* value, uint32_t scope);
 
-    /// The value of any setting GetCVar finds, one of the client's included. Answers its length and copies it to `out`, cut to `size` bytes
-    /// with the zero at its end; `out` may be null. 0 for an empty value and for an unknown name, `out` being empty then.
+    /// The value of any setting GetCVar finds, one of the client's included; a declared one has its default before its file is read.
+    /// Answers its length and copies it to `out`, cut to `size` bytes with the zero at its end; `out` may be null. 0 for an empty
+    /// value and for an unknown name, `out` being empty then.
     uint32_t(__cdecl* Get)(const char* name, char* out, uint32_t size);
 
     /// Sets a declared setting, whoever declared it, as SetCVar does. WXL_OK, also when it has this value already.
     /// WXL_E_INVALID_ARGUMENT for a name or a value Declare refuses so. WXL_E_DENIED, and the old value stays: a setting nobody declared,
-    /// or one that OnChange is telling of now.
+    /// one that OnChange is telling of now, or any before the client has read Config.wtf.
     int(__cdecl* Set)(const char* name, const char* value);
 
     /// Calls `fn` after each change of a declared setting, whoever made it. Each call adds one; an extension's own go when it ends.
