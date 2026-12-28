@@ -36,7 +36,7 @@ extern "C" {
 /// What State answers.
 #define WXL_ADDON_UNKNOWN    0u // there is none of this name now
 #define WXL_ADDON_NOT_LOADED 1u
-#define WXL_ADDON_LOADING    2u // good for an addon that depends on it, so a circle ends here
+#define WXL_ADDON_LOADING    2u // good for an addon that depends on it, so a circle ends here. While Load runs the client says it by itself
 #define WXL_ADDON_LOADED     3u
 
 /// Why an addon cannot be loaded, the reasons of the client: its scripts get them as "MISSING", "DISABLED" and so on.
@@ -58,16 +58,18 @@ extern "C" {
 /// log of the client, the addon counts as not loaded, and what the extension had begun stays as it was.
 ///
 /// Nor may an answer ask for itself. A script run from State, Loadable or Metadata that has the client ask the same of the same addon
-/// again gets none from the extension there: the addon is unknown, or has no such line; and it can be loaded, as the client answers for
-/// one of its own that needs itself.
+/// again gets none from the extension there. Its state is then loading while Load runs for it and not loaded at any other time, and unknown
+/// on an older client; it can be loaded, as the client answers for one of its own that needs itself; and it has no such line.
 typedef struct WXL_AddonAnswers
 {
     uint32_t structSize; // set by the caller: sizeof(WXL_AddonAnswers)
     uint32_t reserved;   // 0
 
     /// WXL_ADDON_UNKNOWN to WXL_ADDON_LOADED, of the interface of the game: also when the login screens ask, and when the game asks
-    /// before its own files are loaded, where nothing is loaded yet. A reload makes every addon not loaded again. Not asked while Load
-    /// runs for this name: it is loading. Null: not loaded, always.
+    /// before its own files are loaded, where nothing is loaded yet. A reload makes every addon not loaded again. Asked while Load runs for
+    /// this name too: the addon is loaded for the scripts as soon as this says WXL_ADDON_LOADED, so say it before ADDON_LOADED is
+    /// signalled, and loading for any other answer. An older client does not ask then, and has it loading until Load returns. Null: not
+    /// loaded, always.
     uint32_t(__cdecl* State)(void* user, const char* name);
 
     /// Whether it can be loaded, now or in the game. `demand` 0: with the interface, by itself; 1: because a script or another addon asks.

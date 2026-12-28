@@ -10,8 +10,9 @@
 // that of the models: z is up, a model looks along x with y on its left, and a unit is a yard of the world. It moves, sizes and shows no
 // frame, and nothing of the world is on it, no unit: all of it works in combat.
 //
-// Known limits of the client. For now a model in a format newer than 3.3.5 lacks its particles and its ribbons in a window. Two large
-// see-through models that cross may be drawn in the wrong order. What bends the picture behind it draws nothing in a window.
+// Known limits of the client. Two large see-through models that cross may be drawn in the wrong order. What bends the picture behind it
+// draws nothing in a window. A model in a format newer than 3.3.5 has its particles and its ribbons, but for a client of before
+// WXL_StagePoint::scale, which draws the model without them.
 //
 // THE SCREEN WHERE A CHARACTER IS MADE can be a stage too, beside the background and the character the client has there: Open takes its
 // frame, ClientModel gives the two. It is what is seen that changes, never what the server is told. The client has one such screen: THE
@@ -142,8 +143,11 @@ typedef struct WXL_StagePoint
     float    x, y, z;
     float    forwardX, forwardY, forwardZ;
     float    upX, upY, upZ;
-    float    scale; // the size there, in the space of the stage: what stands on the point with a scale of 1 is so many times its own size.
-                    // Added later: 0 where the client does not tell it, and left as it was by an older core, so set it to 0 before
+    /// How large what stands there with a scale of 1 is drawn, times its file. All is counted: the size of the point in its model, the
+    /// places of that model and of those it stands on, and the size the frame or the background of the screen gives them, so it changes
+    /// with the shape of the window. Added later: 0 where the client does not tell it, and left as it was by an older core, so set it to
+    /// 0 before.
+    float scale;
 } WXL_StagePoint;
 
 /// `flags` of Remove
@@ -260,9 +264,11 @@ typedef struct WXL_StagesApi
 
     /// Has a character wear and hold what `clothes` says and nothing else: that of the client, or a display with a character of its own.
     /// The face stays. Null gives back the clothes of its class, or those the display came with. They come once they are read, and nothing
-    /// is told of it. A display that has its clothes painted on its skin is not drawn for a few pictures, until its bare skin is made. A
-    /// weapon that only tables newer than 3.3.5 have leaves the hand empty, as in the world: Add its file and Place it on the hand. What
-    /// stands there stays when a weapon comes. The way it stands with a weapon is for Animate.
+    /// is told of it. A display that has its clothes painted on its skin is not drawn for a few pictures, until its bare skin is made.
+    ///
+    /// A weapon is that of the tables newer than 3.3.5, else that of the 3.3.5 table, as in the world. One that no table has, or that has
+    /// no model, puts nothing in the hand, and is no reason to refuse the rest; a client of before WXL_StagePoint::scale knows the 3.3.5
+    /// table alone. What was placed on the hand stays when a weapon comes. The way it stands with a weapon is for Animate.
     ///
     /// Denied: a model that is no character, a type of item there is not, a shield anywhere but in the off hand.
     int(__cdecl* Wear)(WXL_StageModel model, const WXL_StageClothes* clothes);
