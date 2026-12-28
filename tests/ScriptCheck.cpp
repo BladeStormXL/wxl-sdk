@@ -302,6 +302,27 @@ int main()
         table = fs::g_api;
     }
 
+    // The mouse past a frame: only when the table has it, and its three answers.
+    {
+        static uint32_t asked[3];
+        static int      answer = WXL_MOUSE_DONE;
+        const Widget    frame(&table, 5);
+        CHECK(!Widget::CanLetMousePast() && frame.LetMousePast(1) == MousePast::Refused);
+        table.MousePast = [](WXL_Widget of, uint32_t flags, uint32_t buttons) -> int {
+            return asked[0] = uint32_t(of), asked[1] = flags, asked[2] = buttons, answer;
+        };
+        table.structSize = offsetof(WXL_ScriptApi, MousePast);
+        CHECK(Widget::CanAnimate() && !Widget::CanLetMousePast() && frame.LetMousePast(1) == MousePast::Refused && !asked[0]);
+        table.structSize = sizeof table;
+        CHECK(Widget::CanLetMousePast() && frame.LetMousePast(WXL_MOUSE_NO_CLICKS, 5) == MousePast::Done && asked[0] == 5 &&
+              asked[1] == 2 && asked[2] == 5);
+        answer = WXL_MOUSE_BLOCKED;
+        CHECK(frame.LetMousePast(0) == MousePast::Blocked && !asked[1] && !asked[2]);
+        asked[0] = 0;
+        CHECK(Widget().LetMousePast(1) == MousePast::Refused && !asked[0]);
+        table = fs::g_api;
+    }
+
     // ---- 600 functions, and one replaced ------------------------------------------------------------------------
     for (int i = 0; i < 600; ++i)
     {

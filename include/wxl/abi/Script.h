@@ -45,6 +45,15 @@ typedef uint32_t WXL_ObjectType;
 /// included.
 typedef uint64_t WXL_Widget;
 
+/// What MousePast has a frame give up of the mouse.
+#define WXL_MOUSE_NO_MOTION 1u /* it is never the frame under the mouse: no OnEnter, no tooltip, no highlight */
+#define WXL_MOUSE_NO_CLICKS 2u /* it gets no press of any button; the wheel is not concerned */
+
+/// What MousePast answers. BLOCKED changed nothing, as REFUSED, but may be asked again after the combat.
+#define WXL_MOUSE_DONE    1
+#define WXL_MOUSE_REFUSED 0
+#define WXL_MOUSE_BLOCKED (-1)
+
 /// A script function the core keeps alive for an extension; 0 is none.
 typedef uint64_t WXL_KeptFunction;
 
@@ -493,6 +502,24 @@ typedef struct WXL_ScriptApi
     /// The script may do anything: end this frame, reload the interface, end the extension. Nonzero when one ran, with an error too. 0
     /// when nothing did: a frame that is gone, a name not declared for it in this load, a frame nobody set one on, too many values.
     int(__cdecl* RunScript)(WXL_Widget frame, const char* name, const WXL_ScriptValue* values, uint32_t count);
+
+    /// Lets a part of the mouse past the frame, to what lies below it: `flags`, of WXL_MOUSE_NO_MOTION and WXL_MOUSE_NO_CLICKS, and
+    /// `buttons`, those whose press it does not take, bit 0 for the button 1 of OnMouseButton to bit 4 for the button 5. A frame with a
+    /// tooltip and WXL_MOUSE_NO_CLICKS lies over a button without stopping its clicks. 0 and 0: as the client has it.
+    ///
+    /// For this frame, not for those in it. It stays through each EnableMouse, may be given before the mouse of the frame is
+    /// enabled, and enables nothing. A press still goes to one frame or to nobody: the first from the top, under the mouse and with its
+    /// mouse enabled, that takes this button. That frame then holds the mouse until the release, and gets a second button pressed
+    /// meanwhile, whatever it lets past. A press that is being told (OnMouseButton) has its frame already.
+    ///
+    /// One for a frame: the last call holds, of any extension. It goes with the extension that made it, at the next frame.
+    ///
+    /// WXL_MOUSE_DONE. WXL_MOUSE_REFUSED: a widget that is dead or no frame, an unknown flag, a button past the fifth, another thread, a
+    /// disabled extension. WXL_MOUSE_BLOCKED: in combat, for a script that is an addon's, on every frame, protected or not, and for 0
+    /// and 0 too, since it decides which frame below gets the click of the player. The client then tells the interface before the call
+    /// returns, and a handler of that event may do anything: the frame may be gone after it. Do not ask again for that script from a
+    /// notice, a Signal or FunctionCallOwn, where the client sees no addon: wait for the end of the combat.
+    int(__cdecl* MousePast)(WXL_Widget frame, uint32_t flags, uint32_t buttons);
 } WXL_ScriptApi;
 
 #ifdef __cplusplus

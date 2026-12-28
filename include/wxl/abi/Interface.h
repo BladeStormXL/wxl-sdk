@@ -120,7 +120,7 @@ typedef struct WXL_InterfaceApi
     /// NEVER LOAD IN A NOTICE WHAT A SCRIPT ASKED FOR. An addon's code is refused by its taint, which is set aside in a notice, in what
     /// Signal raises and in what FunctionCallOwn runs. The core refuses a load inside a Signal or a FunctionCallOwn that an addon's
     /// code led to; inside a notice of the client that such code led to (a tooltip it shows, a setting it changes) not every client
-    /// does.
+    /// does. The one place for what an addon asks is the Load of wxl.addons (wxl/abi/Addons.h).
     ///
     /// A script may ask for more files while it runs: loads nest. A load asked from the OnLoad of a frame makes the frames that
     /// inherit a template still being read at that moment without it. The handlers of OnLoad and the scripts of AddScript do not run for

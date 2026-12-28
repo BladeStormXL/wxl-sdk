@@ -89,6 +89,12 @@ namespace wxl
             return api && api->structSize >= offsetof(WXL_ScriptApi, RunScript) + sizeof api->RunScript;
         }
 
+        /// Whether `api` has MousePast.
+        inline bool ScriptMousePast(const WXL_ScriptApi* api)
+        {
+            return api && api->structSize >= offsetof(WXL_ScriptApi, MousePast) + sizeof api->MousePast;
+        }
+
         inline WXL_ScriptValue ScriptNil()
         {
             WXL_ScriptValue value{};
@@ -125,6 +131,15 @@ namespace wxl
         bool     displayOwn = false; ///< given by this extension
         uint32_t outfit     = 0;     ///< the display it is for; 0 for none
         bool     outfitOwn  = false;
+    };
+
+    /// What Widget::LetMousePast answers; wxl/abi/Script.h says when. Refused and Blocked both changed nothing: Blocked alone may be
+    /// asked again, after the combat.
+    enum class MousePast : int
+    {
+        Blocked = WXL_MOUSE_BLOCKED,
+        Refused = WXL_MOUSE_REFUSED,
+        Done    = WXL_MOUSE_DONE,
     };
 
     /// A widget of the interface: a frame, a texture, a font string, any object a script holds. A handle: copy it,
@@ -238,6 +253,18 @@ namespace wxl
 
         /// Of a slider: whether the player holds its thumb with the mouse. False on a client that does not tell it (CanAnimate).
         bool ThumbHeld() const { return m_id && detail::ScriptTypes(m_api) && m_api->SliderHeld(m_id) != 0; }
+
+        /// Whether this client has LetMousePast; the 32-bit one has not.
+        static bool CanLetMousePast() { return detail::ScriptMousePast(detail::ScriptApi()); }
+        /// The frame, not those in it, lets a part of the mouse past it to what lies below: WXL_MOUSE_NO_MOTION, WXL_MOUSE_NO_CLICKS, and
+        /// the buttons whose press it does not take, bit 0 for the left one. 0 and 0: as before. The last call holds, of any extension,
+        /// and goes with its extension. MousePast::Blocked: a script of an addon asked in combat, and scripts have run inside.
+        ///     hover.LetMousePast(WXL_MOUSE_NO_CLICKS); // its tooltip shows, the button below is clicked
+        MousePast LetMousePast(uint32_t flags, uint32_t buttons = 0) const
+        {
+            return m_id && detail::ScriptMousePast(m_api) ? static_cast<MousePast>(m_api->MousePast(m_id, flags, buttons))
+                                                          : MousePast::Refused;
+        }
 
         /// Runs what the frame has for a script type of Interface::AddScriptType, the values after the frame itself: numbers, booleans,
         /// texts, nullptr, widgets, objects, tables. With the security of whoever set it; the values are made anew, as the client's own,
