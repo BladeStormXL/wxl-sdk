@@ -83,6 +83,10 @@ define WXL_CLIP_OWN 2u
 define WXL_COMPILER_CLANG 0
 define WXL_COMPILER_GCC 1
 define WXL_COMPILER_NAME "gcc"
+define WXL_CORNER_LOWER_LEFT 1u
+define WXL_CORNER_LOWER_RIGHT 3u
+define WXL_CORNER_UPPER_LEFT 0u
+define WXL_CORNER_UPPER_RIGHT 2u
 define WXL_CREATION_OUTFIT_API_NAME "wxl.creation-outfit"
 define WXL_CREATION_OUTFIT_API_VERSION 1
 define WXL_DB2_ANIMATION_DATA_API_VERSION 1
@@ -356,6 +360,7 @@ define WXL_DRAWING_API_NAME "wxl.drawing"
 define WXL_DRAWING_API_VERSION 1
 define WXL_DRAWING_BLOCKED -1
 define WXL_DRAWING_CLIPPING "clipping"
+define WXL_DRAWING_CORNERS "corners"
 define WXL_DRAWING_DONE 1
 define WXL_DRAWING_EFFECTS "effects"
 define WXL_DRAWING_LEVELS "levels"
@@ -3228,7 +3233,7 @@ struct WXL_DrawingAnimation size=72 align=8
   60 | uint32_t columns
   64 | uint32_t rows
   68 | uint32_t frames
-struct WXL_DrawingApi size=128 align=8
+struct WXL_DrawingApi size=136 align=8
   0 | uint32_t structSize
   4 | uint32_t apiVersion
   8 | int (*)(const char *) __attribute__((cdecl)) Can
@@ -3246,6 +3251,7 @@ struct WXL_DrawingApi size=128 align=8
   104 | int (*)(WXL_Widget, uint32_t) __attribute__((cdecl)) Look
   112 | int (*)(WXL_Widget, float) __attribute__((cdecl)) Scale
   120 | int (*)(WXL_Widget, float) __attribute__((cdecl)) PlayFrom
+  128 | int (*)(WXL_Widget, const float *) __attribute__((cdecl)) Corners
 struct WXL_DrawingEffect size=48 align=4
   0 | uint32_t structSize
   4 | uint32_t flags

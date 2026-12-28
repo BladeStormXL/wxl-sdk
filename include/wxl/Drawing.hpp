@@ -27,6 +27,22 @@ namespace wxl
         Done    = WXL_DRAWING_DONE,
     };
 
+    /// How far the corners of a texture are from their places, in its units, y up. As made here: at rest. Keep one for each texture whose
+    /// corners move one by one: a call gives all four.
+    ///
+    ///     drawing->Corners(half, DrawingCorners().Move(WXL_CORNER_UPPER_LEFT, 32, 0).Move(WXL_CORNER_LOWER_LEFT, 32, 0));
+    struct DrawingCorners
+    {
+        float offsets[8] = {};
+
+        /// One of WXL_CORNER_*; another is left alone.
+        DrawingCorners& Move(uint32_t corner, float x, float y)
+        {
+            if (corner <= WXL_CORNER_LOWER_RIGHT) offsets[corner * 2] = x, offsets[corner * 2 + 1] = y;
+            return *this;
+        }
+    };
+
     /// What a texture shows of its file: wxl/abi/Drawing.h says what each member is. As made here: the whole file, stretched.
     struct DrawingPicture : WXL_DrawingPicture
     {
@@ -228,6 +244,16 @@ namespace wxl
         Drawn Look(const Widget& widget, uint32_t flags) const
         {
             return Has(&WXL_DrawingApi::Look) ? Answer(m_api->Look(widget.Id(), flags)) : Drawn::Refused;
+        }
+        /// Moves the corners of a texture, all four at once; its rectangle stays, for the scripts and for what is anchored to it.
+        Drawn Corners(const Widget& texture, const DrawingCorners& corners) const
+        {
+            return Has(&WXL_DrawingApi::Corners) ? Answer(m_api->Corners(texture.Id(), corners.offsets)) : Drawn::Refused;
+        }
+        /// Its stock shape again.
+        Drawn NoCorners(const Widget& texture) const
+        {
+            return Has(&WXL_DrawingApi::Corners) ? Answer(m_api->Corners(texture.Id(), nullptr)) : Drawn::Refused;
         }
         /// The scale of a texture or a text, times that of its frame; 1: the stock state.
         Drawn Scale(const Widget& region, float scale) const

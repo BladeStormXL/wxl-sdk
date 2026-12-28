@@ -53,6 +53,8 @@ extern "C" {
 #define WXL_DRAWING_TEXT  "text"
 #define WXL_DRAWING_LOOKS "looks"
 #define WXL_DRAWING_SCALE "scale"
+/// The name of Corners, which needs no file.
+#define WXL_DRAWING_CORNERS "corners"
 
 /// Flags of Clip. CHILDREN: the child frames, at any depth, are cut to the rectangle of the frame. OWN: its own textures and
 /// texts are cut too. MOUSE: what is cut away takes no mouse; alone it cuts nothing.
@@ -181,6 +183,12 @@ typedef struct WXL_DrawingText
 #define WXL_LOOK_FLAT         2u
 #define WXL_LOOK_WHOLE_PIXELS 4u
 
+/// The corners of a texture, in the order of Corners. The two numbers of a corner are at twice its own, x first.
+#define WXL_CORNER_UPPER_LEFT  0u
+#define WXL_CORNER_LOWER_LEFT  1u
+#define WXL_CORNER_UPPER_RIGHT 2u
+#define WXL_CORNER_LOWER_RIGHT 3u
+
 /// Main thread only. Members are only ever added at the end: read `structSize` before a member that came after the first
 /// version, or ask Can. No call raises a script error. One that is BLOCKED runs scripts: the client tells the interface before the
 /// call returns (ADDON_ACTION_BLOCKED, MACRO_ACTION_BLOCKED for a macro), and a handler of that event may call the extension, and
@@ -195,10 +203,10 @@ typedef struct WXL_DrawingText
 /// Who set what. The core knows which extension set each thing on each widget, and puts the stock state back when that
 /// extension is disabled or ends: no clipping, sub-level 0, no picture, no turn, no mask, no effect, a frame that draws its own
 /// again, an animation that does what its class does, a group with the stock end, a text as its font and its file have it, no look, a
-/// scale of 1, and for a level see Level. It does so at the next frame, and for clipping, levels, WXL_LOOK_FLAT and scales at the first
-/// frame outside of a combat. When two extensions set the same thing on one widget the last one holds, and the end of the other
-/// changes nothing. The first is not told, and the end of the last gives the stock state, not what the first had set. The flags of
-/// Look are one thing.
+/// scale of 1, corners at rest, and for a level see Level. It does so at the next frame, and for clipping, levels, WXL_LOOK_FLAT and
+/// scales at the first frame outside of a combat. When two extensions set the same thing on one widget the last one holds, and the end
+/// of the other changes nothing. The first is not told, and the end of the last gives the stock state, not what the first
+/// had set. The flags of Look are one thing.
 ///
 /// Code of the extension that the core did not call, a hook or a callback it installed by its own means, is not known for its own:
 /// what it sets outside of any extension's call is never put back, and what another extension had set there no longer is either.
@@ -470,6 +478,26 @@ typedef struct WXL_DrawingApi
     /// inside the call, and may lead back here or end the extension. Nothing of it is taken back when the extension ends: the group plays
     /// on.
     int(__cdecl* PlayFrom)(WXL_Widget group, float seconds);
+
+    // As the others: read `structSize` before it.
+
+    /// Moves the corners of `texture` from their places: eight numbers, x then y for each corner in the order of WXL_CORNER_*, in the
+    /// units of the texture as SetWidth has them, x to the right and y UP. A call gives all eight, in place of those before: to move one
+    /// corner alone give the others again. Null, or eight zeros, is the stock shape. They hold for each new size and place.
+    ///
+    /// The corners move first, then Turn and the animations take the whole, around the point they had. The rectangle stays, for GetRect
+    /// and for what is anchored to it. A frame that clips cuts the shape as it is drawn.
+    ///
+    /// The shape is made of triangles: with uneven corners a picture bends along their sides. Flat colours, and a gradient along a side
+    /// that is not bent, look right.
+    ///
+    /// With borders or a repeated piece (Picture), a sweep or soft edges (Effect), and as the mask of another texture, the corners stay
+    /// at rest; the numbers are kept, and hold again once the other thing is taken off. WXL_LOOK_WHOLE_PIXELS does nothing to a
+    /// texture whose corners are moved, and the sharpness of Effect is that of the rectangle at rest. An animated sweep shows the moved
+    /// shape only in a picture where it is a whole circle: do not use both.
+    ///
+    /// REFUSED for anything but a texture, a number that is none, or one further than 10000 either way. Never BLOCKED: it is a look.
+    int(__cdecl* Corners)(WXL_Widget texture, const float* offsets);
 } WXL_DrawingApi;
 
 #ifdef __cplusplus

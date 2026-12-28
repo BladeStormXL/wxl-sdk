@@ -5,6 +5,7 @@
 
 #include "wxl/Drawing.hpp"
 
+#include <algorithm>
 #include <cstddef>
 #include <cstdio>
 #include <cstring>
@@ -89,8 +90,18 @@ namespace
     float g_seconds = 0;
     int __cdecl PlayFrom(WXL_Widget group, float seconds) { return g_asked = Asked{ 'f', group, 0, 0 }, g_seconds = seconds, g_answer; }
 
+    float g_corners[8] = {};
+    bool  g_cornered   = false;
+    int __cdecl Corners(WXL_Widget texture, const float* offsets)
+    {
+        g_asked = Asked{ 'q', texture, 0, 0 };
+        if ((g_cornered = offsets != nullptr)) std::copy_n(offsets, 8, g_corners);
+        return g_answer;
+    }
+
     WXL_DrawingApi g_drawing = { sizeof(WXL_DrawingApi), WXL_DRAWING_API_VERSION, &Can, &Clip, &Level, &SubLevel, &Picture, &Turn,
-                                 &Masks, &Effect, &OwnDrawing, &Animation, &GroupEnd, &Text, &Look, &Scale, &PlayFrom };
+                                 &Masks, &Effect, &OwnDrawing, &Animation, &GroupEnd, &Text, &Look, &Scale, &PlayFrom,
+                                 &Corners };
 }
 
 int main()
@@ -111,7 +122,8 @@ int main()
     CHECK(none.NoEffect(frame) == Drawn::Refused && none.OwnDrawing(frame, false) == Drawn::Refused);
     CHECK(none.Animation(frame, DrawingAnimation(WXL_ANIMATE_ALPHA)) == Drawn::Refused && none.NoAnimation(frame) == Drawn::Refused && none.KeepAlpha(frame) == Drawn::Refused);
     CHECK(none.Text(frame, {}) == Drawn::Refused && none.NoText(frame) == Drawn::Refused && none.Look(frame, 0) == Drawn::Refused && none.Scale(frame, 1) == Drawn::Refused);
-    CHECK(none.PlayFrom(frame, 1) == Drawn::Refused);
+    CHECK(none.PlayFrom(frame, 1) == Drawn::Refused && none.Corners(frame, {}) == Drawn::Refused &&
+          none.NoCorners(frame) == Drawn::Refused);
     CHECK(g_asked == Asked{});
 
     api.PublishInterface(WXL_DRAWING_API_NAME, WXL_DRAWING_API_VERSION, &g_drawing);
@@ -181,11 +193,24 @@ int main()
         CHECK(drawing->Animation(frame, DrawingAnimation(WXL_ANIMATE_ALPHA).HoldsStart().Adds()) == one.drawn &&
               g_change.flags == (WXL_ANIMATION_HOLD_START | WXL_ANIMATION_ADD));
         CHECK(drawing->PlayFrom(frame, 2.5f) == one.drawn && g_asked == (Asked{ 'f', frame.Id(), 0, 0 }) && g_seconds == 2.5f);
+
+        DrawingCorners corners;
+        for (uint32_t i = 0; i < 5; ++i) corners.Move(i, float(i + 1), -float(i + 1)); // there is no fifth
+        CHECK(drawing->Corners(frame, corners) == one.drawn && g_asked == (Asked{ 'q', frame.Id(), 0, 0 }) && g_cornered);
+        for (int i = 0; i < 4; ++i) CHECK(g_corners[2 * i] == float(i + 1) && g_corners[2 * i + 1] == -float(i + 1));
+        CHECK(drawing->Corners(frame, {}) == one.drawn && g_cornered &&
+              std::all_of(g_corners, g_corners + 8, [](float x) { return x == 0; }));
+        g_asked = Asked{};
+        CHECK(drawing->NoCorners(frame) == one.drawn && g_asked.what == 'q' && !g_cornered);
     }
 
     // A core whose table ends before one of those that came after the first: it is not called.
     g_answer = WXL_DRAWING_DONE;
     g_asked  = Asked{};
+    g_drawing.structSize = offsetof(WXL_DrawingApi, Corners);
+    CHECK(drawing->Corners(frame, {}) == Drawn::Refused && drawing->NoCorners(frame) == Drawn::Refused && g_asked == Asked{} &&
+          drawing->PlayFrom(frame, 2) == Drawn::Done && g_asked.what == 'f');
+    g_asked = Asked{};
     g_drawing.structSize = offsetof(WXL_DrawingApi, PlayFrom);
     CHECK(drawing->PlayFrom(frame, 1) == Drawn::Refused && g_asked == Asked{} && drawing->Scale(frame, 2) == Drawn::Done &&
           g_asked.what == 'z');

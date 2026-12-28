@@ -2,8 +2,8 @@
 // Script functions over wxl.drawing, the same source for the 32-bit and the 64-bit client: a frame that cuts what it holds, a
 // level of its own, an order inside a layer, borders that do not stretch, a texture that is turned, a round icon, a sweep in
 // place of the shade of a cooldown, an animation of another piece than the one its group is on, a text of so many lines, a
-// window drawn as one piece, a texture with a scale. Each answers the script "done", "blocked" or "refused". On a client that draws
-// nothing more they are there all the same, and refuse.
+// window drawn as one piece, a texture with a scale or with its corners moved. Each answers the script "done", "blocked" or
+// "refused". On a client that draws nothing more they are there all the same, and refuse.
 
 #include <wxl/Drawing.hpp>
 #include <wxl/wxl.hpp>
@@ -127,7 +127,7 @@ class DrawingExample : public Extension
         else
             for (const char* what : { WXL_DRAWING_CLIPPING, WXL_DRAWING_LEVELS, WXL_DRAWING_SUB_LEVELS, WXL_DRAWING_PICTURES,
                                       WXL_DRAWING_TURNS, WXL_DRAWING_OWN_DRAWING, WXL_DRAWING_ANIMATIONS, WXL_DRAWING_TEXT,
-                                      WXL_DRAWING_LOOKS, WXL_DRAWING_SCALE })
+                                      WXL_DRAWING_LOOKS, WXL_DRAWING_SCALE, WXL_DRAWING_CORNERS })
                 Log::Info("{}: {}", what, drawing->Can(what) ? "yes" : "no");
         if (!ui) return;
 
@@ -227,6 +227,19 @@ class DrawingExample : public Extension
             const Widget region = call.Widget(1);
             if (!region) return call.Fail("a widget is expected");
             return call.Return(Said(drawing ? drawing->Scale(region, static_cast<float>(call.Number(2))) : Drawn::Refused));
+        });
+        // WxlDrawing_Corners(texture, x, y, ...): how far its corners are from their places, y up, in the order upper left, lower left,
+        // upper right, lower right; what is left out is at rest, all of it without numbers.
+        add("WxlDrawing_Corners", [](ScriptCall& call) {
+            const Widget texture = call.Widget(1);
+            if (!texture) return call.Fail("a widget is expected");
+            DrawingCorners corners;
+            for (uint32_t i = WXL_CORNER_UPPER_LEFT; i <= WXL_CORNER_LOWER_RIGHT; ++i)
+            {
+                const int at = 2 + static_cast<int>(i) * 2;
+                corners.Move(i, static_cast<float>(call.Number(at)), static_cast<float>(call.Number(at + 1)));
+            }
+            return call.Return(Said(drawing ? drawing->Corners(texture, corners) : Drawn::Refused));
         });
         if (drawing)
             if (auto run = ui->AddScript("wxl-drawing", kPicture, Interface::Glue | Interface::Game, Interface::AfterLoad); !run)
