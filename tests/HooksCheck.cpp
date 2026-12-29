@@ -128,6 +128,13 @@ int main()
         CHECK(shorter.Attach([](int, int) { return 5; }) && CallSum(1, 2) == 5);
     }
     CHECK(CallSum(1, 2) == 7 && fake::hooks::g_detached == 5);
+    // On another thread it is off all the same, and the object can be put on again: once.
+    CHECK(g_a.Attach([](int a, int b) { return g_a.Next(a, b) + 1; }) && CallSum(1, 2) == 8);
+    std::thread([] { g_a.Detach(); }).join();
+    CHECK(!g_a && CallSum(1, 2) == 7 && g_a.Attach([](int a, int b) { return g_a.Next(a, b) + 1; }) && CallSum(1, 2) == 8);
+    // From inside the hook, whose call goes on.
+    g_a.Detach();
+    CHECK(g_a.Attach([](int a, int b) { return g_a.Detach(), g_a.Next(a, b) + 1; }) && CallSum(1, 2) == 8 && !g_a && CallSum(1, 2) == 7);
 
     // The refusals, in the words of the answer.
     const auto refusal = [&](uint32_t state) {

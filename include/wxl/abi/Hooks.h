@@ -2,7 +2,8 @@
 // The wxl.hooks service: a function of the extension in the place of one of the client, by its name. No address, no byte of code: the
 // client has a place for a hook before nearly each of its functions, and the list of their names inside its program.
 //
-// Main thread only. A client that has it publishes it through the core. On a client that has it not, GetInterface answers null.
+// Main thread only, but for Detach. A client that has it publishes it through the core. On a client that has it not, GetInterface answers
+// null.
 //
 // A SERVICE FIRST. A service says what it promises, is guarded, and is the same on the next client. A hook has the name of a function,
 // which the next client may rename, change, split or lose; it is then refused, with its reason, and the extension goes on without it. It
@@ -102,23 +103,27 @@ typedef struct WXL_HooksApi
     uint32_t(__cdecl* Find)(const char* name, uint64_t signature);
 
     /// The function of this name, the `which`th from 0 when several have it. Nonzero, or 0 when there is none, or for a structSize too
-    /// small.
+    /// small. No more than structSize bytes are written; members this core does not know are 0.
     int(__cdecl* Describe)(const char* name, uint32_t which, WXL_HookFunction* out);
 
     /// Puts request->mine in the place of the function, in the name of the extension. WXL_HOOK_CAN with the number of the hook in `hook`,
-    /// or the reason, which the log says as an error with the extension and the function.
+    /// or the reason, which the log says as an error with the extension and the function. The number is written before `mine` can be
+    /// called, and is never given again.
     ///
     /// `next` receives where the way on is written: call what is THERE, with the same arguments and result, each time anew. The core and the
     /// client write it again when the hooks of the function change. It is written before `mine` can be called, and what it points at stays
     /// readable until the process ends, whatever becomes of the hook.
     ///
-    /// Every hook of an extension is taken away when it is stopped, disabled or unloaded, before OnStop and the end of its DLL. A disabled
-    /// one is not called again from that moment on, on any thread.
+    /// Every hook of an extension is taken away when it is stopped or disabled. A disabled one is not called again from that moment on, on
+    /// any thread, and its DLL stays in memory until the client closes: a call inside it, or in a service of it, goes on. When the client
+    /// closes, the hooks of all the extensions are taken away before the first OnStop, and the core waits a second at most for the calls
+    /// that still run. Where one does not end in that time, or is the very call that closes the client, no DLL is freed that it may come
+    /// back to: OnStop runs all the same (WXL_Stop), while that call still stands.
     uint32_t(__cdecl* Attach)(const WXL_HookRequest* request, uint32_t* hook, WXL_HookCode** next);
 
-    /// Takes a hook of the extension `self` away. `mine` is not called again once this has returned; a call that began before still runs
-    /// to its end, on this thread or on another, and its way on stays good. Nonzero, or 0 for a number that is none of its own, or off the
-    /// main thread, where nothing is changed.
+    /// Takes a hook of the extension `self` away. Any thread. `mine` is not called again once this has returned; a call that began before
+    /// still runs to its end, on this thread or on another, and its way on stays good. The client itself is told on the main thread, now or
+    /// at the next frame. Nonzero, or 0 for a number that is none of its own, or no longer: that hook is not on.
     int(__cdecl* Detach)(uint32_t self, uint32_t hook);
 } WXL_HooksApi;
 

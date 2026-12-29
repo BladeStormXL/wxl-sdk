@@ -208,7 +208,7 @@ namespace wxl
             WXL_HookCode* m_next = nullptr; ///< where the way on is written; read at each call
 
         private:
-            Pointer Way() const { return reinterpret_cast<Pointer>(__atomic_load_n(m_next, __ATOMIC_ACQUIRE)); }
+            Pointer Way() const { return reinterpret_cast<Pointer>(__atomic_load_n(__atomic_load_n(&m_next, __ATOMIC_ACQUIRE), __ATOMIC_ACQUIRE)); }
 
             template <class Go, class Last>
             static void Both(const Go& go, Last& last)
@@ -225,7 +225,7 @@ namespace wxl
 
     /// One hook on the function T of the client: a variable at namespace scope, which the function given to Attach names to go on. It takes
     /// itself away when it is destroyed; the core takes it away before OnStop, and when the extension is disabled. Main thread only, but
-    /// for Next.
+    /// for Next and Detach.
     ///
     /// It cannot be copied or moved: a call that runs on another thread goes on through it. For the same reason one that lives shorter than
     /// the extension must not be destroyed while a call may run.
@@ -249,7 +249,8 @@ namespace wxl
         /// Puts `mine` in the place of the function. A lambda without captures, its arguments and result those of T::Function:
         ///     hook.Attach([](Frame* self, float elapsed) { hook.Next(self, elapsed); });
         /// Several hooks on one function: the lowest `order` is called first; of the same, the one attached last.
-        /// Refused: the log has an error with the function and the reason, the answer has the reason, and nothing is changed.
+        /// Refused: the log has an error with the function and the reason, the answer has the reason, and nothing is changed. Before the
+        /// extension starts (in a constructor at namespace scope) there is no log yet: the answer alone says so.
         template <class F>
         HookAnswer Attach(F, int32_t order = 0)
         {
@@ -271,17 +272,21 @@ namespace wxl
             return Put(&Calls::template Enter<detail::HookNamed<Mine>>, order);
         }
 
-        /// Takes it away. A call that began before still runs to its end, on this thread or on another.
+        /// Takes it away, on any thread and from inside the hook too: once this has returned, it is not called again. A call that began
+        /// before still runs to its end, on this thread or on another, and its Next stays good.
         void Detach()
         {
-            if (!m_hook) return;
+            uint32_t hook = __atomic_load_n(&m_hook, __ATOMIC_ACQUIRE);
+            if (!hook) return;
             const WXL_HooksApi* const api = detail::HooksTable();
-            if (api) api->Detach(ExtensionId(), m_hook);
-            m_hook = 0;
+            // 0 is for one that the core took away already. The number goes last: until then an Attach is refused, so that two never stand.
+            if (api) api->Detach(ExtensionId(), hook);
+            __atomic_compare_exchange_n(&m_hook, &hook, 0u, false, __ATOMIC_RELEASE, __ATOMIC_RELAXED);
         }
 
-        /// Whether it was put on and not taken away here. Once the extension is disabled, none is on whatever this says.
-        explicit operator bool() const { return m_hook != 0; }
+        /// Whether it was put on and not taken away here. False: it is not on. Once the extension is disabled or stops, none is on whatever
+        /// this says.
+        explicit operator bool() const { return __atomic_load_n(&m_hook, __ATOMIC_ACQUIRE) != 0; }
 
         /// Whether the function can be hooked, without touching it nor a line of the log.
         static HookAnswer Can()
@@ -296,7 +301,7 @@ namespace wxl
         {
             if (!Api()) return HookAnswer(WXL_HOOK_NOT_NOW);
             const WXL_HooksApi* const api = detail::HooksTable();
-            const uint32_t            why = m_hook ? WXL_HOOK_ALREADY : !api ? WXL_HOOK_ABSENT : WXL_HOOK_CAN;
+            const uint32_t            why = *this ? WXL_HOOK_ALREADY : !api ? WXL_HOOK_ABSENT : WXL_HOOK_CAN;
             if (why != WXL_HOOK_CAN)
             {
                 Log::Error("no hook on {}: {}", static_cast<const char*>(T::Name), HookReason(why));
@@ -307,6 +312,6 @@ namespace wxl
             return HookAnswer(api->Attach(&request, &m_hook, &this->m_next));
         }
 
-        uint32_t m_hook = 0;
+        uint32_t m_hook = 0; ///< the service's number; written by it before the first call
     };
 }

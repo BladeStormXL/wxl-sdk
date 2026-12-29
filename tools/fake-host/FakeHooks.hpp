@@ -91,7 +91,7 @@ namespace fake::hooks
     {
         Function* f = FunctionOf(name);
         if (!f || which || !out || out->structSize < sizeof *out) return 0;
-        *out = { sizeof *out, f->state, f->signature, f->layout, f->name.c_str(), "", "Fake.cpp", 1, 0, uint32_t(f->on.size()), 0,
+        *out = { out->structSize, f->state, f->signature, f->layout, f->name.c_str(), "", "Fake.cpp", 1, 0, uint32_t(f->on.size()), 0,
                  f->state == WXL_HOOK_CAN ? reinterpret_cast<WXL_HookCode>(First(*f)) : nullptr };
         return 1;
     }
