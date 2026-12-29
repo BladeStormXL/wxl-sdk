@@ -107,14 +107,14 @@ typedef struct WXL_GxLampsApi
 }
 #endif
 
-// The layouts, for 4-byte pointers and for 8-byte ones: a caller and a renderer built apart agree on them.
+// The layouts: a caller and a renderer built apart agree on them.
 #if defined(__cplusplus)
 #define WXL_GX_LAMPS_LAYOUT(what) static_assert(what, "wxl.gxlamps: " #what)
 #else
 #define WXL_GX_LAMPS_LAYOUT(what) _Static_assert(what, "wxl.gxlamps: " #what)
 #endif
 WXL_GX_LAMPS_LAYOUT(sizeof(WXL_GxLamp) == 76);
-WXL_GX_LAMPS_LAYOUT(sizeof(WXL_GxLampsApi) == (sizeof(void*) == 4 ? 24 : 40));
+WXL_GX_LAMPS_LAYOUT(sizeof(WXL_GxLampsApi) == 40);
 #undef WXL_GX_LAMPS_LAYOUT
 
 #endif // WXL_GX_LAMPS_API_H

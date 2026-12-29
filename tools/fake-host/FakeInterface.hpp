@@ -192,11 +192,7 @@ namespace fake::ui
     }
 
 // A jump that only puts the registers back, as the client's Lua does: no frame is unwound, no destructor runs.
-#if defined(WXL_ARCH_X64)
 #define WXL_FAKE_SETJMP(buffer) _setjmp((buffer), nullptr)
-#else
-#define WXL_FAKE_SETJMP(buffer) setjmp(buffer)
-#endif
 
     /// Runs body() up to the point where it called Error, as a protected call would: false when it did.
     template <class F>

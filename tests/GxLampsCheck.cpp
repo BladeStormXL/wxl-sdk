@@ -17,21 +17,21 @@ namespace
 
     using wxl::GxLamps;
 
-#define PLACED(type, member, x86, x64) static_assert(offsetof(type, member) == (sizeof(void*) == 4 ? (x86) : (x64)))
-    PLACED(WXL_GxLamp, place, 4, 4);
-    PLACED(WXL_GxLamp, colour, 16, 16);
-    PLACED(WXL_GxLamp, start, 28, 28);
-    PLACED(WXL_GxLamp, end, 32, 32);
-    PLACED(WXL_GxLamp, direction, 36, 36);
-    PLACED(WXL_GxLamp, innerAngle, 48, 48);
-    PLACED(WXL_GxLamp, outerAngle, 52, 52);
-    PLACED(WXL_GxLamp, edgePower, 56, 56);
-    PLACED(WXL_GxLamp, bearerPlace, 60, 60);
-    PLACED(WXL_GxLamp, bearerReach, 72, 72);
-    PLACED(WXL_GxLampsApi, Available, 8, 8);
-    PLACED(WXL_GxLampsApi, Session, 12, 16);
-    PLACED(WXL_GxLampsApi, Tell, 16, 24);
-    PLACED(WXL_GxLampsApi, LastError, 20, 32);
+#define PLACED(type, member, at) static_assert(offsetof(type, member) == (at))
+    PLACED(WXL_GxLamp, place, 4);
+    PLACED(WXL_GxLamp, colour, 16);
+    PLACED(WXL_GxLamp, start, 28);
+    PLACED(WXL_GxLamp, end, 32);
+    PLACED(WXL_GxLamp, direction, 36);
+    PLACED(WXL_GxLamp, innerAngle, 48);
+    PLACED(WXL_GxLamp, outerAngle, 52);
+    PLACED(WXL_GxLamp, edgePower, 56);
+    PLACED(WXL_GxLamp, bearerPlace, 60);
+    PLACED(WXL_GxLamp, bearerReach, 72);
+    PLACED(WXL_GxLampsApi, Available, 8);
+    PLACED(WXL_GxLampsApi, Session, 16);
+    PLACED(WXL_GxLampsApi, Tell, 24);
+    PLACED(WXL_GxLampsApi, LastError, 32);
 #undef PLACED
 
     // The services give the same answers the same numbers.

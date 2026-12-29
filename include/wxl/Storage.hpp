@@ -51,22 +51,6 @@ namespace wxl
             });
         }
 
-#if defined(WXL_ARCH_X86)
-        /// Reshapes every file ending in `suffix` (lowercase, ".blp"): transform(name, bytes, ByteSink&)
-        /// -> true when it wrote a replacement. The 32-bit client's: a 64-bit client reads its files as they are, and
-        /// an x64 build has no such function.
-        template <class F>
-        void AddTransform(const char* suffix, F)
-        {
-            Stateless<F>();
-            m_api->RegisterClientTransform(suffix, [](const char* name, const uint8_t* raw, uint32_t size,
-                                                      const WXL_ByteSink* sink) -> int {
-                ByteSink out(sink);
-                return F{}(name, std::span<const uint8_t>(raw, size), out) ? 1 : 0;
-            });
-        }
-#endif
-
         /// Opens another name: redirect(name, std::span<char> out) -> true when it wrote one in `out`.
         /// It must decline the names it produces itself.
         template <class F>

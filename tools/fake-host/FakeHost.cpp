@@ -121,11 +121,7 @@ namespace
     void __cdecl StorageTransform(const char* suffix, WXL_TransformFn fn)
     {
         CHECK(suffix && *suffix && fn);
-#if defined(WXL_ARCH_X86)
-        std::printf("storage: a transform for '%s'\n", suffix ? suffix : "?");
-#else
         std::printf("storage: a transform for '%s': refused, a 64-bit host has none\n", suffix ? suffix : "?");
-#endif
     }
 
     void __cdecl StorageRedirect(WXL_RedirectFn fn)
@@ -177,21 +173,6 @@ namespace
         const std::regex re(std::string("\"") + name + "\"\\s*:\\s*\"([^\"]*)\"");
         std::smatch m;
         return std::regex_search(json, m, re) ? m[1].str() : std::string();
-    }
-
-    bool TrueMember(const std::string& json, const char* name)
-    {
-        return std::regex_search(json, std::regex(std::string("\"") + name + "\"\\s*:\\s*true"));
-    }
-
-    /// The hook points are the 32-bit client's.
-    void KnownHookPoints()
-    {
-#if defined(WXL_ARCH_X86)
-#define WXL_HOOK_POINT_NAME(name) fake::g_points.insert(name);
-#include "wxl/HookPoints.def"
-#undef WXL_HOOK_POINT_NAME
-#endif
     }
 
     void List(const char* what, const std::vector<std::string>& items)
@@ -332,8 +313,6 @@ int main(int argc, char** argv)
     const std::string version = StringMember(manifest, "version");
     const std::string load = StringMember(manifest, "load");
     CHECK(load.empty() || load == "engine" || load == "before-archives" || load == "startup");
-    fake::g_lowLevel = TrueMember(manifest, "low_level");
-    KnownHookPoints();
 
     HMODULE module = LoadLibraryA(argv[1]);
     CHECK(module != nullptr);
@@ -354,9 +333,8 @@ int main(int argc, char** argv)
     CHECK(info->name && *info->name);
     if (!id.empty() && info->name) CHECK(id == info->name);
     if (!version.empty()) CHECK(info->pluginVersion == wxl::detail::PackVersion(version.c_str()));
-    std::printf("extension: %s %s, load %s, low_level %s\n", info->name ? info->name : "?",
-                version.empty() ? "(no version)" : version.c_str(), load.empty() ? "engine" : load.c_str(),
-                fake::g_lowLevel ? "yes" : "no");
+    std::printf("extension: %s %s, load %s\n", info->name ? info->name : "?",
+                version.empty() ? "(no version)" : version.c_str(), load.empty() ? "engine" : load.c_str());
 
     fake::Publish(WXL_SETTINGS_API_NAME, WXL_SETTINGS_API_VERSION, const_cast<WXL_SettingsApi*>(&g_settingsApi));
     fake::Publish("wxl.storage", WXL_STORAGE_API_VERSION, const_cast<WXL_StorageApi*>(&g_storageApi));
@@ -407,8 +385,6 @@ int main(int argc, char** argv)
     for (const fake::Entry* e : fake::g_entries)
         if (e && !e->ended && e->event < uint32_t(wxl::events::Event::Count))
             std::printf("connects: %s\n", wxl::events::Name(wxl::events::Event(e->event)));
-    List("hook", fake::g_hooks);
-    List("patch", fake::g_patches);
     for (size_t i = ours; i < fake::g_services.size(); ++i)
         std::printf("publishes: %s v%u\n", fake::g_services[i].name.c_str(), fake::g_services[i].version);
     List("asks", fake::g_lookups);
@@ -424,11 +400,6 @@ int main(int argc, char** argv)
             std::printf("FAIL still connected once unloaded: %s\n", wxl::events::Name(wxl::events::Event(e->event)));
             ++g_failures;
         }
-    for (const std::string& why : fake::g_refused)
-    {
-        std::printf("FAIL refused: %s\n", why.c_str());
-        ++g_failures;
-    }
     for (const std::string& line : expected)
     {
         if (fake::Logged(line)) continue;

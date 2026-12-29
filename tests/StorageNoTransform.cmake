@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # cmake -DCOMPILER=<clang++> -DTARGET_FLAG=<--target=...> -DINCLUDE=<include dir> -DWORK=<dir> -P StorageNoTransform.cmake:
-# for a target that is not x86, a file that adds a redirect and a provider through wxl/Storage.hpp compiles, and the
+# a file that adds a redirect and a provider through wxl/Storage.hpp compiles, and the
 # same file with a call of Storage::AddTransform stops the compiler on that name.
 
 set(common [[
@@ -28,10 +28,10 @@ endif()
 execute_process(COMMAND ${compile} "${WORK}/with_transform.cpp"
                 RESULT_VARIABLE status OUTPUT_VARIABLE output ERROR_VARIABLE output)
 if(status EQUAL 0)
-    message(FATAL_ERROR "a call of Storage::AddTransform compiled for a target that is not x86")
+    message(FATAL_ERROR "a call of Storage::AddTransform compiled")
 endif()
 string(FIND "${output}" "no member named 'AddTransform'" at)
 if(at EQUAL -1)
     message(FATAL_ERROR "the call of Storage::AddTransform did not stop on its name:\n${output}")
 endif()
-message(STATUS "Storage::AddTransform does not exist for this target")
+message(STATUS "Storage::AddTransform does not exist")

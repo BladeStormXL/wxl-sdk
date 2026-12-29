@@ -16,52 +16,50 @@ namespace
 
     using wxl::GxBuilding;
 
-    constexpr size_t At(size_t x86, size_t x64) { return sizeof(void*) == 4 ? x86 : x64; }
-
-#define PLACED(type, member, x86, x64) static_assert(offsetof(type, member) == At(x86, x64))
-    PLACED(WXL_GxBuildingMaterial, flags, 8, 8);
-    PLACED(WXL_GxBuildingMaterial, glow, 12, 12);
-    PLACED(WXL_GxBuildingMaterial, tint, 16, 16);
-    PLACED(WXL_GxBuildingMaterial, pictures, 20, 24);
-    PLACED(WXL_GxBuildingAmbient, colour, 4, 4);
-    PLACED(WXL_GxBuilding, rootFlags, 8, 8);
-    PLACED(WXL_GxBuilding, headerAmbient, 12, 12);
-    PLACED(WXL_GxBuilding, materialCount, 16, 16);
-    PLACED(WXL_GxBuilding, ambientCount, 24, 24);
-    PLACED(WXL_GxBuilding, materials, 32, 32);
-    PLACED(WXL_GxBuilding, ambients, 36, 40);
-    PLACED(WXL_GxBuilding, volumeAmbient, 40, 48);
-    PLACED(WXL_GxBuildingBatch, material, 8, 8);
-    PLACED(WXL_GxBuildingBatch, flags, 12, 12);
-    PLACED(WXL_GxBuildingGroup, building, 8, 8);
-    PLACED(WXL_GxBuildingGroup, doorBatches, 16, 16);
-    PLACED(WXL_GxBuildingGroup, vertexCount, 28, 28);
-    PLACED(WXL_GxBuildingGroup, indexBytes, 36, 36);
-    PLACED(WXL_GxBuildingGroup, batchBytes, 44, 44);
-    PLACED(WXL_GxBuildingGroup, coordinateCount, 52, 52);
-    PLACED(WXL_GxBuildingGroup, positions, 56, 56);
-    PLACED(WXL_GxBuildingGroup, colours, 64, 72);
-    PLACED(WXL_GxBuildingGroup, coordinates, 72, 88);
-    PLACED(WXL_GxBuildingGroup, weights, 88, 120);
-    PLACED(WXL_GxBuildingGroup, ambient, 92, 128);
-    PLACED(WXL_GxBuildingGroup, indices, 96, 136);
-    PLACED(WXL_GxBuildingGroup, batches, 100, 144);
-    PLACED(WXL_GxBuildingPlace, doodadSet, 12, 12);
-    PLACED(WXL_GxBuildingPlace, matrix, 16, 16);
-    PLACED(WXL_GxBuildingLight, groundAmbient, 48, 48);
-    PLACED(WXL_GxBuildingLight, fogCount, 60, 60);
-    PLACED(WXL_GxBuildingLight, fogs, 68, 72);
-    PLACED(WXL_GxBuildingVisible, marks, 8, 8);
-    PLACED(WXL_GxBuildingGlow, colour, 8, 8);
-    PLACED(WXL_GxBuildingFrame, windowSunColour, 8, 8);
-    PLACED(WXL_GxBuildingFrame, lightBytes, 32, 32);
-    PLACED(WXL_GxBuildingFrame, visibleCount, 40, 40);
-    PLACED(WXL_GxBuildingFrame, glowCount, 56, 56);
-    PLACED(WXL_GxBuildingFrame, light, 60, 64);
-    PLACED(WXL_GxBuildingFrame, glows, 68, 80);
-    PLACED(WXL_GxBuildingApi, Session, 12, 16);
-    PLACED(WXL_GxBuildingApi, Room, 44, 80);
-    PLACED(WXL_GxBuildingApi, LastError, 56, 104);
+#define PLACED(type, member, at) static_assert(offsetof(type, member) == (at))
+    PLACED(WXL_GxBuildingMaterial, flags, 8);
+    PLACED(WXL_GxBuildingMaterial, glow, 12);
+    PLACED(WXL_GxBuildingMaterial, tint, 16);
+    PLACED(WXL_GxBuildingMaterial, pictures, 24);
+    PLACED(WXL_GxBuildingAmbient, colour, 4);
+    PLACED(WXL_GxBuilding, rootFlags, 8);
+    PLACED(WXL_GxBuilding, headerAmbient, 12);
+    PLACED(WXL_GxBuilding, materialCount, 16);
+    PLACED(WXL_GxBuilding, ambientCount, 24);
+    PLACED(WXL_GxBuilding, materials, 32);
+    PLACED(WXL_GxBuilding, ambients, 40);
+    PLACED(WXL_GxBuilding, volumeAmbient, 48);
+    PLACED(WXL_GxBuildingBatch, material, 8);
+    PLACED(WXL_GxBuildingBatch, flags, 12);
+    PLACED(WXL_GxBuildingGroup, building, 8);
+    PLACED(WXL_GxBuildingGroup, doorBatches, 16);
+    PLACED(WXL_GxBuildingGroup, vertexCount, 28);
+    PLACED(WXL_GxBuildingGroup, indexBytes, 36);
+    PLACED(WXL_GxBuildingGroup, batchBytes, 44);
+    PLACED(WXL_GxBuildingGroup, coordinateCount, 52);
+    PLACED(WXL_GxBuildingGroup, positions, 56);
+    PLACED(WXL_GxBuildingGroup, colours, 72);
+    PLACED(WXL_GxBuildingGroup, coordinates, 88);
+    PLACED(WXL_GxBuildingGroup, weights, 120);
+    PLACED(WXL_GxBuildingGroup, ambient, 128);
+    PLACED(WXL_GxBuildingGroup, indices, 136);
+    PLACED(WXL_GxBuildingGroup, batches, 144);
+    PLACED(WXL_GxBuildingPlace, doodadSet, 12);
+    PLACED(WXL_GxBuildingPlace, matrix, 16);
+    PLACED(WXL_GxBuildingLight, groundAmbient, 48);
+    PLACED(WXL_GxBuildingLight, fogCount, 60);
+    PLACED(WXL_GxBuildingLight, fogs, 72);
+    PLACED(WXL_GxBuildingVisible, marks, 8);
+    PLACED(WXL_GxBuildingGlow, colour, 8);
+    PLACED(WXL_GxBuildingFrame, windowSunColour, 8);
+    PLACED(WXL_GxBuildingFrame, lightBytes, 32);
+    PLACED(WXL_GxBuildingFrame, visibleCount, 40);
+    PLACED(WXL_GxBuildingFrame, glowCount, 56);
+    PLACED(WXL_GxBuildingFrame, light, 64);
+    PLACED(WXL_GxBuildingFrame, glows, 80);
+    PLACED(WXL_GxBuildingApi, Session, 16);
+    PLACED(WXL_GxBuildingApi, Room, 80);
+    PLACED(WXL_GxBuildingApi, LastError, 104);
 #undef PLACED
 
     static_assert(WXL_GX_BUILDING_READY_WORDS * 32u == WXL_GX_BUILDING_MAX_GROUPS);

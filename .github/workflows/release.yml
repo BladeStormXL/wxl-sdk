@@ -1,4 +1,4 @@
-# Builds and tests the SDK for Win32 with llvm-mingw, the tests under wine (the examples load in the fake host),
+# Builds and tests the SDK for 64-bit Windows with llvm-mingw, the tests under wine (the examples load in the fake host),
 # then publishes the installed package as a Release on every push to main; the patch number is the commit count.
 name: Build and Release
 
@@ -50,9 +50,8 @@ jobs:
 
       - name: Install ninja, wine and zip
         run: |
-          sudo dpkg --add-architecture i386
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends ninja-build xz-utils zip wine wine32:i386
+          sudo apt-get install -y --no-install-recommends ninja-build xz-utils zip wine wine64
 
       - name: Install llvm-mingw
         run: |
@@ -62,10 +61,10 @@ jobs:
           tar -xJf "$RUNNER_TEMP/llvm-mingw.tar.xz" -C "$RUNNER_TEMP/llvm-mingw" --strip-components=1
           echo "$RUNNER_TEMP/llvm-mingw/bin" >> "$GITHUB_PATH"
 
-      - name: Configure (Win32)
+      - name: Configure
         run: |
           cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release \
-                -DCMAKE_TOOLCHAIN_FILE="$PWD/cmake/toolchain/mingw-i686.cmake" \
+                -DCMAKE_TOOLCHAIN_FILE="$PWD/cmake/toolchain/mingw-x86_64.cmake" \
                 "-DWXL_SDK_PATCH=${{ steps.v.outputs.patch }}"
 
       - name: Build

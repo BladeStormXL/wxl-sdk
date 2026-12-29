@@ -16,32 +16,30 @@ namespace
 
     using wxl::GxGround;
 
-    constexpr size_t At(size_t x86, size_t x64) { return sizeof(void*) == 4 ? x86 : x64; }
-
-#define PLACED(type, member, x86, x64) static_assert(offsetof(type, member) == At(x86, x64))
-    PLACED(WXL_GxGroundLayer, weights, 8, 16);
-    PLACED(WXL_GxGroundLayer, weightBytes, 12, 24);
-    PLACED(WXL_GxGroundLayer, repeats, 24, 36);
-    PLACED(WXL_GxGroundLayer, move, 36, 48);
-    PLACED(WXL_GxGroundChunk, row, 8, 8);
-    PLACED(WXL_GxGroundChunk, mix, 16, 16);
-    PLACED(WXL_GxGroundChunk, layerCount, 28, 28);
-    PLACED(WXL_GxGroundChunk, holes, 36, 36);
-    PLACED(WXL_GxGroundChunk, layerBytes, 44, 44);
-    PLACED(WXL_GxGroundChunk, heights, 48, 48);
-    PLACED(WXL_GxGroundChunk, layers, 64, 80);
-    PLACED(WXL_GxGroundFog, planeCurve, 40, 40);
-    PLACED(WXL_GxGroundFog, nearColour, 60, 60);
-    PLACED(WXL_GxGroundFog, sunColour, 116, 116);
-    PLACED(WXL_GxGroundFog, endCurve, 148, 148);
-    PLACED(WXL_GxGroundFrame, sunDirection, 8, 8);
-    PLACED(WXL_GxGroundFrame, skyAmbient, 32, 32);
-    PLACED(WXL_GxGroundFrame, fogCount, 68, 68);
-    PLACED(WXL_GxGroundFrame, visibleCount, 76, 76);
-    PLACED(WXL_GxGroundFrame, fogs, 88, 88);
-    PLACED(WXL_GxGroundFrame, visible, 92, 96);
-    PLACED(WXL_GxGroundApi, Session, 12, 16);
-    PLACED(WXL_GxGroundApi, LastError, 36, 64);
+#define PLACED(type, member, at) static_assert(offsetof(type, member) == (at))
+    PLACED(WXL_GxGroundLayer, weights, 16);
+    PLACED(WXL_GxGroundLayer, weightBytes, 24);
+    PLACED(WXL_GxGroundLayer, repeats, 36);
+    PLACED(WXL_GxGroundLayer, move, 48);
+    PLACED(WXL_GxGroundChunk, row, 8);
+    PLACED(WXL_GxGroundChunk, mix, 16);
+    PLACED(WXL_GxGroundChunk, layerCount, 28);
+    PLACED(WXL_GxGroundChunk, holes, 36);
+    PLACED(WXL_GxGroundChunk, layerBytes, 44);
+    PLACED(WXL_GxGroundChunk, heights, 48);
+    PLACED(WXL_GxGroundChunk, layers, 80);
+    PLACED(WXL_GxGroundFog, planeCurve, 40);
+    PLACED(WXL_GxGroundFog, nearColour, 60);
+    PLACED(WXL_GxGroundFog, sunColour, 116);
+    PLACED(WXL_GxGroundFog, endCurve, 148);
+    PLACED(WXL_GxGroundFrame, sunDirection, 8);
+    PLACED(WXL_GxGroundFrame, skyAmbient, 32);
+    PLACED(WXL_GxGroundFrame, fogCount, 68);
+    PLACED(WXL_GxGroundFrame, visibleCount, 76);
+    PLACED(WXL_GxGroundFrame, fogs, 88);
+    PLACED(WXL_GxGroundFrame, visible, 96);
+    PLACED(WXL_GxGroundApi, Session, 16);
+    PLACED(WXL_GxGroundApi, LastError, 64);
 #undef PLACED
 
     static_assert(WXL_GX_GROUND_READY_WORDS * 32u == WXL_GX_GROUND_MAX_CHUNKS);

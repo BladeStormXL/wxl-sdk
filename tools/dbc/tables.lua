@@ -3,22 +3,58 @@
 --
 -- The names of tables and columns come from the definitions of WoWDBDefs (https://github.com/wowdev/WoWDBDefs), under the
 -- Creative Commons Attribution-ShareAlike 4.0 licence (https://creativecommons.org/licenses/by-sa/4.0/). They were changed:
--- `columns` below names, renames, joins and types some columns, `absent` leaves tables out.
+-- `columns` below names, renames, joins and types some columns, and `tables` leaves some out.
 
 return {
   -- The commit of https://github.com/wowdev/WoWDBDefs the committed files were made from.
   commit = "f7071517cd5f0d04e0abe90cdd377ad08e9cf2e3",
 
-  -- A 64-bit client holds no 3.3.5 row of these: the service has no table of these names on either client.
-  absent = { "AnimationData", "Emotes", "Light", "LightParams", "LightSkybox" },
-
-  -- The stores of WowClientDB_RLE: their records are reached through an array of pointers, and packed unless dbCompress
-  -- is 0 (LoadRecords 0x006608B0 for Spell, 0x0065C9A0 for ItemDisplayInfo, 0x007EC520 for the two of the light).
-  packed = { "Spell", "ItemDisplayInfo", "LightIntBand", "LightFloatBand" },
-
-  -- The 32-bit client reads these at the first word it declines (DeclinedWordsInitialize 0x007E08E0), and the others at its
-  -- start (StaticDBLoadAll 0x006337D0).
-  late = { "DeclinedWord", "DeclinedWordCases" },
+  -- The tables of the service. AnimationData, Emotes, Light, LightParams and LightSkybox are left out: the client holds no
+  -- 3.3.5 row of them.
+  tables = {
+    "Achievement", "Achievement_Category", "Achievement_Criteria", "AreaGroup", "AreaPOI", "AreaTable", "AreaTrigger",
+    "AttackAnimKits", "AttackAnimTypes", "AuctionHouse", "BankBagSlotPrices", "BannedAddons", "BarberShopStyle",
+    "BattlemasterList", "CameraShakes", "Cfg_Categories", "Cfg_Configs", "CharacterFacialHairStyles", "CharBaseInfo",
+    "CharHairGeosets", "CharSections", "CharStartOutfit", "CharTitles", "ChatChannels", "ChatProfanity", "ChrClasses",
+    "ChrRaces", "CinematicCamera", "CinematicSequences", "CreatureDisplayInfo", "CreatureDisplayInfoExtra",
+    "CreatureFamily", "CreatureModelData", "CreatureMovementInfo", "CreatureSoundData", "CreatureSpellData",
+    "CreatureType", "CurrencyCategory", "CurrencyTypes", "DanceMoves", "DeathThudLookups", "DeclinedWord",
+    "DeclinedWordCases", "DestructibleModelData", "DungeonEncounter", "DungeonMap", "DungeonMapChunk",
+    "DurabilityCosts", "DurabilityQuality", "EmotesText", "EmotesTextData", "EmotesTextSound", "EnvironmentalDamage",
+    "Exhaustion", "Faction", "FactionGroup", "FactionTemplate", "FileData", "FootprintTextures",
+    "FootstepTerrainLookup", "GameObjectArtKit", "GameObjectDisplayInfo", "GameTables", "GameTips", "GemProperties",
+    "GlyphProperties", "GlyphSlot", "GMSurveyAnswers", "GMSurveyCurrentSurvey", "GMSurveyQuestions",
+    "GMSurveySurveys", "GMTicketCategory", "GroundEffectDoodad", "GroundEffectTexture", "gtBarberShopCostBase",
+    "gtChanceToMeleeCrit", "gtChanceToMeleeCritBase", "gtChanceToSpellCrit", "gtChanceToSpellCritBase",
+    "gtCombatRatings", "gtNPCManaCostScaler", "gtOCTClassCombatRatingScalar", "gtOCTRegenHP", "gtOCTRegenMP",
+    "gtRegenHPPerSpt", "gtRegenMPPerSpt", "HelmetGeosetVisData", "HolidayDescriptions", "HolidayNames", "Holidays",
+    "Item", "ItemBagFamily", "ItemClass", "ItemCondExtCosts", "ItemDisplayInfo", "ItemExtendedCost",
+    "ItemGroupSounds", "ItemLimitCategory", "ItemPetFood", "ItemPurchaseGroup", "ItemRandomProperties",
+    "ItemRandomSuffix", "ItemSet", "ItemSubClass", "ItemSubClassMask", "ItemVisualEffects", "ItemVisuals",
+    "Languages", "LanguageWords", "LFGDungeonExpansion", "LFGDungeonGroup", "LFGDungeons", "LightFloatBand",
+    "LightIntBand", "LiquidMaterial", "LiquidType", "LoadingScreens", "LoadingScreenTaxiSplines", "Lock", "LockType",
+    "MailTemplate", "Map", "MapDifficulty", "Material", "Movie", "MovieFileData", "MovieVariation", "NameGen",
+    "NamesProfanity", "NamesReserved", "NPCSounds", "ObjectEffect", "ObjectEffectGroup", "ObjectEffectModifier",
+    "ObjectEffectPackage", "ObjectEffectPackageElem", "OverrideSpellData", "Package", "PageTextMaterial",
+    "PaperDollItemFrame", "ParticleColor", "PetPersonality", "PowerDisplay", "PVPDifficulty", "QuestFactionReward",
+    "QuestInfo", "QuestSort", "QuestXP", "RandPropPoints", "Resistances", "ScalingStatDistribution",
+    "ScalingStatValues", "ScreenEffect", "ServerMessages", "SheatheSoundLookups", "SkillCostsData", "SkillLine",
+    "SkillLineAbility", "SkillLineCategory", "SkillRaceClassInfo", "SkillTiers", "SoundAmbience", "SoundEmitters",
+    "SoundEntries", "SoundEntriesAdvanced", "SoundFilter", "SoundFilterElem", "SoundProviderPreferences",
+    "SoundSamplePreferences", "SoundWaterType", "SpamMessages", "Spell", "SpellCastTimes", "SpellCategory",
+    "SpellChainEffects", "SpellDescriptionVariables", "SpellDifficulty", "SpellDispelType", "SpellDuration",
+    "SpellEffectCameraShakes", "SpellFocusObject", "SpellIcon", "SpellItemEnchantment",
+    "SpellItemEnchantmentCondition", "SpellMechanic", "SpellMissile", "SpellMissileMotion", "SpellRadius",
+    "SpellRange", "SpellRuneCost", "SpellShapeshiftForm", "SpellVisual", "SpellVisualEffectName", "SpellVisualKit",
+    "SpellVisualKitAreaModel", "SpellVisualKitModelAttach", "StableSlotPrices", "Startup_Strings", "Stationery",
+    "StringLookups", "SummonProperties", "Talent", "TalentTab", "TaxiNodes", "TaxiPath", "TaxiPathNode",
+    "TeamContributionPoints", "TerrainType", "TerrainTypeSounds", "TotemCategory", "TransportAnimation",
+    "TransportPhysics", "TransportRotation", "UISoundLookups", "UnitBlood", "UnitBloodLevels", "Vehicle",
+    "VehicleSeat", "VehicleUIIndicator", "VehicleUIIndSeat", "VideoHardware", "VocalUISounds", "WeaponImpactSounds",
+    "WeaponSwingSounds2", "Weather", "WMOAreaTable", "WorldChunkSounds", "WorldMapArea", "WorldMapContinent",
+    "WorldMapOverlay", "WorldMapTransforms", "WorldSafeLocs", "WorldStateUI", "WorldStateZoneSounds",
+    "ZoneIntroMusicTable", "ZoneMusic",
+  },
 
   -- The client numbers the rows of these by their place in the file, in a last member of the record that no column fills
   -- (WowClientDB<T>::LoadRecords: SetID when T::NeedIDAssigned). Cfg_Configs and

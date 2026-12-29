@@ -14,8 +14,6 @@
 
 #include "wxl/abi/Plugin.h"
 
-#if defined(WXL_ARCH_X64)
-
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -281,7 +279,5 @@ WXL_ECS_LAYOUT(WXL_EcsFieldChanges, 32, table, 24);
 WXL_ECS_LAYOUT(WXL_EcsTable, 184, FindTable, 176);
 
 #undef WXL_ECS_LAYOUT
-
-#endif /* WXL_ARCH_X64 */
 
 #endif /* WXL_ECS_API_H */

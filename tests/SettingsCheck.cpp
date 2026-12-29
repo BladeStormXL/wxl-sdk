@@ -71,7 +71,7 @@ int main()
     CHECK(g_declared[1].kind == WXL_SETTING_KIND_NUMBER && g_declared[1].max == 30.0 && g_declared[1].step == 0.5);
     CHECK(std::string(g_declared[3].ui) == "checkbox");
     CHECK(settings->Times == 3 && settings->Delay == 2.0f && settings->Enabled);
-    CHECK(settings->Text == "Welcome back, level %u.");
+    CHECK(settings->Text == "Welcome back.");
 
     std::vector<std::string> seen;
     auto changed = settings.Changed().Connect([&](const wxl::events::SettingChangedArgs& e) {

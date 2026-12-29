@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// A fake core for the checks and the fake host: the WXL_Api table, its bus, services and, in x86, hooks and patches.
+// A fake core for the checks and the fake host: the WXL_Api table, its bus and its services.
 
 #pragma once
 
@@ -8,7 +8,6 @@
 #include "wxl/abi/Plugin.h"
 
 #include <algorithm>
-#include <set>
 #include <cstdarg>
 #include <cstdio>
 #include <cstdlib>
@@ -40,12 +39,10 @@ namespace fake
     inline std::vector<Entry*>      g_entries; // index = connection index
     inline std::vector<std::string> g_log;
     inline std::vector<Service>     g_services;
-    inline std::vector<std::string> g_hooks;    // "point" or "label @0x..." per raw detour
-    inline std::vector<std::string> g_patches;  // "label @0x... (n bytes)"
-    inline std::vector<std::string> g_refused;  // what the core would have refused, and why
+    inline std::vector<std::string> g_hooks;    // always empty: the table takes no detour
+    inline std::vector<std::string> g_refused;  // always empty: nothing here asks for a permission
     inline std::vector<std::string> g_lookups;  // "name vN" per GetInterface
-    inline bool                     g_lowLevel = true;   // permissions.low_level of the extension
-    inline std::set<std::string>    g_points;            // the known hook points; empty: any
+    inline bool                     g_lowLevel = true;   // permissions.low_level; nothing here asks it
     inline int                      g_walking  = 0;
     inline uint32_t                 g_releases = 0;
 
@@ -148,81 +145,6 @@ namespace fake
         return n;
     }
 
-#if defined(WXL_ARCH_X86)
-    /// What a recorded detour's next link points at: there is no client function behind it.
-    inline void Unreachable()
-    {
-        std::printf("FAIL a detour called the next link of its chain: there is no client in the fake host\n");
-        std::fflush(stdout);
-        std::_Exit(3);
-    }
-
-    inline void Link(void** original) { *original = reinterpret_cast<void*>(&Unreachable); }
-
-    inline bool MayHook(const std::string& what)
-    {
-        if (g_lowLevel) return true;
-        g_refused.push_back(what + ": needs \"permissions\": { \"low_level\": true } in wxl.json");
-        return false;
-    }
-
-    inline int __cdecl HookAttach(const char* name, uintptr_t target, void* detour, void** original, int)
-    {
-        char what[160];
-        std::snprintf(what, sizeof what, "%s @0x%08X", name ? name : "?", unsigned(target));
-        if (!target || !detour || !original || !MayHook(what)) return 0;
-        g_hooks.push_back(what);
-        Link(original);
-        return 1;
-    }
-
-    inline int __cdecl HookAttachEx(const char* name, uintptr_t target, void* detour, void** original, int priority,
-                                    uint32_t flags)
-    {
-        if (!(flags & WXL_HOOK_RESIDENT)) return HookAttach(name, target, detour, original, priority);
-        char what[160];
-        std::snprintf(what, sizeof what, "%s @0x%08X (resident)", name ? name : "?", unsigned(target));
-        if (!target || !detour || !original || !MayHook(what)) return 0;
-        g_hooks.push_back(what);
-        Link(original);
-        return 1;
-    }
-
-    inline int __cdecl HookAttachByName(const char* point, void* detour, void** original, int)
-    {
-        const std::string name = point ? point : "";
-        if (!detour || !original || !MayHook(name)) return 0;
-        if (!g_points.empty() && !g_points.count(name))
-        {
-            g_refused.push_back(name + ": no such hook point (wxl/HookPoints.def)");
-            return 0;
-        }
-        g_hooks.push_back(name);
-        Link(original);
-        return 1;
-    }
-
-    inline int __cdecl InterceptAttach(const char* name, uintptr_t target, void* detour, void** original)
-    {
-        if (!target || !detour || !original) return 0;
-        char what[160];
-        std::snprintf(what, sizeof what, "%s @0x%08X (interceptor)", name ? name : "?", unsigned(target));
-        g_hooks.push_back(what);
-        Link(original);
-        return 1;
-    }
-
-    inline int __cdecl Patch(const char* name, uintptr_t address, const void*, const void* bytes, uint32_t length)
-    {
-        char what[160];
-        std::snprintf(what, sizeof what, "%s @0x%08X (%u bytes)", name ? name : "?", unsigned(address), length);
-        if (!address || !bytes || !length) return WXL_E_INVALID_ARGUMENT;
-        if (!MayHook(what)) return WXL_E_DENIED;
-        g_patches.push_back(what);
-        return WXL_OK;
-    }
-#endif
-
     inline uint32_t __cdecl Self() { return 1; }
 
     /// Runs fn(context) under a guard, as the core runs an extension's code: 0 when it returned, else the code of the
@@ -283,13 +205,6 @@ namespace fake
         api.Run              = &Run;
         api.PublishInterface = &Publish;
         api.GetInterface     = &GetInterface;
-#if defined(WXL_ARCH_X86)
-        api.HookAttach       = &HookAttach;
-        api.HookAttachByName = &HookAttachByName;
-        api.InterceptAttach  = &InterceptAttach;
-        api.Patch            = &Patch;
-        api.HookAttachEx     = &HookAttachEx;
-#endif
         return api;
     }
 }

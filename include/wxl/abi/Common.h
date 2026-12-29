@@ -4,18 +4,12 @@
 #ifndef WXL_COMMON_H
 #define WXL_COMMON_H
 
-// --- Target: Windows, x86 (the 32-bit client) or x86-64 (a 64-bit host); exactly one WXL_ARCH_* is defined ---
-#if !defined(_WIN32)
-#error "WarcraftXL targets Windows: build with an x86 or x86-64 Windows toolchain (i686- or x86_64-w64-mingw32)"
+// --- Target: 64-bit Windows --------------------------------------------------------------------
+#if !defined(_WIN32) || !(defined(__x86_64__) || defined(_M_X64))
+#error "WarcraftXL targets 64-bit Windows alone: build with an x86-64 toolchain (x86_64-w64-mingw32)"
 #endif
 #define WXL_PLATFORM_WINDOWS 1
-#if defined(__x86_64__) || defined(_M_X64)
 #define WXL_ARCH_X64         1
-#elif defined(__i386__) || defined(_M_IX86)
-#define WXL_ARCH_X86         1
-#else
-#error "WarcraftXL targets x86 and x86-64 Windows only"
-#endif
 
 // --- Compiler: exactly one WXL_COMPILER_* is 1 ---------------------------------------------------
 #if defined(__clang__)

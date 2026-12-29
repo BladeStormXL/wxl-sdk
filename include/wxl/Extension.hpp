@@ -112,17 +112,14 @@ namespace wxl
 #include "wxl/Overrides.def"
 #undef WXL_OVERRIDE
                 }
-                if (g_schedulerRuns) g_schedulerRuns(true);
                 base.OnStart();
             }
 
-            /// Runs OnStop under the guard, then ends the task scheduler's tick, the overridden events and every
-            /// On handler. The extension's members (its tasks) end after this, while the scheduler still lives.
+            /// Runs OnStop under the guard, then ends the overridden events and every On handler.
             static void Stop(T& extension)
             {
                 Extension& base = extension;
                 Guarded([&] { base.OnStop(); });
-                if (g_schedulerRuns) g_schedulerRuns(false);
                 for (WXL_Connection& c : base.m_events)
                 {
                     if (c.generation != 0 && Has(&WXL_Api::Disconnect)) Api()->Disconnect(c);

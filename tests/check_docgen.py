@@ -43,10 +43,6 @@ CLASS_HEAD = re.compile(r"\b(?:class|struct|union)\s+(?:\[\[|alignas\b)")
 
 # What the reference must list from the extension headers, as (kind, qualified name, file).
 REQUIRED = [
-    ("class", "wxl::Interceptor", "include/wxl/Intercept.hpp"),
-    ("class", "wxl::Interception", "include/wxl/Intercept.hpp"),
-    ("function", "wxl::Intercept", "include/wxl/Intercept.hpp"),
-    ("function", "wxl::Patch", "include/wxl/Patch.hpp"),
     ("class", "wxl::Signal", "include/wxl/Signal.hpp"),
     ("class", "wxl::Connection", "include/wxl/Signal.hpp"),
     ("function", "wxl::SignalOf", "include/wxl/Signal.hpp"),
@@ -69,9 +65,7 @@ def walk(items):
 
 def all_items(api):
     """Every item of the model, at every depth."""
-    groups = [api["eventTypes"], api["framework"]["items"], api["objects"]]
-    groups += [b["items"] for b in api["bindings"]]
-    for group in groups:
+    for group in (api["eventTypes"], api["framework"]["items"]):
         yield from walk(group)
 
 

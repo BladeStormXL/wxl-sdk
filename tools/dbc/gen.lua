@@ -4,13 +4,10 @@
 --
 --   luajit gen.lua --dbd <WoWDBDefs definitions folder> --core <core checkout> [--check]
 --
---   <core>/src/runtime/dbc/Catalog.gen.cpp  the tables and their columns, by name: both clients
---   <core>/src/engine/dbc/Stores.gen.cpp    where the 32-bit client holds each one, and its records
+--   <core>/src/runtime/dbc/Catalog.gen.cpp  the tables and their columns, by name
 --
--- The tables are the stores of WowClientDB<T> and WowClientDB_RLE<T> the offsets name (g_<table>DB), but those tables.lua
--- leaves out. The columns are those of the layout of build 12340. A record in memory has a member for each column in the
--- order of the file, a localised text being one pointer; its offsets are computed here, and held against the record of the
--- offsets where they have one. --check writes nothing and exits 1 when a file is not what the definitions give.
+-- The tables are those tables.lua lists, the columns those of the layout of build 12340. --check writes nothing and exits 1
+-- when the file is not what the definitions give.
 
 local here = (arg[0]:match("^(.*)[/\\]") or ".")
 local BUILD = "3.3.5.12340"
@@ -37,7 +34,7 @@ end
 
 local facts = dofile(here .. "/tables.lua")
 local function set(list) local s = {}; for _, name in ipairs(list) do s[name] = true end; return s end
-local absent, packed, numbered, late = set(facts.absent), set(facts.packed), set(facts.numbered), set(facts.late)
+local numbered = set(facts.numbered)
 
 -- ---- the definitions --------------------------------------------------------------------------------------------------
 
@@ -118,85 +115,28 @@ local function definition(name)
   return fields
 end
 
--- ---- the client's stores ------------------------------------------------------------------------------------------------
+-- ---- the tables -----------------------------------------------------------------------------------------------------------
 
-local offsets = here .. "/../../include/wxl/offsets"
-local globals = read(offsets .. "/free/G.hpp") or fail("no %s/free/G.hpp", offsets)
-
--- A definition's name by its store's: g_spellDB is Spell. The names differ by case alone.
-local names = {}
-do
-  local list = read(opts.dbd .. "/../manifest.json") or fail("no manifest.json beside %s", opts.dbd)
-  for name in list:gmatch('"tableName"%s*:%s*"([%w_]+)"') do names[name:lower()] = names[name:lower()] or {}; table.insert(names[name:lower()], name) end
-end
-
---- The size of the record and its members by offset, as the offsets give them; nil when they do not.
-local function record(name)
-  for _, spelt in ipairs(names[name:lower()]) do
-    local text = read(offsets .. "/" .. spelt .. "Rec.hpp")
-    local body = text and text:match("::fields%s*\n{\n(.-)\n}")
-    if body then
-      local out = { size = tonumber(body:match("kSize = (0x%x+)")), at = {} }
-      for member, at, kind in body:gmatch("size_t ([%w_]+) = (0x%x+); // (%w+)") do out.at[tonumber(at)] = { member, kind } end
-      return out
-    end
-  end
-end
-
-local WIDTH = { Number = 4, Float = 4, Text = 4, Localised = 4, Byte = 1 }
-local MEMBER = { Number = { i32 = true, u32 = true }, Float = { f32 = true }, Text = { ptr = true }, Localised = { ptr = true },
-                 Byte = { u8 = true, i8 = true } }
+local WIDTH = { Number = 4, Float = 4, Byte = 1, Text = 4 }
 
 local tables = {}
-for store in globals:gmatch("uintptr_t (g_[%w_]+DB) = 0x") do
-  local lower = store:match("^g_(.*)DB$"):lower()
-  local name, fields
-  for _, spelt in ipairs(names[lower] or fail("no definition for %s", store)) do
-    fields = definition(spelt)
-    if fields then name = spelt; break end
+for _, name in ipairs(facts.tables) do
+  local fields = definition(name) or fail("no layout of %s for %s", BUILD, name)
+  local t = { name = name, fields = fields, numbered = numbered[name], columns = 0, row = 0 }
+  if numbered[name] then numbered[name] = "seen" end
+  local seen, id = {}, t.numbered
+  for _, f in ipairs(fields) do
+    if seen[f.name] then fail("%s: two columns named %s", name, f.name) end
+    seen[f.name] = true
+    f.column = t.columns
+    t.columns = t.columns + (f.kind == "Localised" and LANGUAGE_COLUMNS or f.count)
+    t.row = t.row + (f.kind == "Localised" and LANGUAGE_COLUMNS * 4 or WIDTH[f.kind] * f.count)
+    id = id or f.id or f.name == facts.ids[name]
   end
-  if not name then fail("no layout of %s for %s", BUILD, store) end
-  if absent[name] then absent[name] = "seen"
-  else
-    local t = { name = name, store = store, fields = fields, packed = packed[name], numbered = numbered[name], late = late[name],
-                columns = 0, row = 0 }
-    if packed[name] then packed[name] = "seen" end
-    if numbered[name] then numbered[name] = "seen" end
-    if late[name] then late[name] = "seen" end
-    local at, seen = 0, {}
-    for _, f in ipairs(fields) do
-      if seen[f.name] then fail("%s: two columns named %s", name, f.name) end
-      seen[f.name] = true
-      local width = WIDTH[f.kind]
-      at = math.ceil(at / width) * width
-      f.column, f.offset = t.columns, at
-      at = at + width * f.count
-      t.columns = t.columns + (f.kind == "Localised" and LANGUAGE_COLUMNS or f.count)
-      t.row = t.row + (f.kind == "Localised" and LANGUAGE_COLUMNS * 4 or width * f.count)
-      if f.id then t.id = f.offset end
-    end
-    at = math.ceil(at / 4) * 4
-    if t.numbered then t.id, at = at, at + 4 end
-    for _, f in ipairs(fields) do if f.name == facts.ids[name] then t.id = f.offset end end
-    if not t.id then fail("%s: nothing numbers its rows", name) end
-    t.size = at
-    local client = record(name)
-    if client then
-      if client.size ~= t.size then fail("%s: a record of 0x%X bytes, the client's has 0x%X", name, t.size, client.size) end
-      for _, f in ipairs(fields) do
-        local member = client.at[f.offset]
-        if member and not MEMBER[f.kind][member[2]] then
-          fail("%s.%s: a %s, and the client's %s is of the type %s", name, f.name, f.kind, member[1], member[2])
-        end
-      end
-      t.held = true
-    end
-    tables[#tables + 1] = t
-  end
+  if not id then fail("%s: nothing numbers its rows", name) end
+  tables[#tables + 1] = t
 end
-for what, list in pairs({ absent = absent, packed = packed, numbered = numbered, late = late }) do
-  for name, seen in pairs(list) do if seen == true then fail("tables.lua: %s names %s, which has no store", what, name) end end
-end
+for name, seen in pairs(numbered) do if seen == true then fail("tables.lua: numbered names %s, which is no table", name) end end
 table.sort(tables, function(a, b) return a.name:lower() < b.name:lower() end)
 
 -- ---- the files ------------------------------------------------------------------------------------------------------------
@@ -258,57 +198,14 @@ w("    };")
 w("    static_assert(sizeof(kTables) / sizeof(kTables[0]) == kTableCount);")
 w("}")
 
-local stores, s = writer()
-head(s, {
-  "Where the 32-bit client holds each table of the catalogue, and where the members of a record are: one for each column in",
-  "the order of the file, a localised text being one pointer.",
-})
-s('#include "engine/dbc/ClientRows.hpp"')
-s("")
-s("#include <wxl/offsets/free/G.hpp>")
-s("")
-s("namespace wxl::dbc")
-s("{")
-s("    namespace")
-s("    {")
-s("        namespace off = wxl::offsets;")
-s("")
-s("        // The offset of the first element of each field, in the order of the catalogue.")
-s("        constexpr uint16_t kAll[] = {")
-for _, t in ipairs(tables) do
-  s("            // %s", t.name)
-  local line = {}
-  for n, f in ipairs(t.fields) do
-    line[#line + 1] = ("0x%X,"):format(f.offset)
-    if #line == 16 or n == #t.fields then s("            " .. table.concat(line, " ")); line = {} end
-  end
+local path, text, stale = opts.core .. "/src/runtime/dbc/Catalog.gen.cpp", table.concat(catalog, "\n") .. "\n", false
+if opts.check then
+  stale = read(path) ~= text
+  if stale then io.stderr:write("dbc --check: ", path, " is not what the definitions give\n") end
+else
+  local f = io.open(path, "wb") or fail("cannot write %s", path)
+  f:write(text)
+  f:close()
 end
-s("        };")
-s("    }")
-s("")
-s("    // The store, the bytes of a record, the member that holds the number of the row, whether the store is one of")
-s("    // WowClientDB_RLE, whether it is read after the others, the offsets.")
-s("    const Layout kLayouts[] = {")
-for _, t in ipairs(tables) do
-  s("        { off::%s, 0x%X, 0x%X, %s, %s, kAll + %d }, // %s", t.store, t.size, t.id, t.packed and "true" or "false",
-    t.late and "true" or "false", t.first, t.name)
-end
-s("    };")
-s("    static_assert(sizeof(kLayouts) / sizeof(kLayouts[0]) == runtime::dbc::kTableCount);")
-s("}")
-
-local stale, held = 0, 0
-for _, t in ipairs(tables) do held = held + (t.held and 1 or 0) end
-for path, lines in pairs({ ["src/runtime/dbc/Catalog.gen.cpp"] = catalog, ["src/engine/dbc/Stores.gen.cpp"] = stores }) do
-  local text = table.concat(lines, "\n") .. "\n"
-  path = opts.core .. "/" .. path
-  if opts.check then
-    if read(path) ~= text then io.stderr:write("dbc --check: ", path, " is not what the definitions give\n"); stale = stale + 1 end
-  else
-    local f = io.open(path, "wb") or fail("cannot write %s", path)
-    f:write(text)
-    f:close()
-  end
-end
-print(("dbc: %d tables, %d fields, %d records held against the offsets%s"):format(#tables, first, held, opts.check and ", checked" or ""))
-os.exit(stale == 0 and 0 or 1)
+print(("dbc: %d tables, %d fields%s"):format(#tables, first, opts.check and ", checked" or ""))
+os.exit(stale and 1 or 0)

@@ -1,20 +1,17 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-# The API model the site and the text files are built from: events, overrides, extension API, objects, bindings.
+# The API model the site and the text files are built from: events, overrides, extension API.
 
 from def_tables import parse_table, row_args
 from doc_comments import EMPTY_DOC
 from headers import banner, parse_header
 from signatures import tidy
 
-OBJECT_BASE_FILES = ["Object.hpp", "Unit.hpp", "Player.hpp"]  # the base chain, documented in order
 # The extension-authoring surface, one top-level header each.
-PLUMBING_FILES = ["Extension.hpp", "Export.hpp", "Listener.hpp", "Log.hpp", "Core.hpp", "Hook.hpp", "Intercept.hpp",
-                  "Patch.hpp", "Signal.hpp", "Service.hpp", "Storage.hpp", "Profiles.hpp", "AllSettings.hpp",
-                  "Settings.hpp", "Result.hpp"]
+PLUMBING_FILES = ["Extension.hpp", "Export.hpp", "Listener.hpp", "Log.hpp", "Core.hpp", "Signal.hpp", "Service.hpp",
+                  "Storage.hpp", "Profiles.hpp", "AllSettings.hpp", "Settings.hpp", "Result.hpp"]
 
 FRAMEWORK_DESCRIPTION = ("What an extension is built out of: the Extension class and Export, On and its handlers, "
-                         "the log, a typed hook, interceptors, byte patches, signals, the services and the "
-                         "core's own, the per-extension settings and the Result its calls answer.")
+                         "the log, signals, the services and the core's own, the per-extension settings and the Result its calls answer.")
 
 
 def build_events(root, include):
@@ -58,29 +55,6 @@ def build_overrides(root, include, framework):
              "signature": cls["signature"] if cls else None, "hooks": hooks}]
 
 
-def build_objects(root, include):
-    """The classes and structs of include/wxl/objects/, the base chain first."""
-    names = [p.name for p in sorted((include / "objects").glob("*.hpp"))]
-    ordered = OBJECT_BASE_FILES + [n for n in names if n not in OBJECT_BASE_FILES]
-    objects = []
-    for f in ordered:
-        h = parse_header(include / "objects" / f, root)
-        objects.extend(it for it in h["items"] if it["kind"] in ("class", "struct"))
-    return objects
-
-
-def build_bindings(root, include):
-    """One entry per header of include/wxl/game/."""
-    bindings = []
-    for p in sorted((include / "game").glob("*.hpp")):
-        h = parse_header(p, root)
-        ns = ", ".join(h["namespaces"])
-        bindings.append({"file": h["file"], "name": p.name, "namespace": ns,
-                         "label": p.stem + (" (" + ns + ")" if ns else ""),
-                         "description": h["description"] or h["banner"], "items": h["items"]})
-    return bindings
-
-
 def build_api(root):
     """The whole model, as data.js holds it, from the headers under `root` (the SDK's checkout)."""
     include = root / "include" / "wxl"
@@ -90,8 +64,7 @@ def build_api(root):
     for f in PLUMBING_FILES:
         framework_items.extend(parse_header(include / f, root)["items"])
     return {"events": events, "eventTypes": event_types, "scripts": scripts,
-            "framework": {"description": FRAMEWORK_DESCRIPTION, "items": framework_items},
-            "objects": build_objects(root, include), "bindings": build_bindings(root, include)}
+            "framework": {"description": FRAMEWORK_DESCRIPTION, "items": framework_items}}
 
 
 def count_items(items):

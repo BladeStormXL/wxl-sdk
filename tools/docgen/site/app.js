@@ -237,7 +237,7 @@
       });
     });
 
-    // Extension API: the extension, export, handler, log, hook, intercept, patch, signal, service,
+    // Extension API: the extension, export, handler, log, signal, service,
     // settings and result headers.
     // Each item carries its own file, so the group itself names none.
     var fw = add(null, { id: "framework", label: "Extension API", group: true, desc: api.framework.description,
@@ -245,28 +245,6 @@
         '<div class="desc">' + prose(fw.desc) + "</div>" + overview(fw); } });
     roots.push(fw);
     api.framework.items.forEach(function (it) { itemNode(fw, it, "framework"); });
-
-    // Objects
-    var ob = add(null, { id: "objects", label: "Objects", group: true,
-      desc: "Handles over resident client objects: Object, Unit : Object, Player : Unit.",
-      render: function () { return plain("Objects") + '<div class="desc">' + prose(ob.desc) + "</div>" + overview(ob); } });
-    roots.push(ob);
-    api.objects.forEach(function (it) { itemNode(ob, it, "objects"); });
-
-    // Bindings
-    var bd = add(null, { id: "bindings", label: "Bindings", group: true,
-      desc: "Typed engine bindings, one header per area under include/wxl/game/.",
-      render: function () { return plain("Bindings") + '<div class="desc">' + prose(bd.desc) + "</div>" + overview(bd); } });
-    roots.push(bd);
-    api.bindings.forEach(function (b) {
-      var bn = add(bd, { id: "bindings/" + b.name, label: b.label, group: true, desc: b.description,
-        render: function () {
-          return plain(b.name) + '<div class="meta ' + TW.meta + '">' + esc(b.file) +
-            (b.namespace ? " &middot; <code class=\"ccode " + TW.ccode + "\">" + esc(b.namespace) + "</code>" : "") + "</div>" +
-            '<div class="desc">' + prose(b.description) + "</div>" + section("Contents") + overview(bn);
-        } });
-      b.items.forEach(function (it) { itemNode(bn, it, "bindings/" + b.name); });
-    });
 
     return roots;
   }

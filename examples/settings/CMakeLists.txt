@@ -6,6 +6,5 @@ find_package(WarcraftXL 1.2 CONFIG REQUIRED)
 
 wxl_add_extension(wxl-greeter
     SOURCES src/Greeter.cpp
-    SETTINGS src/GreeterSettings.hpp
-    LINK WarcraftXL::game)
+    SETTINGS src/GreeterSettings.hpp)
 wxl_add_load_test(wxl-greeter)

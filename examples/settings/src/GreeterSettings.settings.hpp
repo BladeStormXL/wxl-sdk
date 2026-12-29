@@ -10,7 +10,7 @@ struct wxl::SettingsTraits<::GreeterSettings>
 {
     static constexpr const char* kSection = "Greeter";
     static constexpr ::wxl::SettingInfo kInfos[] = {
-        {"Text", WXL_SETTING_KIND_TEXT, "What the greeting says; %u is the player's level.", 0.0, -1.0, 0.0, "input"},
+        {"Text", WXL_SETTING_KIND_TEXT, "What the greeting says.", 0.0, -1.0, 0.0, "input"},
         {"Delay", WXL_SETTING_KIND_NUMBER, "Seconds after entering the world before the greeting.", 0.0, 30.0, 0.5, "slider"},
         {"Times", WXL_SETTING_KIND_INTEGER, "How many times a session it greets.", 1.0, 10.0, 0.0, "slider"},
         {"Enabled", WXL_SETTING_KIND_BOOL, "Whether it greets at all.", 0.0, -1.0, 0.0, "checkbox"},

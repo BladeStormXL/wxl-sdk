@@ -144,14 +144,6 @@ namespace wxl
         {
             delete static_cast<Slot<P>*>(user);
         }
-
-        template <class P>
-        class NextAwaiter; // wxl/Task.hpp
-
-        /// Set by the extension's task scheduler once something waited (wxl/Task.hpp): the extension's lifecycle
-        /// stops it (false) with the extension, before the extension's members and their tasks end, and lets it
-        /// run again (true) when it starts.
-        inline void (*g_schedulerRuns)(bool runs) = nullptr;
     }
 
     /// A bus event, maybe about one object, maybe reshaped by a source. Priority(), Filter() and
@@ -213,15 +205,9 @@ namespace wxl
             return Connection(id);
         }
 
-        /// In a wxl::Task: the next payload that passes the filters (wxl/Task.hpp).
-        detail::NextAwaiter<P> Next(float timeout = 0) const;
-
         const char* Name() const { return m_name; }
 
     private:
-        template <class>
-        friend class detail::NextAwaiter;
-
         events::Event                              m_event;
         WXL_Handle                                 m_subject{};
         Source                                     m_source;

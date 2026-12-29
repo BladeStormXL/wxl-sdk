@@ -13,8 +13,7 @@ INTRO = [
     "",
     "An extension is a DLL with one class derived from wxl::Extension: it overrides the",
     "events it needs and OnStart, and Export makes it the DLL's entry point. Its name and",
-    "version come from its wxl.json. Everything else -- events, handles, bindings -- is",
-    "reached from there.",
+    "version come from its wxl.json. Everything else is reached from there.",
     "",
     "    #include <wxl/wxl.hpp>",
     "    using namespace wxl;",
@@ -25,9 +24,6 @@ INTRO = [
     "    };",
     "",
     "    Export<MyExtension> extension;   // writes WXL_Query and WXL_Load",
-    "",
-    "wxl/offsets/ is opt-in (WarcraftXL::offsets): an extension reaches engine addresses",
-    "through the bindings in wxl::game rather than by including it.",
     "",
 ]
 
@@ -83,15 +79,11 @@ def entry_lines(heading, it):
 def render_index(api):
     """llms.txt: one line per event, hook and symbol."""
     hook_total = sum(len(s["hooks"]) for s in api["scripts"])
-    object_members = sum(1 for _ in flatten(api["objects"])) - len(api["objects"])
-    binding_total = sum(1 for b in api["bindings"] for _ in flatten(b["items"]))
 
     index = ["# WarcraftXL API index", ""] + INTRO
     index += [
-        "Sections: events (%d), overrides (%d class, %d virtuals), extension API (%d), object"
+        "Sections: events (%d), overrides (%d class, %d virtuals), extension API (%d)."
         % (len(api["events"]), len(api["scripts"]), hook_total, sum(1 for _ in flatten(api["framework"]["items"]))),
-        "handles (%d classes, %d members), game bindings (%d headers, %d symbols)."
-        % (len(api["objects"]), object_members, len(api["bindings"]), binding_total),
         "",
         "The full text of every entry below, with its parameters, is in llms-full.txt.",
         "",
@@ -112,16 +104,6 @@ def render_index(api):
     for it, name in flatten(api["framework"]["items"]):
         index.append("%-56s %s" % (call_form(it, name), first_sentence(it["description"])))
 
-    index += ["", "## Object handles", ""]
-    for it, name in flatten(api["objects"]):
-        index.append("%-56s %s" % (call_form(it, name), first_sentence(it["description"])))
-
-    index += ["", "## Game bindings", ""]
-    for b in api["bindings"]:
-        index.append("### %s  (%s)" % (b["file"], b["namespace"] or "-"))
-        for it, name in flatten(b["items"]):
-            index.append("%-64s %s" % (call_form(it, name), first_sentence(it["description"])))
-        index.append("")
     return "\n".join(index).rstrip() + "\n"
 
 
@@ -173,26 +155,10 @@ def _group_full(title, blurb, items):
     return out
 
 
-def _bindings_full(api):
-    out = ["## Game bindings", "",
-           "Typed calls into engine functions and typed readers of engine objects, one header per area.", ""]
-    for b in api["bindings"]:
-        out.append("### %s  (%s)" % (b["file"], b["namespace"] or "-"))
-        out.append(b["description"] or "")
-        out.append("")
-        for it, name in flatten(b["items"]):
-            out += entry_lines("#### " + name + "   [" + it["kind"] + "]", it)
-    return out
-
-
 def render_full(api):
     """llms-full.txt: every entry with its declaration, description and parameters."""
     full = ["# WarcraftXL API reference", ""] + INTRO
     full += _events_full(api)
     full += _scripts_full(api)
     full += _group_full("Extension API", api["framework"]["description"], api["framework"]["items"])
-    full += _group_full("Object handles",
-                        "Handles over raw client pointers: one pointer, no ownership, methods over "
-                        "the bindings. The free functions they call stay available.", api["objects"])
-    full += _bindings_full(api)
     return "\n".join(full).rstrip() + "\n"

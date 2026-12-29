@@ -1,23 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// wxl-extension-check.exe: Extension overrides, On, OnReady, Log, signals, Hook and Service on the fake core.
-// The object model and Hook are the 32-bit client's: an x86-64 build checks the rest.
+// wxl-extension-check.exe: Extension overrides, On, OnReady, Log, signals and Service on the fake core.
 
 #include "FakeCore.hpp"
 
 #include "wxl/Extension.hpp"
 #include "wxl/Service.hpp"
 #include "wxl/detail/Manifest.hpp"
-#if defined(WXL_ARCH_X86)
-#include "wxl/Hook.hpp"
-#include "wxl/objects/Camera.hpp"
-#include "wxl/objects/Doodad.hpp"
-#include "wxl/objects/GameObject.hpp"
-#include "wxl/objects/MapChunk.hpp"
-#include "wxl/objects/MapTile.hpp"
-#include "wxl/objects/Model.hpp"
-#include "wxl/objects/Player.hpp"
-#include "wxl/objects/Wmo.hpp"
-#endif
 
 #include <cstdio>
 #include <cstring>
@@ -36,34 +24,6 @@ namespace
     namespace ev = events;
 
     uint32_t Live(events::Event e) { return fake::Live(uint32_t(e)); }
-
-#if defined(WXL_ARCH_X86)
-    using ProbeFn    = int __cdecl(int);
-    using ProbeFnPtr = int(__cdecl*)(int); // the shape every offsets/ alias has
-    int __cdecl ChainEnd(int v) { return v + 1; }
-    const char* g_attachedName     = nullptr;
-    int         g_attachedPriority = -1;
-
-    int __cdecl FakeHookAttachByName(const char* pointName, void*, void** original, int priority)
-    {
-        if (!pointName || std::strcmp(pointName, "Probe.Point") != 0) return 0;
-        g_attachedName     = pointName;
-        g_attachedPriority = priority;
-        *original          = reinterpret_cast<void*>(&ChainEnd);
-        return 1;
-    }
-
-    constexpr uintptr_t kProbeAddress = 0x1234;
-
-    int __cdecl FakeHookAttach(const char*, uintptr_t target, void*, void** original, int)
-    {
-        if (target != kProbeAddress) return 0;
-        *original = reinterpret_cast<void*>(&ChainEnd);
-        return 1;
-    }
-
-    int __cdecl Unhooked(int v) { return v - 1; }
-#endif
 
     struct FakeService { uint32_t structSize; int value; };
 
@@ -145,14 +105,7 @@ namespace
 int main()
 {
     std::setvbuf(stdout, nullptr, _IONBF, 0);
-    static const WXL_Api api = [] {
-        WXL_Api a          = fake::MakeApi();
-#if defined(WXL_ARCH_X86)
-        a.HookAttachByName = &FakeHookAttachByName;
-        a.HookAttach       = &FakeHookAttach;
-#endif
-        return a;
-    }();
+    static const WXL_Api api = fake::MakeApi();
     CHECK(Bind(&api, "check", "1.2.3"));
     CHECK(Api() == &api && std::strcmp(ExtensionName(), "check") == 0 && std::strcmp(ExtensionVersion(), "1.2.3") == 0);
 
@@ -312,73 +265,6 @@ int main()
         CHECK(std::strcmp(version, "2.5.1") == 0 && detail::PackVersion(version) == (2u << 16 | 5u << 8 | 1u));
         CHECK(!detail::ManifestText("{}").Find("extension", "id", id, sizeof id));
     }
-
-#if defined(WXL_ARCH_X86)
-    // The null handles of the object model, and the asset views without a client behind them.
-    Object none;
-    CHECK(none.IsNull() && !none && !none.IsUnit() && none.Guid().Code() == Error::NullHandle);
-    CHECK(none.AsUnit().IsNull() && none.AsPlayer().IsNull() && none.AsGameObject().IsNull());
-    Unit noUnit;
-    CHECK(!noUnit.Reaction(noUnit) && !noUnit.Model() && !noUnit.Health());
-    {
-        Listener watch = On(noUnit.HealthChanged(), [](const Change<uint32_t>&) {});
-        CHECK(watch.Active());
-        Raise<ev::Event::OnUpdate>({ 0.1f, 8 }); // the read answers NullHandle: the watch ends
-        CHECK(!watch.Active());
-    }
-
-    Doodad noDoodad;
-    CHECK(!noDoodad && !noDoodad.Instance() && !noDoodad.ModelName());
-    CHECK(noDoodad.Scale() == 1.0f && noDoodad.Position().x == 0.0f && noDoodad.Center().z == 0.0f);
-    Vec3 lo{}, hi{};
-    CHECK(!noDoodad.BBox(lo, hi) && !noDoodad.LocalBounds(lo, hi));
-    char nameBuf[8] = { 'x' };
-    CHECK(!noDoodad.ModelName(nameBuf, sizeof nameBuf));
-
-    MapChunk noChunk;
-    CHECK(!noChunk && noChunk.NearObjectCount(0) == 0);
-    int visited = 0;
-    CHECK(noChunk.ForEachDoodad([&](Doodad) { ++visited; }) == 0 && visited == 0);
-
-    MapTile noTile;
-    CHECK(!noTile && noTile.TileFirst() < 0 && noTile.TileSecond() < 0);
-
-    // A null camera: the field-of-view binding answers with its own fallback and the setter no-ops.
-    Camera noCamera;
-    CHECK(!noCamera && noCamera.Fov() > 0.0f);
-    noCamera.SetFov(1.0f);
-
-    Model noModel;
-    Wmo noWmo;
-    WmoGroup noWmoGroup;
-    CHECK(!noModel && !noWmo && !noWmoGroup);
-
-    // Hook: an unknown point fails and leaves the chain link null; a known one fills it, and calling
-    // the hook passes through to what the core handed back.
-    Hook<ProbeFn> hook;
-    CHECK(!hook && !hook.Original());
-    CHECK(!hook.Attach("Probe.Unknown", &ChainEnd));
-    CHECK(!hook);
-    CHECK(hook.Attach("Probe.Point", &ChainEnd, 3));
-    CHECK(hook && hook.Original() == &ChainEnd);
-    CHECK(std::strcmp(g_attachedName, "Probe.Point") == 0 && g_attachedPriority == 3);
-    CHECK(hook(41) == 42);
-
-    // A function-pointer alias names the same hook: this is the form every offsets/ header declares,
-    // and the two spellings must land on one type.
-    Hook<ProbeFnPtr> aliased;
-    CHECK(aliased.Attach("Probe.Point", &ChainEnd));
-    CHECK(aliased(41) == 42);
-    static_assert(std::is_same_v<Hook<ProbeFnPtr>::Function, Hook<ProbeFn>::Function>,
-                  "Hook must accept a function type and a pointer to it alike");
-
-    // AttachLink: the core writes the chain's next link into the caller's own variable; a refused attach leaves it.
-    ProbeFn* link = &Unhooked;
-    CHECK(!AttachLink("Probe.Elsewhere", 0x5678, &ChainEnd, link));
-    CHECK(link == &Unhooked);
-    CHECK(AttachLink("Probe.Address", kProbeAddress, &ChainEnd, link));
-    CHECK(link == &ChainEnd && link(41) == 42);
-#endif
 
     std::printf("%d failure(s)\n", g_failures);
     ExitProcess(g_failures ? 1 : 0); // the SDK's statics still reach the fake core at exit

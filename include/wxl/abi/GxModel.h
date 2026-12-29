@@ -330,23 +330,21 @@ typedef struct WXL_GxModelApi
 }
 #endif
 
-// The layouts, for 4-byte pointers and for 8-byte ones: a caller and a renderer built apart agree on them.
+// The layouts: a caller and a renderer built apart agree on them.
 #if defined(__cplusplus)
 #define WXL_GX_MODEL_LAYOUT(what) static_assert(what, "wxl.gxmodel: " #what)
 #else
 #define WXL_GX_MODEL_LAYOUT(what) _Static_assert(what, "wxl.gxmodel: " #what)
 #endif
-#define WXL_GX_MODEL_SIZE(x86, x64) (sizeof(void*) == 4 ? (x86) : (x64))
-WXL_GX_MODEL_LAYOUT(sizeof(WXL_GxModel) == WXL_GX_MODEL_SIZE(52, 64));
-WXL_GX_MODEL_LAYOUT(sizeof(WXL_GxModelTexture) == WXL_GX_MODEL_SIZE(12, 24));
-WXL_GX_MODEL_LAYOUT(sizeof(WXL_GxModelInstance) == WXL_GX_MODEL_SIZE(100, 112));
+WXL_GX_MODEL_LAYOUT(sizeof(WXL_GxModel) == 64);
+WXL_GX_MODEL_LAYOUT(sizeof(WXL_GxModelTexture) == 24);
+WXL_GX_MODEL_LAYOUT(sizeof(WXL_GxModelInstance) == 112);
 WXL_GX_MODEL_LAYOUT(sizeof(WXL_GxModelBone) == 48);
 WXL_GX_MODEL_LAYOUT(sizeof(WXL_GxModelLight) == 36);
-WXL_GX_MODEL_LAYOUT(sizeof(WXL_GxModelVisible) == WXL_GX_MODEL_SIZE(28, 32));
+WXL_GX_MODEL_LAYOUT(sizeof(WXL_GxModelVisible) == 32);
 WXL_GX_MODEL_LAYOUT(sizeof(WXL_GxModelValue) == 36);
-WXL_GX_MODEL_LAYOUT(sizeof(WXL_GxModelFrame) == WXL_GX_MODEL_SIZE(72, 96));
-WXL_GX_MODEL_LAYOUT(sizeof(WXL_GxModelApi) == WXL_GX_MODEL_SIZE(56, 104));
-#undef WXL_GX_MODEL_SIZE
+WXL_GX_MODEL_LAYOUT(sizeof(WXL_GxModelFrame) == 96);
+WXL_GX_MODEL_LAYOUT(sizeof(WXL_GxModelApi) == 104);
 #undef WXL_GX_MODEL_LAYOUT
 
 #endif // WXL_GX_MODEL_API_H

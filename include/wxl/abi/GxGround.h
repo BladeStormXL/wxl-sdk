@@ -232,19 +232,17 @@ typedef struct WXL_GxGroundApi
 }
 #endif
 
-// The layouts, for 4-byte pointers and for 8-byte ones: a caller and a renderer built apart agree on them.
+// The layouts: a caller and a renderer built apart agree on them.
 #if defined(__cplusplus)
 #define WXL_GX_GROUND_LAYOUT(what) static_assert(what, "wxl.gxground: " #what)
 #else
 #define WXL_GX_GROUND_LAYOUT(what) _Static_assert(what, "wxl.gxground: " #what)
 #endif
-#define WXL_GX_GROUND_SIZE(x86, x64) (sizeof(void*) == 4 ? (x86) : (x64))
-WXL_GX_GROUND_LAYOUT(sizeof(WXL_GxGroundLayer) == WXL_GX_GROUND_SIZE(44, 56));
-WXL_GX_GROUND_LAYOUT(sizeof(WXL_GxGroundChunk) == WXL_GX_GROUND_SIZE(68, 88));
+WXL_GX_GROUND_LAYOUT(sizeof(WXL_GxGroundLayer) == 56);
+WXL_GX_GROUND_LAYOUT(sizeof(WXL_GxGroundChunk) == 88);
 WXL_GX_GROUND_LAYOUT(sizeof(WXL_GxGroundFog) == 180);
-WXL_GX_GROUND_LAYOUT(sizeof(WXL_GxGroundFrame) == WXL_GX_GROUND_SIZE(96, 104));
-WXL_GX_GROUND_LAYOUT(sizeof(WXL_GxGroundApi) == WXL_GX_GROUND_SIZE(40, 72));
-#undef WXL_GX_GROUND_SIZE
+WXL_GX_GROUND_LAYOUT(sizeof(WXL_GxGroundFrame) == 104);
+WXL_GX_GROUND_LAYOUT(sizeof(WXL_GxGroundApi) == 72);
 #undef WXL_GX_GROUND_LAYOUT
 
 #endif // WXL_GX_GROUND_API_H

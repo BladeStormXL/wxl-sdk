@@ -17,14 +17,10 @@ else()
     set(_WXL_ABI_TOOL "${CMAKE_CURRENT_LIST_DIR}/../tools/abi/abi_lock.lua" CACHE INTERNAL "")
 endif()
 
-# wxl_target_arch(<out>): the architecture of the build, "x86" (the 32-bit client) or "x64" (a 64-bit host), as
-# wxl.json's extension.arch spells it; empty for a target the SDK does not have.
+# wxl_target_arch(<out>): the architecture of the build as wxl.json's extension.arch spells it, "x64"; empty for a
+# target the SDK does not have.
 function(wxl_target_arch out)
-    if(NOT WIN32)
-        set(${out} "" PARENT_SCOPE)
-    elseif(CMAKE_SIZEOF_VOID_P EQUAL 4)
-        set(${out} "x86" PARENT_SCOPE)
-    elseif(CMAKE_SIZEOF_VOID_P EQUAL 8)
+    if(WIN32 AND CMAKE_SIZEOF_VOID_P EQUAL 8)
         set(${out} "x64" PARENT_SCOPE)
     else()
         set(${out} "" PARENT_SCOPE)
@@ -141,7 +137,7 @@ endfunction()
 
 # _wxl_settings_target_args(<out>): the settings tool's options that parse a header as the C++ compiler
 # of the build does. --target: CMAKE_CXX_COMPILER_TARGET, else the compiler's:
-# clang's from -print-target-triple, a GNU compiler for Windows by pointer size; none for a GNU compiler
+# clang's from -print-target-triple, a GNU compiler for Windows is x86_64; none for a GNU compiler
 # of another system, which parses for the host. With a target, the compiler's sysroot and system include
 # folders: the folders before its builtin headers as --isystem, the folders after them as --idirafter;
 # the builtin headers themselves are libclang's own.
@@ -152,11 +148,6 @@ function(_wxl_settings_target_args out)
         set(${out} "${args}" PARENT_SCOPE)
         return()
     endif()
-    if(CMAKE_SIZEOF_VOID_P EQUAL 4)
-        set(arch i686)
-    else()
-        set(arch x86_64)
-    endif()
     set(triple "${CMAKE_CXX_COMPILER_TARGET}")
     if(NOT triple AND CMAKE_CXX_COMPILER_ID MATCHES "Clang")
         execute_process(COMMAND "${CMAKE_CXX_COMPILER}" -print-target-triple OUTPUT_VARIABLE triple
@@ -166,7 +157,7 @@ function(_wxl_settings_target_args out)
         endif()
     endif()
     if(NOT triple AND WIN32 AND CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
-        set(triple "${arch}-w64-windows-gnu")
+        set(triple "x86_64-w64-windows-gnu")
     endif()
     set(args "")
     if(triple)
@@ -292,7 +283,7 @@ endfunction()
 # wxl_add_extension(<name> SOURCES <file>... [MANIFEST <wxl.json>] [VERSION <x.y.z>] [LINK <target>...]
 #                   [SETTINGS <header>...] [OUTPUT_DIRECTORY <dir>]): <dir>/<name>.dll and <dir>/wxl.json,
 # default <dir> <build>/Extensions/<name>; installed to Extensions/<name>/, copied to CLIENT_PATH when set.
-# The DLL is of the build's architecture, which the manifest says in extension.arch ("x86" or "x64").
+# The DLL is a 64-bit one, which the manifest says in extension.arch ("x64").
 function(wxl_add_extension name)
     cmake_parse_arguments(PARSE_ARGV 1 arg "" "MANIFEST;VERSION;OUTPUT_DIRECTORY" "SOURCES;LINK;SETTINGS")
     if(arg_UNPARSED_ARGUMENTS)
@@ -303,8 +294,8 @@ function(wxl_add_extension name)
     endif()
     wxl_target_arch(arch)
     if(NOT arch)
-        message(FATAL_ERROR "wxl_add_extension(${name}): extensions are Windows DLLs, x86 for the 32-bit client or "
-                            "x64 for a 64-bit host. Configure with an x86 or x86-64 Windows toolchain file.")
+        message(FATAL_ERROR "wxl_add_extension(${name}): extensions are 64-bit Windows DLLs. Configure with "
+                            "toolchain/mingw-x86_64.cmake of the package.")
     endif()
     if(NOT TARGET WarcraftXL::sdk)
         message(FATAL_ERROR "wxl_add_extension(${name}): WarcraftXL::sdk is missing; call "

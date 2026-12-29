@@ -1,22 +1,17 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Greets the player after entering the world, as its settings say: settings and a coroutine.
+// Greets the player after entering the world, as its settings say, and tells what it holds when one changes.
 
 #include "GreeterSettings.settings.hpp"
 
-#include <wxl/Game.hpp>
-#include <wxl/Task.hpp>
 #include <wxl/wxl.hpp>
-
-#include <cstdio>
 
 using namespace wxl;
 
 class Greeter : public Extension
 {
-    static constexpr size_t kLineSize = 256;
-
     Settings<GreeterSettings> settings;
-    Task                      greeting;
+    float                     waited  = 0;
+    bool                      waiting = false;
     int                       greeted = 0;
 
     void OnStart() override
@@ -26,18 +21,26 @@ class Greeter : public Extension
 
     void OnWorldEnter(MapId) override
     {
-        if (settings->Enabled && greeted < settings->Times) greeting = Greet();
+        waiting = settings->Enabled && greeted < settings->Times;
+        waited  = 0;
     }
 
-    Task Greet()
+    void OnWorldLeave(MapId) override
     {
-        co_await Delay(settings->Delay);
-        auto me = Game().Player();
-        if (!me) co_return; // left the world meanwhile
-        char line[kLineSize];
-        std::snprintf(line, sizeof line, settings->Text.c_str(), me->Level().ValueOr(0));
-        Log::Info("{}", line);
+        waiting = false;
+    }
+
+    void OnUpdate(float dt, uint32_t) override
+    {
+        if (!waiting || (waited += dt) < settings->Delay) return;
+        waiting = false;
         ++greeted;
+        Log::Info("{}", settings->Text);
+    }
+
+    void OnSettingChanged(const SettingChangedArgs& change) override
+    {
+        Log::Info("{} is now {}", change.key, change.value);
     }
 };
 

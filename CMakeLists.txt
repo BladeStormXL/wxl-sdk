@@ -4,7 +4,6 @@
 cmake_minimum_required(VERSION 3.20)
 
 include("${CMAKE_CURRENT_LIST_DIR}/cmake/WarcraftXLExtension.cmake")
-include("${CMAKE_CURRENT_LIST_DIR}/cmake/WarcraftXLNative.cmake")
 wxl_read_sdk_version("${CMAKE_CURRENT_LIST_DIR}/include/wxl/abi/Version.h" WXL_SDK_MAJOR WXL_SDK_MINOR)
 set(WXL_SDK_PATCH 0 CACHE STRING "Patch number of the package version (a release's build number)")
 
@@ -18,14 +17,14 @@ else()
 endif()
 option(WXL_SDK_TESTS "Build the SDK's tests" ${wxl_sdk_top_level})
 
-# The target: x86 for the 32-bit client, x64 for a 64-bit host.
+# The target: 64-bit Windows alone.
 wxl_target_arch(WXL_ARCH)
 if(NOT WXL_ARCH)
-    message(FATAL_ERROR "wxl-sdk targets x86 and x86-64 Windows: configure with one of the toolchain files of "
-                        "cmake/toolchain (CMAKE_TOOLCHAIN_FILE).")
+    message(FATAL_ERROR "wxl-sdk targets 64-bit Windows alone: configure with cmake/toolchain/mingw-x86_64.cmake "
+                        "(CMAKE_TOOLCHAIN_FILE).")
 endif()
 
-# --- the targets: one include root; offsets and game name what an extension builds on, x86 only ---
+# --- the target: one include root ---
 add_library(wxl_sdk INTERFACE)
 target_include_directories(wxl_sdk INTERFACE "$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>")
 target_compile_features(wxl_sdk INTERFACE cxx_std_20)
@@ -37,17 +36,6 @@ wxl_log_definitions(WXL_LOG_DEFINITIONS)
 target_compile_definitions(wxl_sdk INTERFACE ${WXL_LOG_DEFINITIONS})
 add_library(WarcraftXL::sdk ALIAS wxl_sdk)
 
-# The client's addresses and the bindings on them are the 32-bit client's: an x64 build has neither target.
-if(WXL_ARCH STREQUAL "x86")
-    add_library(wxl_offsets INTERFACE)
-    target_link_libraries(wxl_offsets INTERFACE wxl_sdk)
-    add_library(WarcraftXL::offsets ALIAS wxl_offsets)
-
-    add_library(wxl_game INTERFACE)
-    target_link_libraries(wxl_game INTERFACE wxl_offsets)
-    add_library(WarcraftXL::game ALIAS wxl_game)
-endif()
-
 # --- the package --------------------------------------------------------------------------------
 if(wxl_sdk_top_level)
     include(CMakePackageConfigHelpers)
@@ -57,9 +45,9 @@ if(wxl_sdk_top_level)
         ARCH_INDEPENDENT)
 
     install(DIRECTORY include/ DESTINATION include)
-    install(DIRECTORY tools/settings tools/fake-host tools/abi tools/stock DESTINATION lib/cmake/WarcraftXL)
+    install(DIRECTORY tools/settings tools/fake-host tools/abi DESTINATION lib/cmake/WarcraftXL)
     install(DIRECTORY cmake/toolchain DESTINATION lib/cmake/WarcraftXL)
-    install(FILES cmake/WarcraftXLConfig.cmake cmake/WarcraftXLExtension.cmake cmake/WarcraftXLTests.cmake cmake/WarcraftXLNative.cmake
+    install(FILES cmake/WarcraftXLConfig.cmake cmake/WarcraftXLExtension.cmake cmake/WarcraftXLTests.cmake
                   cmake/WarcraftXLNativePrograms.cmake
                   "${CMAKE_CURRENT_BINARY_DIR}/WarcraftXLConfigVersion.cmake"
             DESTINATION lib/cmake/WarcraftXL)

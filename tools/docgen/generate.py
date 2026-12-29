@@ -31,12 +31,10 @@ def parse_args():
 def summary(api, index_txt, full_txt):
     """What was generated, in two lines of counts."""
     scripts, framework_items = api["scripts"], api["framework"]["items"]
-    objects, bindings = api["objects"], api["bindings"]
     return [
-        "events: %d, hooks: %s, framework items: %d, objects: %d (%d members), binding files: %d (%d items)" % (
+        "events: %d, hooks: %s, framework items: %d" % (
             len(api["events"]), ", ".join("%s %d" % (s["name"], len(s["hooks"])) for s in scripts),
-            count_items(framework_items), len(objects), count_items(objects) - len(objects),
-            len(bindings), sum(count_items(b["items"]) for b in bindings)),
+            count_items(framework_items)),
         "llms.txt: %d KiB, llms-full.txt: %d KiB" % (
             len(index_txt.encode("utf-8")) // 1024, len(full_txt.encode("utf-8")) // 1024),
     ]

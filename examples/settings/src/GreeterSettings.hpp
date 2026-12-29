@@ -9,8 +9,8 @@
 
 struct WXL_SETTINGS("Greeter") GreeterSettings
 {
-    /// What the greeting says; %u is the player's level.
-    WXL_SETTING() std::string Text = "Welcome back, level %u.";
+    /// What the greeting says.
+    WXL_SETTING() std::string Text = "Welcome back.";
     /// Seconds after entering the world before the greeting.
     WXL_SETTING(range(0, 30), step = 0.5) float Delay = 2.0f;
     /// How many times a session it greets.

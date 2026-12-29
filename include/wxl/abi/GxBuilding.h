@@ -337,25 +337,23 @@ typedef struct WXL_GxBuildingApi
 }
 #endif
 
-// The layouts, for 4-byte pointers and for 8-byte ones: a caller and a renderer built apart agree on them.
+// The layouts: a caller and a renderer built apart agree on them.
 #if defined(__cplusplus)
 #define WXL_GX_BUILDING_LAYOUT(what) static_assert(what, "wxl.gxbuilding: " #what)
 #else
 #define WXL_GX_BUILDING_LAYOUT(what) _Static_assert(what, "wxl.gxbuilding: " #what)
 #endif
-#define WXL_GX_BUILDING_SIZE(x86, x64) (sizeof(void*) == 4 ? (x86) : (x64))
-WXL_GX_BUILDING_LAYOUT(sizeof(WXL_GxBuildingMaterial) == WXL_GX_BUILDING_SIZE(56, 96));
+WXL_GX_BUILDING_LAYOUT(sizeof(WXL_GxBuildingMaterial) == 96);
 WXL_GX_BUILDING_LAYOUT(sizeof(WXL_GxBuildingAmbient) == 8);
-WXL_GX_BUILDING_LAYOUT(sizeof(WXL_GxBuilding) == WXL_GX_BUILDING_SIZE(44, 56));
+WXL_GX_BUILDING_LAYOUT(sizeof(WXL_GxBuilding) == 56);
 WXL_GX_BUILDING_LAYOUT(sizeof(WXL_GxBuildingBatch) == 16);
-WXL_GX_BUILDING_LAYOUT(sizeof(WXL_GxBuildingGroup) == WXL_GX_BUILDING_SIZE(104, 152));
+WXL_GX_BUILDING_LAYOUT(sizeof(WXL_GxBuildingGroup) == 152);
 WXL_GX_BUILDING_LAYOUT(sizeof(WXL_GxBuildingPlace) == 80);
-WXL_GX_BUILDING_LAYOUT(sizeof(WXL_GxBuildingLight) == WXL_GX_BUILDING_SIZE(72, 80));
+WXL_GX_BUILDING_LAYOUT(sizeof(WXL_GxBuildingLight) == 80);
 WXL_GX_BUILDING_LAYOUT(sizeof(WXL_GxBuildingVisible) == 12);
 WXL_GX_BUILDING_LAYOUT(sizeof(WXL_GxBuildingGlow) == 12);
-WXL_GX_BUILDING_LAYOUT(sizeof(WXL_GxBuildingFrame) == WXL_GX_BUILDING_SIZE(72, 88));
-WXL_GX_BUILDING_LAYOUT(sizeof(WXL_GxBuildingApi) == WXL_GX_BUILDING_SIZE(60, 112));
-#undef WXL_GX_BUILDING_SIZE
+WXL_GX_BUILDING_LAYOUT(sizeof(WXL_GxBuildingFrame) == 88);
+WXL_GX_BUILDING_LAYOUT(sizeof(WXL_GxBuildingApi) == 112);
 #undef WXL_GX_BUILDING_LAYOUT
 
 #endif // WXL_GX_BUILDING_API_H

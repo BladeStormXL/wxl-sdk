@@ -14,8 +14,6 @@
 #include <type_traits>
 #include <utility>
 
-#if defined(WXL_ARCH_X64)
-
 namespace wxl
 {
     namespace detail
@@ -412,4 +410,3 @@ namespace wxl
     };
 }
 
-#endif // WXL_ARCH_X64
