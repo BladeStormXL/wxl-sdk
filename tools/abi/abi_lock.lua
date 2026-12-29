@@ -11,7 +11,7 @@ local rules = require("rules")
 
 -- luajit abi_lock.lua --compiler <clang> --header <file>... --lock <file> --work <dir> (--check | --write | --add | --rebaseline):
 -- --check fails on any difference. --write refuses a change without its bump. For a line not yet released: --add takes additions without
--- a bump and refuses a break, --rebaseline takes anything.
+-- a bump, and refuses a break and a member appended to a struct without structSize; --rebaseline takes anything.
 local function parse_args()
   local opts = { flags = {}, includes = {}, headers = {}, major = {}, minor = {} }
   local lists = { ["--flag"] = "flags", ["--include"] = "includes", ["--header"] = "headers",
@@ -52,7 +52,7 @@ local function main()
   if opts.mode == "write" or opts.mode == "add" then
     if not rules.may(opts.mode, verdict) then
       print("abi_lock.lua: the lock is left as it was: " ..
-            (opts.mode == "add" and "a break is no addition" or "bump the versions named above first"))
+            (opts.mode == "add" and (verdict.broken and "a break is no addition" or "a struct without structSize cannot be longer") or "bump the versions named above first"))
       return 1
     end
     lockfile.write(opts.lock, text)

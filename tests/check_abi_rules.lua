@@ -46,6 +46,14 @@ check(may_add(append), "an appended member is no addition")
 check(may_add(function(m) m.defines.WXL_NEW = "1"; m.structs.WXL_New = { size = 4, align = 4, fields = { "0 | int a" } }
                           m.events[2] = { id = 1, name = "OnB", args = "BArgs" } end), "a new constant, struct or event is no addition")
 check(not rules.may("write", rules.judge(base, model(append), opts)), "an addition is written without its bump")
+-- One that does not say its size cannot be told from the shorter one of before.
+do
+  local function plain(m) m.structs.WXL_Pair = { size = 8, align = 4, fields = { "0 | int a", "4 | int structSizes" } } end
+  local function longer(m) m.structs.WXL_Pair = { size = 12, align = 4, fields = { "0 | int a", "4 | int structSizes", "8 | uint32_t structSize" } } end
+  local verdict = rules.judge(model(plain), model(longer), opts)
+  check(not rules.may("add", verdict) and not verdict.broken, "a member appended to a struct without structSize passes for an addition")
+  check(rules.may("add", rules.judge(model(longer), model(function(m) longer(m); m.defines.WXL_NEW = "1" end), opts)), "a struct as it was is refused")
+end
 for what, change in pairs({
   ["a removed constant"] = function(m) m.defines.WXL_OK = nil end,
   ["a changed constant"] = function(m) m.defines.WXL_OK = "1" end,

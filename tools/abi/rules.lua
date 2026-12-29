@@ -18,6 +18,14 @@ local function prefix(old, new)
   return true
 end
 
+-- Whether a struct says its own size: who reads it can then tell one from before a member was appended.
+local function sized(struct)
+  for _, field in ipairs(struct.fields) do
+    if field:find("%sstructSize$") then return true end
+  end
+  return false
+end
+
 -- WXL_GraphicsDeviceApi -> WXL_GRAPHICS_DEVICE_API_VERSION.
 local function table_version(name)
   local stem = name:match("^WXL_(%w+)Api$")
@@ -56,7 +64,7 @@ local function diff(old, new, opts, report)
     local was = old.structs[name]
     if not was then report("added", "struct " .. name, name)
     elseif was.size ~= s.size or table.concat(was.fields, "\n") ~= table.concat(s.fields, "\n") then
-      if prefix(was.fields, s.fields) and was.align == s.align then report("added", "struct " .. name .. ": members appended", name)
+      if prefix(was.fields, s.fields) and was.align == s.align then report("added", "struct " .. name .. ": members appended", name, not sized(was))
       else report("break", "struct " .. name .. ": layout changed", name) end
     end
   end
@@ -65,17 +73,19 @@ local function diff(old, new, opts, report)
   end
 end
 
--- { lines = {...}, bumped = bool, broken = bool }: what changed, whether the versions it needs moved, and whether anything of the old one
--- is another now.
+-- { lines = {...}, bumped = bool, broken = bool, unsized = bool }: what changed, whether the versions it needs moved, whether anything of
+-- the old one is another now, and whether a struct without structSize is longer.
 function M.judge(old, new, opts)
-  local verdict = { lines = {}, bumped = true, broken = false }
+  local verdict = { lines = {}, bumped = true, broken = false, unsized = false }
   if not old then
     verdict.lines[1] = "abi_lock.lua: no lock yet"
     return verdict
   end
   local added, broken, tables = false, false, {}
-  diff(old, new, opts, function(kind, what, struct)
-    verdict.lines[#verdict.lines + 1] = (kind == "break" and "  break: " or "  added: ") .. what
+  diff(old, new, opts, function(kind, what, struct, unsized)
+    verdict.lines[#verdict.lines + 1] = (kind == "break" and "  break: " or "  added: ") .. what ..
+                                         (unsized and ", and it has no structSize" or "")
+    if unsized then verdict.unsized = true end
     if kind == "break" then broken = true else added = true end
     local version = struct and table_version(struct)
     if version and (new.defines[version] or old.defines[version]) then tables[version] = true end
@@ -98,9 +108,10 @@ function M.judge(old, new, opts)
   return verdict
 end
 
--- Whether a mode that writes the lock may, after this verdict: "write" with every bump, "add" without a break.
+-- Whether a mode that writes the lock may, after this verdict: "write" with every bump, "add" without a break and
+-- without a member that nobody could tell the absence of.
 function M.may(mode, verdict)
-  if mode == "add" then return not verdict.broken end
+  if mode == "add" then return not verdict.broken and not verdict.unsized end
   return verdict.bumped
 end
 
