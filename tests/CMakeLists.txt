@@ -36,6 +36,13 @@ add_test(NAME storage-no-transform
                  "-DINCLUDE=${PROJECT_SOURCE_DIR}/include" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/storage-no-transform"
                  -P "${CMAKE_CURRENT_SOURCE_DIR}/StorageNoTransform.cmake")
 
+# A hook with other arguments or another result than those of the function does not compile, nor one that captures.
+file(MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/hooks-refused")
+add_test(NAME hooks-refused
+         COMMAND ${CMAKE_COMMAND} "-DCOMPILER=${CMAKE_CXX_COMPILER}" "-DTARGET_FLAG=${wxl_target_flag}"
+                 "-DINCLUDE=${PROJECT_SOURCE_DIR}/include" "-DEXAMPLE=${PROJECT_SOURCE_DIR}/examples/hook/src"
+                 "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/hooks-refused" -P "${CMAKE_CURRENT_SOURCE_DIR}/HooksRefused.cmake")
+
 # --- the checks: Windows executables against the fake core (tools/fake-host/FakeCore.hpp) -----------------
 function(wxl_add_check name source link)
     add_executable(wxl-${name} ${source})
@@ -85,6 +92,8 @@ wxl_add_check(addons-check AddonsCheck.cpp wxl_sdk)
 wxl_add_check(stages-check StagesCheck.cpp wxl_sdk)
 wxl_add_check(amounts-check AmountsCheck.cpp wxl_sdk)
 wxl_add_check(ecs-check EcsCheck.cpp wxl_sdk)
+wxl_add_check(hooks-check HooksCheck.cpp wxl_sdk)
+target_include_directories(wxl-hooks-check PRIVATE "${PROJECT_SOURCE_DIR}/examples/hook/src")
 wxl_add_check(hot-path-check HotPathCheck.cpp wxl_sdk)
 target_include_directories(wxl-settings-check PRIVATE "${PROJECT_SOURCE_DIR}/examples/settings/src")
 

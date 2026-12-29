@@ -42,7 +42,7 @@ namespace fake
     inline std::vector<std::string> g_hooks;    // always empty: the table has none
     inline std::vector<std::string> g_refused;  // always empty: nothing here asks for a permission
     inline std::vector<std::string> g_lookups;  // "name vN" per GetInterface
-    inline bool                     g_lowLevel = true;   // permissions.low_level; nothing here asks it
+    inline bool                     g_lowLevel = true;   // permissions.low_level: wxl.hooks asks it
     inline int                      g_walking  = 0;
     inline uint32_t                 g_releases = 0;
 

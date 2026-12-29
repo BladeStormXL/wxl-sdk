@@ -603,6 +603,26 @@ define WXL_HELD_SOUNDS_API_NAME "wxl.held-sounds"
 define WXL_HELD_SOUNDS_API_VERSION 1
 define WXL_HELD_SOUNDS_OWN 16u
 define WXL_HELD_SOUND_LOOPS_OWN 4u
+define WXL_HOOKS_API_NAME "wxl.hooks"
+define WXL_HOOKS_API_VERSION 1
+define WXL_HOOK_ABSENT 66u
+define WXL_HOOK_ALREADY 67u
+define WXL_HOOK_ALTERED 12u
+define WXL_HOOK_ARGUMENT 11u
+define WXL_HOOK_CAN 1u
+define WXL_HOOK_CHANGED 3u
+define WXL_HOOK_COPIED 6u
+define WXL_HOOK_DENIED 65u
+define WXL_HOOK_KEPT 5u
+define WXL_HOOK_LAYOUT 64u
+define WXL_HOOK_NOT_NOW 10u
+define WXL_HOOK_NO_LIST 9u
+define WXL_HOOK_NO_NAME 2u
+define WXL_HOOK_NO_PLACE 4u
+define WXL_HOOK_POINT 1u
+define WXL_HOOK_READS_FIELDS 1u
+define WXL_HOOK_SEVERAL 7u
+define WXL_HOOK_VARIADIC 8u
 define WXL_HOST_MESSAGE_FIRST 520
 define WXL_HOST_MESSAGE_LAST 1023
 define WXL_HOST_TERMINAL_API_NAME "wxl.host"
@@ -4015,6 +4035,35 @@ struct WXL_HeldSoundsApi size=48 align=8
   24 | int (*)(WXL_HeldSound) __attribute__((cdecl)) Playing
   32 | int (*)(WXL_HeldSound, float) __attribute__((cdecl)) SetVolume
   40 | int (*)(void (*)(void *, WXL_HeldSound) __attribute__((cdecl)), void *) __attribute__((cdecl)) OnEnded
+struct WXL_HookFunction size=72 align=8
+  0 | uint32_t structSize
+  4 | uint32_t state
+  8 | uint64_t signature
+  16 | uint64_t layout
+  24 | const char * name
+  32 | const char * text
+  40 | const char * file
+  48 | uint32_t line
+  52 | uint32_t flags
+  56 | uint32_t hooks
+  60 | uint32_t reserved
+  64 | WXL_HookCode code
+struct WXL_HookRequest size=48 align=8
+  0 | uint32_t structSize
+  4 | uint32_t self
+  8 | const char * name
+  16 | uint64_t signature
+  24 | uint64_t layout
+  32 | int32_t order
+  36 | uint32_t flags
+  40 | WXL_HookCode mine
+struct WXL_HooksApi size=40 align=8
+  0 | uint32_t structSize
+  4 | uint32_t apiVersion
+  8 | uint32_t (*)(const char *, uint64_t) __attribute__((cdecl)) Find
+  16 | int (*)(const char *, uint32_t, WXL_HookFunction *) __attribute__((cdecl)) Describe
+  24 | uint32_t (*)(const WXL_HookRequest *, uint32_t *, WXL_HookCode **) __attribute__((cdecl)) Attach
+  32 | int (*)(uint32_t, uint32_t) __attribute__((cdecl)) Detach
 struct WXL_HostSharedChannel size=48 align=8
   0 | uint32_t structSize
   4 | uint32_t created

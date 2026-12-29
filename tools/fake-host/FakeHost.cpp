@@ -3,6 +3,7 @@
 
 #include "FakeCore.hpp"
 #include "FakeFiles.hpp"
+#include "FakeHooks.hpp"
 #include "FakeInterface.hpp"
 #include "FakeLuaValues.hpp"
 #include "FakeScript.hpp"
@@ -183,7 +184,7 @@ namespace
     // --- what is played once the extension has started, in the order of the command line ------------
     struct Step
     {
-        std::string what, value; // "--load", "--update", "--call" or "--call-addon", and its argument
+        std::string what, value; // "--load", "--update", "--call", "--call-addon" or "--call-hookable", and its argument
     };
 
     /// "glue", "game", "reload" (the game interface again) or "addon:<name>".
@@ -259,6 +260,7 @@ int main(int argc, char** argv)
         std::printf("usage: wxl-fake-host <extension.dll> <wxl.json> [--world <mapId>] [--expect-log \"<line>\"]...\n"
                     "       [--load glue|game|reload|addon:<name>]... [--update <ms>]... [--call \"<function> [argument]...\"]...\n"
                     "       [--call-addon \"<function> [argument]...\"]... [--files <folder>]\n"
+                    "       [--hookable \"<function>[=<answer>]\"]... [--call-hookable \"<function> [argument]...\"]...\n"
                     "  --load, --update, --call and --call-addon are played in their order, after the first three\n"
                     "  frames: an interface load, one frame <ms> later, a call of a global function the extension added,\n"
                     "  by the client's own code or by an addon's. What the interface service and the script functions\n"
@@ -271,6 +273,9 @@ int main(int argc, char** argv)
                     "  load ends every widget and every kept function.\n"
                     "  --expect-log: the line must be logged; one of the extension's own (\"<name>: ...\") is not checked in a\n"
                     "  build that logs errors alone (WXL_LOG_VERBOSE).\n"
+                    "  --hookable: a made-up function of the client that wxl.hooks can hook, and what it answers: a number, true or\n"
+                    "  false. --call-hookable calls it as the client would, its hooks met, with four numbers or words at most;\n"
+                    "  the answer is logged under \"hooks\". Without a --hookable there is no wxl.hooks, as on a client without it.\n"
                     "  --files: the folder wxl.files reads from, \"DBFilesClient\\Map.dbc\" being the file\n"
                     "  <folder>/dbfilesclient/map.dbc (lowercase); each read is logged under \"files\".\n");
         return 2;
@@ -283,8 +288,18 @@ int main(int argc, char** argv)
         if (!std::strcmp(argv[i], "--world") && i + 1 < argc) world = std::atoi(argv[++i]);
         else if (!std::strcmp(argv[i], "--expect-log") && i + 1 < argc) expected.push_back(argv[++i]);
         else if (!std::strcmp(argv[i], "--files") && i + 1 < argc) fake::files::g_folder = argv[++i];
+        else if (!std::strcmp(argv[i], "--hookable") && i + 1 < argc)
+        {
+            if (fake::hooks::g_functions.empty()) fake::hooks::Publish();
+            if (!fake::hooks::Add(argv[++i]))
+            {
+                std::printf("--hookable %s: <function>[=<number>|=true|=false], %zu at most\n", argv[i], fake::hooks::kMost);
+                return 2;
+            }
+        }
         else if ((!std::strcmp(argv[i], "--load") || !std::strcmp(argv[i], "--update") ||
-                  !std::strcmp(argv[i], "--call") || !std::strcmp(argv[i], "--call-addon")) &&
+                  !std::strcmp(argv[i], "--call") || !std::strcmp(argv[i], "--call-addon") ||
+                  !std::strcmp(argv[i], "--call-hookable")) &&
                  i + 1 < argc)
         {
             steps.push_back({ argv[i], argv[i + 1] });
@@ -311,6 +326,7 @@ int main(int argc, char** argv)
     const std::string id      = StringMember(manifest, "id");
     const std::string version = StringMember(manifest, "version");
     const std::string load = StringMember(manifest, "load");
+    fake::g_lowLevel = std::regex_search(manifest, std::regex("\"low_level\"\\s*:\\s*true"));
     CHECK(load.empty() || load == "engine" || load == "before-archives" || load == "startup");
 
     HMODULE module = LoadLibraryA(argv[1]);
@@ -371,6 +387,12 @@ int main(int argc, char** argv)
             fake::script::Collect();
             fake::script::Frame();
             fake::Raise<wxl::events::Event::OnUpdate>({ float(ms) / 1000.0f, timeMs });
+        }
+        else if (step.what == "--call-hookable")
+        {
+            if (fake::hooks::Call(step.value)) continue;
+            std::printf("FAIL --call-hookable %s: a function of --hookable, and four arguments at most\n", step.value.c_str());
+            ++g_failures;
         }
         else if (!PlayCall(step.value, step.what == "--call"))
         {

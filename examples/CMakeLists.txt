@@ -14,3 +14,4 @@ add_subdirectory(dbc)       # the rows of the game's own tables: a value by id, 
 add_subdirectory(drawing)   # a frame that cuts what it holds, a level, an order inside a layer, where the client can
 add_subdirectory(ecs)       # entities that come and go, their fields, a component and a system
 add_subdirectory(settings)  # annotated settings, and what is done when one changes
+add_subdirectory(hook)      # a function of the client hooked by its name

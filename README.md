@@ -25,6 +25,65 @@ With clang for mingw-w64 (llvm-mingw) and Ninja, from Linux or from Git for Wind
 The build is in `build`. An extension is a 64-bit DLL, and its `wxl.json` says so in `extension.arch`, `"x64"`: the core
 refuses one that does not.
 
+## A service or a hook
+
+An extension asks the services first (`WXL_*Api`, and the C++ over each): `wxl.script`, `wxl.interface`, `wxl.storage`, `wxl.items` and the others.
+A service says what it promises, its calls are guarded, and it is the same on the next client.
+
+A hook is for what no service gives. `wxl::Hook` puts a function of the extension in the place of one of the client, by its name:
+
+```cpp
+#include <wxl/Hook.hpp>
+#include <wxl/hooks/AddOns.hpp>          // made from the client's program
+
+using namespace wxl;
+
+Hook<hooks::IsAddOnLoaded> loaded;       // at namespace scope
+
+class Mine : public Extension
+{
+    void OnStart() override
+    {
+        loaded.Attach([](const char* name) -> bool {
+            return !std::strcmp(name, "Mine") || loaded.Next(name);
+        });
+    }
+};
+Export<Mine> extension;
+```
+
+`wxl.json` needs `"permissions": { "low_level": true }`. The whole of it is in `examples/hook`.
+
+- **Before**: do it, then `return loaded.Next(...)`. **After**: call `Next`, do it, return its result or another. **Instead**: do not call `Next`.
+- **Order.** `Attach(function, order)`: the lowest is called first, 0 is usual; of the same, the one attached last. `Next` goes to the next
+  extension's hook, then to the client's function.
+- **The headers of the functions** are made from the client's program, one for each of its source files, for one version of it. They are
+  not part of the SDK; `examples/hook/src/AddOns.hpp` is written by hand to show their form. The compiler refuses a hook whose arguments
+  or result are not those of the function.
+- **Another client.** A function that is gone, renamed or changed there refuses the hook. The log has one error with the extension, the
+  function and the reason, `Attach` answers the reason, and the extension goes on without it: say what it does then. `Hook<...>::Can()` asks
+  without an error.
+- **Structures.** A hook that only passes a pointer on works whatever is behind it. One that reads or writes fields says so, and is then
+  refused by a client where they are others: `Hook<hooks::Something, ReadsFields>`. A structure passed by value is always compared.
+- **The end.** The core takes the hooks away before `OnStop`, or when the extension is disabled, and waits for the calls that still run
+  before the DLL goes. `Detach()` takes one away earlier.
+
+What no client lets be hooked: what draws the world, the mathematics, the memory, the mixing of the sound, what talks to the graphics card, for
+they are called too often; and what decides the rights of a script, for the rest of the interface stands on it.
+
+In a hook:
+
+- **`Next` may not come back.** A function of the scripts raises script errors, and one jumps over the hook. No destructor runs then: hold no
+  lock, no memory and no object whose end matters across `Next` there. What must be put back goes into
+  `hook.NextFinally([] { busy = false; }, arguments...)`, whose function runs in both cases; it calls nothing of the client.
+- **Nothing leaves by a jump.** A C++ exception that comes out of a hook ends the client, with the extension and the function in the log:
+  catch it inside. A script error of the extension's own is not raised from a hook.
+- **Any thread, several at once.** Files, pictures and models are read on other threads than the main one. What the hook shares is then
+  atomic or under a lock (not held across `Next`), and most services are not for there.
+- **Nothing guards it.** A fault in a hook is a fault of the client, which ends. `Guarded([&] { ... })` around the extension's own work, without
+  `Next` in it, guards it, and tells the core whose code calls its services.
+- **An argument that says whose code a script is** goes on unchanged.
+
 ## The log
 
 The type of the build says which lines an extension has. In Debug, all of them. In Release, and in every type that defines

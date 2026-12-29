@@ -1,0 +1,10 @@
+{
+  "manifest": 1,
+  "permissions": { "low_level": true },
+  "extension": {
+    "id": "wxl-hook",
+    "version": "1.0.0",
+    "entry": "wxl-hook.dll"
+  },
+  "license": "GPL-3.0-or-later"
+}
