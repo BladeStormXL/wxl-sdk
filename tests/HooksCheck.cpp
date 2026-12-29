@@ -61,12 +61,14 @@ namespace
     Hook<hooks::Nothing>                        g_nothing;
     Hook<hooks::Nothing, ReadsFields>           g_reads;
     Hook<hooks::IsAddOnLoaded>                  g_loaded;
+    Hook<hooks::Position>                       g_position;
+    Hook<hooks::Position, ReadsFields>          g_positionRead;
 
     static_assert(!std::is_copy_constructible_v<Hook<hooks::Sum>> && !std::is_move_constructible_v<Hook<hooks::Sum>> &&
                   !std::is_move_assignable_v<Hook<hooks::Sum>>);
-    // The layout: only when the author says so, or when a structure is in the call itself.
+    // The layout: only when the author says so. A structure in the call itself does not ask for it.
     static_assert(!Hook<hooks::Nothing>::kReadsFields && Hook<hooks::Nothing, ReadsFields>::kReadsFields &&
-                  Hook<hooks::Position>::kReadsFields && Hook<hooks::Move>::kReadsFields);
+                  !Hook<hooks::Position>::kReadsFields && !Hook<hooks::Move>::kReadsFields && Hook<hooks::Move, ReadsFields>::kReadsFields);
     static_assert(!HookedFunction<int> && HookedFunction<hooks::Sum>);
 
     int Named(int a, int b)
@@ -156,6 +158,10 @@ int main()
     fake::hooks::FunctionOf("Unit::Nothing")->layout = 40; // the hook that reads says 4
     CHECK(g_reads.Attach([](hooks::Unit* self) { g_reads.Next(self); }).Code() == WXL_HOOK_LAYOUT && !g_reads);
     CHECK(g_nothing.Attach([](hooks::Unit* self) { g_nothing.Next(self); }) && g_nothing);
+    // A result by value: its fields are in the signature, so the layout is that of what is behind the pointers, and only for who reads there.
+    fake::hooks::FunctionOf("Unit::Position")->layout = 60; // the header says 6
+    CHECK(g_position.Attach([](const hooks::Unit* self) { return g_position.Next(self); }) && g_position);
+    CHECK(g_positionRead.Attach([](const hooks::Unit* self) { return g_positionRead.Next(self); }).Code() == WXL_HOOK_LAYOUT && !g_positionRead);
     sum.signature = 11;
     CHECK(g_a.Attach([](int, int) { return 0; }).Code() == WXL_HOOK_CHANGED);
     sum.signature = 0;

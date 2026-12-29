@@ -17,7 +17,8 @@
 //   - The call of the next one may not come back: a function of the scripts raises script errors, and one jumps over the hook without a
 //     destructor being run. Hold nothing across it there: no lock, no memory, no object whose end matters.
 //   - It may run on any thread, on several at once: files, pictures and models are read on others than the main one, and units moved.
-//     Most services are for the main thread.
+//     Most services are for the main thread. The headers mark the functions known to run on other threads; where that mark is missing it is
+//     not known, which does not mean the main thread alone.
 //   - It is not guarded: a fault in it is one of the client, which ends. The report of the client names the hooks that were on.
 //   - The core does not know whose code runs there. WXL_Api::Run with the extension's own id tells it, and guards what is run so.
 //   - An argument that is the taint of a script goes on unchanged.
@@ -57,7 +58,8 @@ extern "C" {
 /// Of WXL_HookFunction::flags. A marked point: its name and its signature are kept from one client to the next.
 #define WXL_HOOK_POINT 1u
 
-/// Of WXL_HookRequest::flags. The hook reads fields of a structure: refused with WXL_HOOK_LAYOUT where `layout` is another.
+/// Of WXL_HookRequest::flags. The hook reads fields of a structure behind a pointer: refused with WXL_HOOK_LAYOUT where `layout` is another.
+/// What goes by value needs it not: the signature has its fields.
 #define WXL_HOOK_READS_FIELDS 1u
 
 /// A function of whatever type, cast back before it is called.
@@ -68,7 +70,7 @@ typedef struct WXL_HookFunction
 {
     uint32_t     structSize; // in: sizeof(WXL_HookFunction) of the caller
     uint32_t     state;      // WXL_HOOK_CAN, or why not
-    uint64_t     signature;  // of the result and the arguments, types by their names
+    uint64_t     signature;  // of the result and the arguments: types by their names, and the fields of what goes by value
     uint64_t     layout;     // of the structures they name, behind pointers too: their size and fields, one level deep
     const char*  name;       // that of the function, also when asked by the name of a point
     const char*  text;       // the signature as text: "int (CGUnit_C*, float)"

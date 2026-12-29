@@ -11,6 +11,17 @@
 //
 // Before: do it, then `return hook.Next(...)`. After: call Next, do it, return its result or another. Instead: do not call Next.
 // wxl.json needs "permissions": { "low_level": true }. When to hook, what cannot be, and the rules inside a hook: wxl/abi/Hooks.h.
+//
+// THE HEADERS fit one build of the client, and the structures behind their pointers are those of that build.
+//   - Write hooks::Name in full: some of their names are also names of wxl, and `using namespace wxl::hooks` makes both ambiguous.
+//   - This file includes <windows.h>. An extension that wants more of it than WIN32_LEAN_AND_MEAN leaves includes that before the headers
+//     too: a few functions have the name of one of its macros, as PlaySound.
+//   - A pointer to a class is not one to its base, and the compiler does not know the base: never cast from one type of the headers to
+//     another. Go to a base by the conversion the headers give for it, and by nothing else.
+//   - An overload has its arguments in the name of its struct: with another client that name may change, when the function gains or loses one.
+//   - A function with a class of its own copy or destructor as its result is written R*(R* result, ...): it builds the result where the
+//     caller made room, and answers that address. Nothing is there before Next. Call Next once at most, with the same `result`, and return
+//     it; without Next, build the result there yourself. A hook that reads or writes *result says ReadsFields.
 
 #pragma once
 
@@ -40,7 +51,7 @@ namespace wxl
     ///     {
     ///         using Function = bool(const char* name);              // `self` first for a member function
     ///         static constexpr const char* Name      = "IsAddOnLoaded";
-    ///         static constexpr uint64_t    Signature = 0x...;       // changes with its result or an argument
+    ///         static constexpr uint64_t    Signature = 0x...;       // changes with its result, an argument, or a field of one by value
     ///         static constexpr uint64_t    Layout    = 0x...;       // changes with the fields of the structures it names
     ///     };
     template <class T>
@@ -50,8 +61,8 @@ namespace wxl
         { T::Layout } -> std::convertible_to<uint64_t>;
     };
 
-    /// Hook<hooks::Name, ReadsFields>: the hook reads fields of a structure of the client, so a client where one has other fields refuses it.
-    /// Without it a hook may only pass the pointers on. A structure passed or given back by value is compared in any case.
+    /// Hook<hooks::Name, ReadsFields>: the hook reads or writes fields of a structure of the client behind a pointer, so a client where one has
+    /// other fields refuses it. Without it a hook only passes the pointers on. What goes by value needs no word: its fields are in the signature.
     struct ReadsFields
     {
     };
@@ -140,9 +151,6 @@ namespace wxl
             }
         };
 
-        template <class T>
-        inline constexpr bool kByValue = std::is_class_v<T> || std::is_union_v<T>;
-
         /// The half of a Hook that knows its arguments.
         template <class T, class Function>
         class HookCalls;
@@ -184,9 +192,6 @@ namespace wxl
             }
 
         protected:
-            /// A structure in the call itself is read whatever the author says.
-            static constexpr bool kStructures = (kByValue<R> || ... || kByValue<A>);
-
             /// What the client calls: the author's function, out of which no C++ exception goes. Without one it costs nothing.
             template <class F>
             static R WXL_CDECL Enter(A... args)
@@ -243,8 +248,8 @@ namespace wxl
         Hook& operator=(const Hook&) = delete;
         ~Hook() { Detach(); }
 
-        /// Whether a client that has other fields in the structures of the function refuses the hook.
-        static constexpr bool kReadsFields = Calls::kStructures || !std::is_void_v<Reads>;
+        /// Whether a client that has other fields in the structures behind the pointers of the function refuses the hook.
+        static constexpr bool kReadsFields = !std::is_void_v<Reads>;
 
         /// Puts `mine` in the place of the function. A lambda without captures, its arguments and result those of T::Function:
         ///     hook.Attach([](Frame* self, float elapsed) { hook.Next(self, elapsed); });

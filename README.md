@@ -59,12 +59,16 @@ Export<Mine> extension;
   extension's hook, then to the client's function.
 - **The headers of the functions** are made from the client's program, one for each of its source files, for one version of it. They are
   not part of the SDK; `examples/hook/src/AddOns.hpp` is written by hand to show their form. The compiler refuses a hook whose arguments
-  or result are not those of the function.
+  or result are not those of the function. Write `hooks::Name` in full, for some names are also names of `wxl`. The name of an overload holds
+  its arguments, and may change with the client.
 - **Another client.** A function that is gone, renamed or changed there refuses the hook. The log has one error with the extension, the
   function and the reason, `Attach` answers the reason, and the extension goes on without it: say what it does then. `Hook<...>::Can()` asks
   without an error.
 - **Structures.** A hook that only passes a pointer on works whatever is behind it. One that reads or writes fields says so, and is then
-  refused by a client where they are others: `Hook<hooks::Something, ReadsFields>`. A structure passed by value is always compared.
+  refused by a client where they are others: `Hook<hooks::Something, ReadsFields>`. What goes by value needs no word: its fields are part of
+  the signature. A pointer to a class is not one to its base: never cast between two types of the headers, use the conversion they give.
+- **A result with a copy or a destructor of its own** is written `R*(R* result, ...)`: the function builds it where `result` points. Call
+  `Next` once at most, with the same `result`, and return it; without `Next`, build the result there. To read or write it, say `ReadsFields`.
 - **The end.** `Detach()` takes a hook away, on any thread: it is not called again once that has returned. The core takes them away itself
   when the extension is disabled, and those of all the extensions before the first `OnStop`; it then waits for the calls that still run, a
   second at most. A call that lasts longer finds every DLL still there, for none is freed then: `OnStop` runs all the same, by `WXL_Stop`, so
@@ -83,7 +87,8 @@ In a hook:
 - **Nothing leaves by a jump.** A C++ exception that comes out of a hook ends the client, with the extension and the function in the log:
   catch it inside. A script error of the extension's own is not raised from a hook.
 - **Any thread, several at once.** Files, pictures and models are read on other threads than the main one. What the hook shares is then
-  atomic or under a lock (not held across `Next`), and most services are not for there.
+  atomic or under a lock (not held across `Next`), and most services are not for there. The headers mark the functions known to run on other
+  threads; without that mark it is not known.
 - **Nothing guards it.** A fault in a hook is a fault of the client, which ends. `Guarded([&] { ... })` around the extension's own work, without
   `Next` in it, guards it, and tells the core whose code calls its services.
 - **An argument that says whose code a script is** goes on unchanged.
