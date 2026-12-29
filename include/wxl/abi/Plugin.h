@@ -122,9 +122,10 @@ typedef void(__cdecl* WXL_StopFn)(void);
 WXL_EXPORT const WXL_PluginInfo* __cdecl WXL_Query(void);
 /// Main thread, during engine initialisation: no device, no world yet. Zero declines.
 WXL_EXPORT int __cdecl WXL_Load(const WXL_Api* api);
-/// Main thread, when the client closes and the DLL cannot be freed, for a thread is still in its code or may come back to it: the extension
-/// stops, as it does otherwise at the end of its DLL, and saves what it has to. Its code and its static objects stay until the process
-/// ends. Optional: without it, such an extension is not told.
+/// Main thread, when the client closes and no DLL can be freed, for a thread may still be in the code of an extension and go on into any
+/// other: the extension stops, as it does otherwise at the end of its DLL, and saves what it has to. Its code and its static objects stay
+/// until the process ends. Optional: an extension without it stays in memory too, but is not told to stop, and the log has an error that
+/// says so.
 WXL_EXPORT void __cdecl WXL_Stop(void);
 #endif
 

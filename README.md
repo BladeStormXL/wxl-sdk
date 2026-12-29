@@ -67,8 +67,10 @@ Export<Mine> extension;
   refused by a client where they are others: `Hook<hooks::Something, ReadsFields>`. A structure passed by value is always compared.
 - **The end.** `Detach()` takes a hook away, on any thread: it is not called again once that has returned. The core takes them away itself
   when the extension is disabled, and those of all the extensions before the first `OnStop`; it then waits for the calls that still run, a
-  second at most. A call that lasts longer finds every DLL still there: `OnStop` runs all the same, so that nothing to be saved is lost, and
-  no DLL is freed. So `OnStop` saves, and frees nothing that a hook uses.
+  second at most. A call that lasts longer finds every DLL still there, for none is freed then: `OnStop` runs all the same, by `WXL_Stop`, so
+  that nothing to be saved is lost. An extension built with an SDK before `WXL_Stop` stays in memory too, but is not told, and the log has an
+  error that says so. So `OnStop` saves, and frees nothing that a hook uses. The static objects of a DLL that stayed end with the process,
+  when its other threads are gone: nothing in their destructors may wait for a thread.
 
 What no client lets be hooked: what draws the world, the mathematics, the memory, the mixing of the sound, what talks to the graphics card, for
 they are called too often; and what decides the rights of a script, for the rest of the interface stands on it.

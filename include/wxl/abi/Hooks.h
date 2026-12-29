@@ -117,8 +117,8 @@ typedef struct WXL_HooksApi
     /// Every hook of an extension is taken away when it is stopped or disabled. A disabled one is not called again from that moment on, on
     /// any thread, and its DLL stays in memory until the client closes: a call inside it, or in a service of it, goes on. When the client
     /// closes, the hooks of all the extensions are taken away before the first OnStop, and the core waits a second at most for the calls
-    /// that still run. Where one does not end in that time, or is the very call that closes the client, no DLL is freed that it may come
-    /// back to: OnStop runs all the same (WXL_Stop), while that call still stands.
+    /// that still run. Where one does not end in that time, or is the very call that closes the client, no DLL is freed, for it may go on
+    /// into any of them: OnStop runs all the same (WXL_Stop), while that call still stands.
     uint32_t(__cdecl* Attach)(const WXL_HookRequest* request, uint32_t* hook, WXL_HookCode** next);
 
     /// Takes a hook of the extension `self` away. Any thread. `mine` is not called again once this has returned; a call that began before
