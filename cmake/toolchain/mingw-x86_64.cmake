@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Toolchain: the 64-bit Windows binaries with clang for mingw-w64 (the guard is its __try), from Linux or Windows,
-# for the SDK, the common part of the core and the extensions of a 64-bit host. Installed as
+# for the SDK, the core and the extensions. Installed as
 # lib/cmake/WarcraftXL/toolchain/mingw-x86_64.cmake.
 
 set(CMAKE_SYSTEM_NAME Windows)

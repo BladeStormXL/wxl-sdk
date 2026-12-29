@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Builds and tests the SDK (64-bit Windows binaries) with clang for
-# mingw-w64, from Linux or from Git for Windows bash, and installs it; ./build.sh --help.
+# Builds and tests the SDK (64-bit Windows binaries) with clang for mingw-w64, from Linux or from Git for Windows
+# bash, and installs it; ./build.sh --help.
 set -euo pipefail
 
 usage() {
@@ -55,7 +55,7 @@ if [[ -n "${LLVM_MINGW_ROOT:-}" ]]; then
     PATH="$LLVM_MINGW_ROOT/bin:$PATH"
 fi
 
-build_dir="$root/build/x64"
+build_dir="$root/build"
 toolchain="${CMAKE_TOOLCHAIN_FILE:-$root/cmake/toolchain/mingw-x86_64.cmake}"
 
 if [[ $clean -eq 1 ]]; then

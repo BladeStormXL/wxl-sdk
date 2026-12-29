@@ -5,13 +5,14 @@
 [![License](https://img.shields.io/badge/license-GPLv3-d49a45?style=flat-square&labelColor=0a0a0a)](LICENSE)
 [![Client](https://img.shields.io/badge/client-3.3.5a%20·%2012340-c9ccd1?style=flat-square&labelColor=0a0a0a)](#build-and-test)
 [![SDK](https://img.shields.io/badge/SDK-1.2-d49a45?style=flat-square&labelColor=0a0a0a)](#build-and-test)
-[![Platform](https://img.shields.io/badge/platform-Win32-c9ccd1?style=flat-square&labelColor=0a0a0a)](#build-and-test)
+[![Platform](https://img.shields.io/badge/platform-Win64-c9ccd1?style=flat-square&labelColor=0a0a0a)](#build-and-test)
 
 </div>
 
 # wxl-sdk
 
-The WarcraftXL SDK is what an extension builds against: the headers, the game bindings, the client's offsets and a CMake package.
+The WarcraftXL SDK is what an extension builds against: the headers and a CMake package. It is for the 64-bit
+client alone: an extension holds no address of the client, it stands on the services the core publishes.
 
 ## Build and test
 
@@ -21,9 +22,8 @@ With clang for mingw-w64 (llvm-mingw) and Ninja, from Linux or from Git for Wind
 ./build.sh --test
 ```
 
-The default target is x86, for the 32-bit client. `./build.sh --arch x64 --test` builds the part of the SDK that holds
-no hook, no patch and no client address for a 64-bit host, in `build/x64`: the same extension source then gives an x86
-DLL and an x64 DLL, and each `wxl.json` says which in `extension.arch`.
+The build is in `build`. An extension is a 64-bit DLL, and its `wxl.json` says so in `extension.arch`, `"x64"`: the core
+refuses one that does not.
 
 ## The log
 

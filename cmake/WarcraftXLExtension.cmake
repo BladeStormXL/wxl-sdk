@@ -27,14 +27,13 @@ function(wxl_target_arch out)
     endif()
 endfunction()
 
-# The options of everything built on the SDK: SSE2 floats, whatever x87 precision the client sets for
-# Direct3D; with clang for mingw-w64, Microsoft's keywords (__declspec, conventions on pointers) and the
-# __asm blocks the headers use.
+# The options of everything built on the SDK: with clang for mingw-w64, Microsoft's keywords (__try, __declspec,
+# conventions on pointers).
 function(wxl_compile_options out)
     if(MINGW)
-        set(${out} -msse2 -mfpmath=sse -fms-extensions -fasm-blocks PARENT_SCOPE)
+        set(${out} -fms-extensions PARENT_SCOPE)
     else()
-        set(${out} -msse2 -mfpmath=sse PARENT_SCOPE)
+        set(${out} "" PARENT_SCOPE)
     endif()
 endfunction()
 
@@ -283,7 +282,7 @@ endfunction()
 # wxl_add_extension(<name> SOURCES <file>... [MANIFEST <wxl.json>] [VERSION <x.y.z>] [LINK <target>...]
 #                   [SETTINGS <header>...] [OUTPUT_DIRECTORY <dir>]): <dir>/<name>.dll and <dir>/wxl.json,
 # default <dir> <build>/Extensions/<name>; installed to Extensions/<name>/, copied to CLIENT_PATH when set.
-# The DLL is a 64-bit one, which the manifest says in extension.arch ("x64").
+# The manifest says the DLL's architecture in extension.arch ("x64").
 function(wxl_add_extension name)
     cmake_parse_arguments(PARSE_ARGV 1 arg "" "MANIFEST;VERSION;OUTPUT_DIRECTORY" "SOURCES;LINK;SETTINGS")
     if(arg_UNPARSED_ARGUMENTS)
