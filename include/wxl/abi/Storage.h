@@ -19,8 +19,14 @@
 //     AddOns. A provided file is not seen by the search for AddOns, which lists the disk, nor by the shader pack, which
 //     is mapped, the bug report and the downloads of the client.
 //   - A name comes as the client writes it: either case, either slash.
-//   - wxl.files stays a service of the main thread: a redirect or a provider may read through it only when it runs
-//     there, and is answered WXL_E_DENIED on another thread.
+//   - A client that knows files by their numbers (wxl/abi/Files.h, which says how to ask it) may ask for digits alone, "12345", in
+//     place of a name: the models, textures, sounds, buildings and tiles that newer data names by a number. When its files come from
+//     a storage it asks for the digits; when they come from archives, for the name its tables of names give, and for the digits only
+//     when they have none. A redirect may answer digits too. It asks for its tables (DBFilesClient) and for the files of the interface
+//     (.lua, .xml, .toc) by name. Whoever takes the place of a file of the client compares with its name and with its number, which
+//     Number of wxl.files tells: ask before registering, since Number follows the redirects and has none for a file that is provided.
+//   - wxl.files stays a service of the main thread, but for Number: a redirect or a provider may read through it only when it
+//     runs there, and is answered WXL_E_DENIED on another thread.
 //   - A fault or an exception in a redirect or a provider is a decline, and disables its extension at once, on
 //     whatever thread: no call into it starts from then on, and a thread already on its way into one of its callbacks
 //     may still finish that call. What the extension holds is taken back on the main thread, at the next frame at
@@ -42,14 +48,15 @@ extern "C" {
 
 #define WXL_STORAGE_API_VERSION 1
 
-/// Supplies the whole file `name` (as the client spelled it) into `sink`; nonzero to claim it. The name
-/// is the one a redirect answered, when one did.
+/// Supplies the whole file `name` (as the client spelled it, digits for one by its number) into `sink`; nonzero to claim it.
+/// The name is the one a redirect answered, when one did.
 typedef int(__cdecl* WXL_ProvideFn)(const char* name, const WXL_ByteSink* sink);
 
 /// Reshapes the bytes an archive read produced for `name` into `sink`; nonzero to claim them.
 typedef int(__cdecl* WXL_TransformFn)(const char* name, const uint8_t* raw, uint32_t rawLen, const WXL_ByteSink* sink);
 
-/// Answers `name` with another file name written to `out` (outCap bytes, terminator included); nonzero to claim.
+/// Answers `name` with another file name written to `out` (outCap bytes, terminator included); nonzero to claim. Either may be the
+/// digits of a number, on a client that knows files by them.
 typedef int(__cdecl* WXL_RedirectFn)(const char* name, char* out, uint32_t outCap);
 
 typedef struct WXL_StorageApi

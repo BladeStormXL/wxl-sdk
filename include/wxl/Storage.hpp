@@ -32,8 +32,8 @@ namespace wxl
     /// The core's file opens (the "wxl.storage" service): `Service<Storage> storage;`. The callbacks are
     /// lambdas without captures, called for every file the client opens: keep them cheap. They are
     /// registered on the main thread and called on any thread of the client, two at once, also when the client only
-    /// asks whether a file exists; they do not block, and read through wxl.files only on the main thread
-    /// (wxl/abi/Storage.h).
+    /// asks whether a file exists; they do not block, and read through wxl.files only on the main thread. A name may be
+    /// the digits of a file's number (wxl/abi/Storage.h).
     class Storage
     {
     public:

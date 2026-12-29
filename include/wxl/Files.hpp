@@ -14,7 +14,7 @@
 
 namespace wxl
 {
-    /// The core's file reads (the "wxl.files" service): `Service<Files> files;`. Main thread only: from another
+    /// The core's file reads (the "wxl.files" service): `Service<Files> files;`. Main thread only, but for Number: from another
     /// thread a read answers Error::Denied. The client can open its files from the "engine" stage on.
     class Files
     {
@@ -39,6 +39,21 @@ namespace wxl
         {
             if (!CanList()) return Error::Unsupported;
             return ReadWith(m_api->ReadArchived, name, maxSize);
+        }
+
+        /// Whether this core and this client know files by their numbers: Number answers, and digits alone, "12345", are the file of
+        /// that number everywhere a path is taken (wxl/abi/Files.h).
+        bool KnowsNumbers() const { return m_api && m_api->structSize >= offsetof(WXL_FilesApi, Number) + sizeof m_api->Number; }
+
+        /// The number of the file the client would open for this name: `if (const auto number = files->Number("Creature\\Bear\\Bear.m2"))`.
+        /// Error::NotFound: no such file, or none whose number is known, as one from the archives themselves (wxl/abi/Files.h).
+        /// Error::Unsupported: see KnowsNumbers. From any thread, once the main thread has found the service.
+        Result<uint32_t> Number(const char* name) const
+        {
+            if (!KnowsNumbers()) return Error::Unsupported;
+            const uint32_t number = m_api->Number(name);
+            if (!number) return Error::NotFound;
+            return number;
         }
 
         /// One name of a folder, without a path.

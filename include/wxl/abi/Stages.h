@@ -72,7 +72,7 @@ typedef struct WXL_StageAdd
 {
     uint32_t               structSize;
     uint32_t               fileId;   // the data number of the file
-    const char*            file;     // its path, 259 bytes at most
+    const char*            file;     // its path, 259 bytes at most, or its number in digits (wxl/abi/Files.h)
     const WXL_ModelOutfit* outfit;   // the clothes and the face for this display, or null for those it has of its own
     uint32_t               display;  // of CreatureDisplayInfo
     uint32_t               reserved; // 0
@@ -191,9 +191,9 @@ typedef struct WXL_StagesApi
     /// until it leaves. It is read meanwhile, and drawn once it is told ready: it may be placed and animated before. A display has the
     /// colours and the clothes it has in the world, not the size: that is `scale`.
     ///
-    /// Denied: nothing to put, a name that is too long, a file number the client does not know, a display no file has, an outfit that
-    /// ModelOutfit of wxl.script would refuse or that is for another display, a reserved number that is not 0, no place for one more. A
-    /// file that is not there is told, as WXL_STAGE_NEVER.
+    /// Denied: nothing to put, a name that is too long, a `fileId` that no file has, a display no file has, an outfit that ModelOutfit
+    /// of wxl.script would refuse or that is for another display, a reserved number that is not 0, no place for one more. A `file` that is
+    /// not there, digits included, is no reason to refuse: it is added, and told as WXL_STAGE_NEVER.
     int(__cdecl* Add)(WXL_Stage stage, const WXL_StageAdd* what, WXL_StageModel* model);
 
     /// Where a model stands from now on. A stage costs least when this is called for what moves alone.

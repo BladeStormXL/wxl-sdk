@@ -58,7 +58,7 @@ typedef struct WXL_SoundPlay
 {
     uint32_t    structSize; // set by the caller: sizeof(WXL_SoundPlay)
     uint32_t    fileId;     // the data number of the file, read when `file` is null
-    const char* file;       // its path, as PlaySoundFile takes it, 259 bytes at most; or null
+    const char* file;       // its path, as PlaySoundFile takes it, 259 bytes at most, or its number in digits (wxl/abi/Files.h); or null
     uint32_t    channel;    // WXL_SOUND_CHANNEL_*
     uint32_t    flags;      // WXL_SOUND_PLAY_LOOP or 0
     float       volume;     // 0 to 1, cut to these

@@ -133,6 +133,7 @@ int main()
     {
         CHECK(!files->CanList() && files->List("Interface").Code() == Error::Unsupported);
         CHECK(Code(files->ReadArchived("any", 64)) == Error::Unsupported);
+        CHECK(!files->KnowsNumbers() && files->Number("any").Code() == Error::Unsupported);
         static WXL_FilesApi table = fake::files::g_filesApi;
         table.List                = [](const char* folder, WXL_FileListFn fn, void* user) -> int {
             if (!folder || std::string(folder) == "..") return WXL_E_INVALID_ARGUMENT;
@@ -149,12 +150,45 @@ int main()
         table.structSize = offsetof(WXL_FilesApi, ReadArchived); // half of the two is none of them
         const Files whole(&table);
         CHECK(!whole.CanList() && !whole.List("Interface\\AddOns") && !whole.ReadArchived("any", 64));
-        table.structSize = sizeof table;
+        table.structSize = offsetof(WXL_FilesApi, Number); // a client from before the numbers has the two all the same
+        CHECK(!whole.KnowsNumbers() && whole.Number("any").Code() == Error::Unsupported);
         const auto names = whole.List("Interface\\AddOns");
         CHECK(whole.CanList() && names && names->size() == 2 && (*names)[0].name == "One" && (*names)[0].folder && (*names)[1].name == "two.txt" &&
               !(*names)[1].folder);
         CHECK(whole.List("nowhere") && whole.List("nowhere")->empty() && whole.List("..").Code() == Error::InvalidArgument);
         CHECK(Text(whole.ReadArchived("any", 64)) == "any" && Code(whole.ReadArchived("any", 7)) == Error::Denied);
+    }
+    // The files by their numbers.
+    {
+        using namespace fake::files;
+        const Files whole(&g_wholeApi);
+        Set("Interface\\Icons\\One.blp", std::string("one"));
+        Set("7", std::string("seven"));
+        Set("007", std::string("agent"));
+        SetNumber("Interface\\Icons\\One.blp", 4294967295u);
+        SetNumber("Interface\\Icons\\Gone.blp", 12);
+        CHECK(whole.KnowsNumbers() && whole.CanList());
+        const auto one = whole.Number("interface/icons/ONE.blp");
+        CHECK(one && *one == 4294967295u && whole.Number("4294967295") && *whole.Number("4294967295") == 4294967295u);
+        CHECK(Text(whole.Read("4294967295", 8)) == "one" && Text(whole.ReadArchived("4294967295", 8)) == "one");
+        // No such file, a number whose file is not there, a file without one, digits that are a name, nothing.
+        for (const char* none : { "Interface\\Icons\\None.blp", "Interface\\Icons\\Gone.blp", "12", "13", "007", "0", "4294967296", "" })
+            CHECK(whole.Number(none).Code() == Error::NotFound);
+        CHECK(whole.Number(nullptr).Code() == Error::NotFound && Code(whole.Read("12", 8)) == Error::NotFound);
+        CHECK(Text(whole.Read("007", 8)) == "agent" && Code(whole.Read("7", 8)) == Error::NotFound);
+        // For a client that does not know them, digits are a name.
+        CHECK(Text(files->Read("7", 8)) == "seven" && Code(files->Read("4294967295", 8)) == Error::NotFound);
+        const auto icons = whole.List("Interface\\Icons");
+        CHECK(icons && icons->size() == 1 && (*icons)[0].name == "one.blp" && !(*icons)[0].folder);
+        // A redirect is followed, a file that is served has no number.
+        g_served = [](std::string& name, std::vector<uint8_t>&) {
+            if (name == "other.blp") name = "4294967295";
+            return name == "served.blp";
+        };
+        CHECK(whole.Number("other.blp") && *whole.Number("other.blp") == 4294967295u && !whole.Number("served.blp"));
+        g_served = nullptr;
+        Reset();
+        CHECK(!whole.Number("4294967295"));
     }
     CHECK(fake::g_refused.empty());
 

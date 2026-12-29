@@ -3666,12 +3666,13 @@ struct WXL_FdidApi size=32 align=8
   8 | const char *(*)(uint32_t, uint32_t) __attribute__((cdecl)) ResolveMaterialTexture
   16 | const char *(*)(uint32_t) __attribute__((cdecl)) Name
   24 | int (*)(uint32_t, const char *, char *, uint32_t) __attribute__((cdecl)) NameOr
-struct WXL_FilesApi size=32 align=8
+struct WXL_FilesApi size=40 align=8
   0 | uint32_t structSize
   4 | uint32_t apiVersion
   8 | int (*)(const char *, uint32_t, const WXL_ByteSink *) __attribute__((cdecl)) Read
   16 | int (*)(const char *, WXL_FileListFn, void *) __attribute__((cdecl)) List
   24 | int (*)(const char *, uint32_t, const WXL_ByteSink *) __attribute__((cdecl)) ReadArchived
+  32 | uint32_t (*)(const char *) __attribute__((cdecl)) Number
 struct WXL_GivenChoice size=16 align=4
   0 | uint32_t optionId
   4 | uint32_t choiceId

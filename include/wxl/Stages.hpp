@@ -55,8 +55,9 @@ namespace wxl
         StageCamera& Clip(float nearest, float farthest) { return nearClip = nearest, farClip = farthest, *this; }
     };
 
-    /// What to put on a stage: a display, with an outfit or not, a file by its path, or by ModelToAdd::File its data number. The path and
-    /// the outfit are read by Add: they live until then.
+    /// What to put on a stage: a display, with an outfit or not, a file by its path, which may be digits (wxl/abi/Files.h),
+    /// or by ModelToAdd::File its data number, which Add refuses when no file has it. The path and the outfit are read by Add: they live
+    /// until then.
     struct ModelToAdd : WXL_StageAdd
     {
         explicit ModelToAdd(uint32_t ofDisplay) : WXL_StageAdd{ sizeof(WXL_StageAdd), 0, nullptr, nullptr, ofDisplay, 0 } {}

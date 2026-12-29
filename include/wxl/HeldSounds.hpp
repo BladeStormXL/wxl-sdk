@@ -20,8 +20,8 @@
 
 namespace wxl
 {
-    /// What to play: a path, or the data number of a file. As made here: once, at full volume, among the effects. The path is read by
-    /// Play: it lives until then.
+    /// What to play: a path, which may be digits (wxl/abi/Files.h), or the data number of a file. As made here: once, at full volume, among
+    /// the effects. The path is read by Play: it lives until then.
     struct SoundToPlay : WXL_SoundPlay
     {
         explicit SoundToPlay(const char* path) : WXL_SoundPlay{ sizeof(WXL_SoundPlay), 0, path, WXL_SOUND_CHANNEL_EFFECTS, 0, 1, 0 } {}
