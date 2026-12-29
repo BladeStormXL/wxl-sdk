@@ -38,7 +38,9 @@ namespace wxl
         /// stop the last loaded first: a service of another extension may be gone by now and must not be used here;
         /// the core's own services still answer, but wxl.storage, whose redirects and providers are
         /// no longer asked by then. Its hooks are off (wxl::Hook). A call that is still in one then, on another thread for a second and
-        /// more or on this one below the close, goes on after this: what a hook uses is not freed here.
+        /// more or on this one below the close, goes on after this: what a hook uses is not freed here. No DLL is freed then, and the
+        /// static objects of the extension end with the process, long after this and when its other threads are gone, wherever they stood:
+        /// nothing in a destructor may wait for a thread, nor for a lock one may have held. End the extension's own threads here.
         virtual void OnStop() {}
 
 #define WXL_OVERRIDE(Tag, params, args) virtual void On##Tag params {}
