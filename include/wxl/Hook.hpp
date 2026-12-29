@@ -259,22 +259,27 @@ namespace wxl
         template <class F>
         HookAnswer Attach(F, int32_t order = 0)
         {
-            static_assert(!std::is_pointer_v<F>, "Hook::Attach: give the lambda itself, without the +, or Attach<Function>() for a function");
-            static_assert(std::is_empty_v<F> && std::is_default_constructible_v<F>,
-                          "Hook::Attach: a lambda without captures; what it needs is at namespace scope, as the Hook itself");
-            static_assert(std::is_convertible_v<F, Pointer>,
+            // Each is said alone: the first that is wrong, and nothing from inside the hook.
+            constexpr bool kItself = !std::is_pointer_v<F>;
+            constexpr bool kPlain  = std::is_empty_v<F> && std::is_default_constructible_v<F>;
+            constexpr bool kFits   = std::is_convertible_v<F, Pointer>;
+            static_assert(kItself, "Hook::Attach: give the lambda itself, without the +, or Attach<Function>() for a function");
+            static_assert(!kItself || kPlain, "Hook::Attach: a lambda without captures; what it needs is at namespace scope, as the Hook itself");
+            static_assert(!kItself || !kPlain || kFits,
                           "Hook::Attach: the arguments and the result are not those of the function of the client (T::Function); say the "
                           "result with -> when it is not the same by itself");
-            return Put(&Calls::template Enter<F>, order);
+            if constexpr (kItself && kPlain && kFits) return Put(&Calls::template Enter<F>, order);
+            else return HookAnswer(WXL_HOOK_ARGUMENT);
         }
 
         /// The same with a function: hook.Attach<&Mine>().
         template <auto Mine>
         HookAnswer Attach(int32_t order = 0)
         {
-            static_assert(std::is_convertible_v<decltype(Mine), Pointer>,
-                          "Hook::Attach: the arguments and the result are not those of the function of the client (T::Function)");
-            return Put(&Calls::template Enter<detail::HookNamed<Mine>>, order);
+            constexpr bool kFits = std::is_convertible_v<decltype(Mine), Pointer>;
+            static_assert(kFits, "Hook::Attach: the arguments and the result are not those of the function of the client (T::Function)");
+            if constexpr (kFits) return Put(&Calls::template Enter<detail::HookNamed<Mine>>, order);
+            else return HookAnswer(WXL_HOOK_ARGUMENT);
         }
 
         /// Takes it away, on any thread and from inside the hook too: once this has returned, it is not called again. A call that began

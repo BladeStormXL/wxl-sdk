@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # cmake -DCOMPILER=<clang++> -DTARGET_FLAG=<--target=...> -DINCLUDE=<include dir> -DEXAMPLE=<folder of AddOns.hpp> -DWORK=<dir> -P HooksRefused.cmake:
-# a hook of the right type compiles, and each wrong one stops the compiler with the sentence that says what to write.
+# a hook of the right type compiles, and each wrong one stops the compiler with the sentence that says what to write, and no other error.
 
 set(head [[
 #include "wxl/Hook.hpp"
@@ -9,6 +9,7 @@ wxl::Hook<wxl::hooks::IsAddOnLoaded> g_hook;
 int g_there = 0;
 bool Named(const char* name) { return g_hook.Next(name); }
 int WrongNamed(const char*) { return 0; }
+bool WrongArgument(int) { return false; }
 void Use(int there)
 {
     (void)there;
@@ -32,6 +33,11 @@ function(check name code sentence)
     if(at EQUAL -1)
         message(FATAL_ERROR "${name} did not stop on \"${sentence}\":\n${output}")
     endif()
+    string(REGEX MATCHALL "error: " errors "${output}")
+    list(LENGTH errors count)
+    if(NOT count EQUAL 1)
+        message(FATAL_ERROR "${name} has ${count} errors instead of one:\n${output}")
+    endif()
 endfunction()
 
 set(types "are not those of the function of the client")
@@ -42,8 +48,11 @@ check(result "g_hook.Attach([](const char* name) { return 1; });" "${types}")
 check(argument "g_hook.Attach([](char* name) -> bool { return true; });" "${types}")
 check(count "g_hook.Attach([](const char* name, int) -> bool { return true; });" "${types}")
 check(named "g_hook.Attach<&WrongNamed>();" "${types}")
+check(named-argument "g_hook.Attach<&WrongArgument>();" "${types}")
 check(capture "g_hook.Attach([there](const char* name) -> bool { return there != 0; });" "a lambda without captures")
+check(capture-argument "g_hook.Attach([there](int) -> bool { return there != 0; });" "a lambda without captures")
 check(pointer "g_hook.Attach(&Named);" "or Attach<Function>() for a function")
+check(pointer-argument "g_hook.Attach(&WrongArgument);" "or Attach<Function>() for a function")
 check(copy "auto other = g_hook;" "deleted")
 check(move "auto other = static_cast<wxl::Hook<wxl::hooks::IsAddOnLoaded>&&>(g_hook);" "deleted")
 message(STATUS "a wrong hook does not compile")
