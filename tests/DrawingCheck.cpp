@@ -109,9 +109,9 @@ int main()
     std::setvbuf(stdout, nullptr, _IONBF, 0);
     static const WXL_Api api = fake::MakeApi();
     CHECK(Bind(&api, "check", "1.0.0"));
-    const Widget frame(nullptr, 0x100000007ull); // a handle takes 64 bits on both clients
+    const Widget frame(nullptr, 0x100000007ull); // a handle takes 64 bits
 
-    // Absent, as on a 32-bit client: nothing can be done, and nothing is asked.
+    // Absent, as on a client without it: nothing can be done, and nothing is asked.
     Service<Drawing> drawing;
     CHECK(!drawing);
     const Drawing none;

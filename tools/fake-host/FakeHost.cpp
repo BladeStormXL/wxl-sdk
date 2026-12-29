@@ -121,7 +121,7 @@ namespace
     void __cdecl StorageTransform(const char* suffix, WXL_TransformFn fn)
     {
         CHECK(suffix && *suffix && fn);
-        std::printf("storage: a transform for '%s': refused, a 64-bit host has none\n", suffix ? suffix : "?");
+        std::printf("storage: a transform for '%s': refused, the core has none\n", suffix ? suffix : "?");
     }
 
     void __cdecl StorageRedirect(WXL_RedirectFn fn)
@@ -306,9 +306,8 @@ int main(int argc, char** argv)
     char abi[32];
     std::snprintf(abi, sizeof abi, "%d.%d", WXL_SDK_VERSION_MAJOR, WXL_SDK_VERSION_MINOR);
     CHECK(StringMember(manifest, "abi") == abi);
-    // The DLL's architecture, which the core reads before it loads it: absent means x86.
-    const std::string arch = StringMember(manifest, "arch");
-    CHECK((arch.empty() ? std::string("x86") : arch) == wxl::kArch);
+    // The DLL's architecture, which the core reads before it loads it: it refuses one that is absent.
+    CHECK(StringMember(manifest, "arch") == wxl::kArch);
     const std::string id      = StringMember(manifest, "id");
     const std::string version = StringMember(manifest, "version");
     const std::string load = StringMember(manifest, "load");

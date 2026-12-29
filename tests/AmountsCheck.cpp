@@ -65,7 +65,7 @@ int main()
         return each.OfAura() && each.Reads(1) && !each.Reads(0) && !each.Reads(40) ? PointsAnswer::Stacked : PointsAnswer::Changed;
     };
 
-    // Absent, as on a 32-bit client.
+    // Absent, as on a client without it.
     Service<Amounts> amounts;
     const Amounts    none;
     CHECK(!amounts && !none && !none.Table() && !none.Serves() && !none.Serves(WXL_AMOUNTS_FIGHT));

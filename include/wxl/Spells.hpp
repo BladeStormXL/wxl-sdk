@@ -2,7 +2,7 @@
 // Spells: the wxl.spells service in C++, the text of a spell, held tools, replaced spells and the attack that goes on by itself.
 //
 //     Service<Spells> spells;
-//     if (!spells) return; // a 32-bit client
+//     if (!spells) return; // a client without it
 //     spells->SetReplacements(true); // in OnStart
 //     const std::string text = spells->Description(133);
 
@@ -21,7 +21,7 @@
 
 namespace wxl
 {
-    /// `Service<Spells> spells;`. Absent on a 32-bit client, and on a 64-bit one that has none of it. The functions are those of
+    /// `Service<Spells> spells;`. Absent on a client that has none of it. The functions are those of
     /// wxl/abi/Spells.h, which says what each does and how several extensions share it; main thread only.
     class Spells
     {

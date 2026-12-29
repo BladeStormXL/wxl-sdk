@@ -2,7 +2,7 @@
 // The wxl.stages service: several models in one frame, seen by one camera, each with its place and its animations. The models of a shop,
 // the trophies of a shelf, a rider and what is ridden, the character that is being made.
 //
-// A 64-bit client that has them publishes it through the core. ON A 32-BIT CLIENT, and on a 64-bit one that has them not, there is no
+// A client that has them publishes it through the core. On a client that has them not, there is no
 // such service: GetInterface answers null.
 //
 // A STAGE is shown by a frame of the type Model. Its models share one depth, so that what stands behind is hidden, one camera, and the

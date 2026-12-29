@@ -28,7 +28,7 @@ namespace wxl
         /// `maxSize`; Error::Mismatch: its size is unknown or it was not read whole; Error::InvalidArgument: no name.
         Result<std::vector<uint8_t>> Read(const char* name, uint32_t maxSize) const { return ReadWith(m_api->Read, name, maxSize); }
 
-        /// Whether this core and this client have List and ReadArchived: not a 32-bit client.
+        /// Whether this core and this client have List and ReadArchived.
         bool CanList() const
         {
             return m_api && m_api->structSize >= offsetof(WXL_FilesApi, ReadArchived) + sizeof m_api->ReadArchived;

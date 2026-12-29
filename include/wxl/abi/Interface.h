@@ -56,10 +56,7 @@ typedef void(__cdecl* WXL_InterfaceCloseFn)(void* user, uint32_t where);
 /// 0 from another thread). What an extension declared here is taken back when it is disabled, its events excepted: a
 /// frame may still be registered for them, and they are no longer raised.
 ///
-/// Call AddEvent, AddScript and OnLoad while the extension loads (WXL_Load, OnStart), or from a handler the core calls,
-/// not from inside a script function (wxl.lua): in the 32-bit client the core does not know which extension runs there,
-/// and what is declared is then the core's own. It stays when the extension is disabled, and Signal answers
-/// WXL_E_INVALID_ARGUMENT for such an event when the extension calls it from one of its handlers.
+/// Call AddEvent, AddScript and OnLoad while the extension loads (WXL_Load, OnStart), or from a handler the core calls.
 ///
 /// Members are only ever added at the end: read `structSize` before a member that came after the first version.
 typedef struct WXL_InterfaceApi
@@ -93,7 +90,7 @@ typedef struct WXL_InterfaceApi
     int(__cdecl* OnLoad)(uint32_t where, WXL_InterfaceLoadFn handler, void* user);
 
     // ---- files of the interface ---------------------------------------------------------------------------------
-    // These two came after the others: read `structSize` before them. They are not there on a 32-bit client, nor on a 64-bit one
+    // These two came after the others: read `structSize` before them. They are not there on a client
     // that loads no file for an extension.
 
     /// Loads files of the interface, .lua and .xml, in this order and at once, as the client loads those of a .toc file. The names,

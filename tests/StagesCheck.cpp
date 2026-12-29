@@ -87,7 +87,7 @@ int main()
     const auto   note = [](StageModel model, const StageNotice& notice) { g_heard = model, g_notice = notice; };
     const Widget frame(nullptr, 3);
 
-    // Absent, as on a 32-bit client.
+    // Absent, as on a client without it.
     Service<Stages>  stages;
     const Stages     none;
     const Stage      closed;

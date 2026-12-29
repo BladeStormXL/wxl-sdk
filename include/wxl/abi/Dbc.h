@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // The wxl.dbc service: the game's own tables (the .dbc files of the 3.3.5a client), as the client holds them in memory, in
-// its language. Read only. The core publishes it: always on a 32-bit client, on a 64-bit one when the client gives its rows.
-// The same table, the same names and the same columns on both. The .db2 files of newer clients are wxl.db2, whose tables may
-// have the same name and other columns.
+// its language. Read only. The core publishes it when the client gives its rows. The .db2 files of newer clients are
+// wxl.db2, whose tables may have the same name and other columns.
 
 #ifndef WXL_DBC_API_H
 #define WXL_DBC_API_H
@@ -23,10 +22,8 @@ extern "C" {
 /// A table, opaque: good for the process, on any thread, and the same at each Open.
 typedef const struct WXL_DbcTableData* WXL_DbcTable;
 
-/// A row is at a place, from 0 to RowCount - 1, in the order of the file. A place and a text hold until the client ends on a
-/// 64-bit client. On a 32-bit one an extension may replace the rows of a table: the rows are looked for again at each call,
-/// what a call answers is good until the caller returns to the client, and the id of a row is the thing to keep. There a table
-/// may also have more rows than its file, those an extension added: a 64-bit client has the rows of the file alone.
+/// A row is at a place, from 0 to RowCount - 1, in the order of the file. A place and a text hold until the client
+/// ends. A table has the rows of its file alone.
 ///
 /// A column is its number in the 3.3.5 file, from 0: each element of an array is a column of its own, and a localised text has
 /// 17, one for each language and one for its flags, any of which gives the text in the language of the client, "" when the file
@@ -38,7 +35,7 @@ typedef const struct WXL_DbcTableData* WXL_DbcTable;
 /// A handle that is none, a place or a column there is not, a column of another type: the call answers 0, null or
 /// WXL_DBC_NONE, and reads nothing.
 ///
-/// From the client's main thread. A 64-bit client answers on any thread.
+/// From any thread.
 typedef struct WXL_DbcApi
 {
     uint32_t structSize;
@@ -46,8 +43,7 @@ typedef struct WXL_DbcApi
 
     /// The table named `name`, that of its file without folder and ending ("Spell"), in either case. Opens no file and has
     /// nothing to give back. @return NULL with the reason in errorBuf (which may be NULL): no such table, or the client has not
-    /// read it yet. It reads its tables before its login screen; a 32-bit one DeclinedWord and DeclinedWordCases at the first
-    /// word it declines, which most languages never ask for.
+    /// read it yet. It reads its tables before its login screen.
     WXL_DbcTable(__cdecl* Open)(const char* name, char* errorBuf, size_t errorBufSize);
 
     uint32_t(__cdecl* RowCount)(WXL_DbcTable table);
@@ -55,8 +51,7 @@ typedef struct WXL_DbcApi
     int32_t(__cdecl* LowestId)(WXL_DbcTable table);
     int32_t(__cdecl* HighestId)(WXL_DbcTable table);
 
-    /// The place of the row of an id, the last one when several have it; WXL_DBC_NONE when there is none, and for a row that an
-    /// extension of a 32-bit client serves by its id alone, outside of the rows of the table.
+    /// The place of the row of an id, the last one when several have it; WXL_DBC_NONE when there is none.
     uint32_t(__cdecl* PlaceOf)(WXL_DbcTable table, int32_t id);
     /// The id of the row at a place. The client numbers the rows of some tables by their place, and the id is then the place:
     /// files without a column for it, such as ItemClass and ItemSubClass, and Cfg_Configs and WorldChunkSounds, whose column

@@ -2,7 +2,7 @@
 // Variables: the wxl.variables service in C++, settings the client keeps among its own.
 //
 //     Service<Variables> variables;
-//     if (!variables) return; // a 32-bit client
+//     if (!variables) return; // a client without it
 //     variables->Declare("myAddonScale", "1", Variables::Account); // in OnStart, each time
 //     variables->OnChange([](const VariableChange& change) { if (change.Is("myAddonScale")) Log::Info("now {}", change.value); });
 
@@ -37,7 +37,7 @@ namespace wxl
         }
     };
 
-    /// `Service<Variables> variables;`. Absent on a 32-bit client, and on a 64-bit one that keeps none. The functions are those of
+    /// `Service<Variables> variables;`. Absent on a client that keeps none. The functions are those of
     /// wxl/abi/Variables.h, which says when a value counts; main thread only.
     class Variables
     {

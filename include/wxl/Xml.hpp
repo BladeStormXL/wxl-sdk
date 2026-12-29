@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Words of the interface files in C++, over the core's wxl.xml service: an attribute or a block the client does not
-// read, declared with the type of widgets it holds for and a function. No hook, no address, no script stack, and the
-// same source for the 32-bit and the 64-bit client.
+// read, declared with the type of widgets it holds for and a function. No script stack.
 //
 //     wxl::Service<wxl::Xml> xml;
 //     xml->Attribute("Region", "parentArray", [](wxl::XmlCall& call, std::string_view value) {
@@ -346,8 +345,7 @@ namespace wxl
         }
         /// One more level for the widget of this call: the words of the template `name`, a template the client was
         /// not given. In a call at Base or After, for a texture, a font string, an animation group or an animation.
-        /// A 64-bit core has the client read the level too, and takes none at Base for a texture or a font string; a 32-bit
-        /// core runs the words only.
+        /// The core has the client read the level too, and takes none at Base for a texture or a font string.
         bool Template(std::string_view name) { return m_api->Template(m_call, std::string(name).c_str()) != 0; }
 
     private:

@@ -2,7 +2,7 @@
 // Stages: the wxl.stages service in C++, several models in one frame, seen by one camera.
 //
 //     Service<Stages> stages;
-//     if (!stages) return; // a 32-bit client
+//     if (!stages) return; // a client without it
 //     stages->OnTold([](StageModel model, const StageNotice& notice) { ... }); // ready, never, the end of an animation
 //     auto shop = stages->Open(frame);                                         // of the type Model
 //     shop->SetCamera(StageCamera::From(5, 0, 1.5f).To(0, 0, 1).FieldOfView(0.9f));
@@ -313,7 +313,7 @@ namespace wxl
         WXL_Stage            m_id  = 0;
     };
 
-    /// `Service<Stages> stages;`. Absent on a 32-bit client, and on a 64-bit one that has none of it. wxl/abi/Stages.h says what the
+    /// `Service<Stages> stages;`. Absent on a client that has none of it. wxl/abi/Stages.h says what the
     /// extensions share; main thread only.
     class Stages
     {

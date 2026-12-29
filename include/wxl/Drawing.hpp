@@ -2,7 +2,7 @@
 // Drawing: the wxl.drawing service in C++, what the client can draw for the interface beside its own methods.
 //
 //     Service<Drawing> drawing;
-//     if (!drawing || !drawing->Can(WXL_DRAWING_CLIPPING)) return; // a 32-bit client: draw by other means
+//     if (!drawing || !drawing->Can(WXL_DRAWING_CLIPPING)) return; // a client without it: draw by other means
 //     const Drawn answer = drawing->Clip(frame, Drawing::Children | Drawing::Own | Drawing::Mouse);
 //     if (answer == Drawn::Blocked) ...; // an addon asked in combat, on a protected frame: only after the combat
 
@@ -119,7 +119,7 @@ namespace wxl
         DrawingText& Fade(int32_t first, int32_t length) { return fadeStart = first, fadeLength = length, *this; }
     };
 
-    /// `Service<Drawing> drawing;`. Absent on a 32-bit client, and on a 64-bit one that draws nothing more. The functions are
+    /// `Service<Drawing> drawing;`. Absent on a client that draws nothing more. The functions are
     /// those of wxl/abi/Drawing.h, on the main thread; what was set cannot be read back.
     class Drawing
     {

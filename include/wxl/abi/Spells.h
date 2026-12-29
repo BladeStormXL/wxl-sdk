@@ -2,7 +2,7 @@
 // The wxl.spells service: the text of a spell, tools the player holds without an item, auras that put a spell in the place of
 // another, and what the client does by itself in the fight of a player who shoots.
 //
-// A 64-bit client that has them publishes it through the core. ON A 32-BIT CLIENT, and on a 64-bit one that has them not, there is
+// A client that has them publishes it through the core. On a client that has them not, there is
 // no such service: GetInterface answers null.
 //
 // The server decides as before: tools and the attack only take away what the client itself refuses or does.

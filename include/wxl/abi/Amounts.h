@@ -2,7 +2,7 @@
 // The wxl.amounts service: the numbers the client shows by itself, multiplied by a factor for each kind of number, and the two texts
 // whose numbers no factor can reach: the names of enchantments, and the points of the effects in the texts of spells.
 //
-// A 64-bit client that has them publishes it through the core. ON A 32-BIT CLIENT, and on a 64-bit one that has them not, there is
+// A client that has them publishes it through the core. On a client that has them not, there is
 // no such service: GetInterface answers null.
 //
 // The service says what the client multiplies and what it asks. Which kinds are multiplied, by how much and when is the extension's.

@@ -262,7 +262,7 @@ int main()
         }
     }
 
-    // The files of the interface and its end: a table that stops before them, as in the 32-bit client, is not read past its end.
+    // The files of the interface and its end: a table that stops before them, as on a client without them, is not read past its end.
     {
         CHECK(!ui->CanLoadFiles() && Code(ui->OnClose([] {})) == Error::Unsupported);
         const Result<uint32_t> none = ui->LoadFiles({ "Interface\\A.lua" });

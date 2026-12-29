@@ -2,7 +2,7 @@
 // HeldSounds: the wxl.held-sounds service in C++, sounds an extension starts and holds until they end or it stops them.
 //
 //     Service<HeldSounds> sounds;
-//     if (!sounds) return; // a 32-bit client
+//     if (!sounds) return; // a client without it
 //     auto wind = sounds->Play(SoundToPlay("Sound\\Ambience\\Wind.ogg").Loop().On(WXL_SOUND_CHANNEL_AMBIENCE).FadeIn(1));
 //     if (wind) m_wind = *wind;
 //     ...
@@ -76,7 +76,7 @@ namespace wxl
         WXL_HeldSound            m_id  = 0;
     };
 
-    /// `Service<HeldSounds> sounds;`. Absent on a 32-bit client, and on a 64-bit one that has none of it.
+    /// `Service<HeldSounds> sounds;`. Absent on a client that has none of it.
     /// wxl/abi/HeldSounds.h says what the extensions share; main thread only.
     class HeldSounds
     {

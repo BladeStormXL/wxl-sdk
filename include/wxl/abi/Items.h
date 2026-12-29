@@ -2,7 +2,7 @@
 // The wxl.items service: the answers of the server about items, items the client keeps for as long as it runs only, and a line under
 // the name of an item.
 //
-// A 64-bit client that has them publishes it through the core. ON A 32-BIT CLIENT, and on a 64-bit one that has them not, there is
+// A client that has them publishes it through the core. On a client that has them not, there is
 // no such service: GetInterface answers null.
 //
 // The service says what the client does with any item. What the bytes at the end of an answer mean, which numbers are of items that

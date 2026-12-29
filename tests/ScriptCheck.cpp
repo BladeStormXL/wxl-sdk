@@ -149,7 +149,7 @@ int main()
     table                 = fs::g_api;
     CHECK(ScriptFunction::CanForward() && ScriptFunction::CanCallOwn());
 
-    // The mouse and the login tooltip: a table that stops before them, as in the 32-bit client, tells none.
+    // The mouse and the login tooltip: a table that stops before them, as on a client without them, tells none.
     {
         CHECK(!Widget::CanTellMouse() && Widget::UnderMouse().Id() == 0 && Code(ui->LoginTooltip(true)) == Error::Unsupported);
         static int asked   = -1;

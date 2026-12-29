@@ -98,7 +98,7 @@ namespace fake::files
         return WXL_OK;
     }
 
-    /// As the 32-bit core's: it ends before List.
+    /// As on a client that lists no folder: it ends before List.
     inline const WXL_FilesApi g_filesApi = { offsetof(WXL_FilesApi, List), WXL_FILES_API_VERSION, &Read, nullptr, nullptr };
 
     inline void PublishFiles()

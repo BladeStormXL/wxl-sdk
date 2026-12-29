@@ -3,9 +3,9 @@
 // the extensions that draw them: the level shown is a number with a fraction (2.25: a quarter of level 3's pixels, three
 // quarters of level 2's, as an ordered dither draws them), set by the distance across a band below each level's start,
 // as the client fades a doodad out by its distance (alpha falls from 1 to 0 across fadeRange past fadeDistMin,
-// CWorldScene::AddDoodadDefModelToModelScene, client address 0x00791CB0), and moved toward it at most one level a fade's
+// CWorldScene::AddDoodadDefModelToModelScene), and moved toward it at most one level a fade's
 // length, so a jump (a level ready late, a zoom) still fades over time. The distance is taken from the point the camera
-// turns round (CWorldScene::camTarget, the target CWorldScene::Update is given, client address 0x00795400) less the
+// turns round (CWorldScene::camTarget, the target CWorldScene::Update is given) less the
 // camera's distance from it, which the camera turning round that point does not change.
 
 #pragma once

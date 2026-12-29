@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Script functions, widgets and kept script functions in C++, over the core's wxl.script service. The same source
-// builds for the 32-bit and the 64-bit client: no address, no Lua stack, and no call that leaves a function without
-// returning.
+// Script functions, widgets and kept script functions in C++, over the core's wxl.script service. No Lua
+// stack, and no call that leaves a function without returning.
 
 #pragma once
 
@@ -57,7 +56,7 @@ namespace wxl
             return api && api->structSize >= offsetof(WXL_ScriptApi, FunctionCallOwn) + sizeof api->FunctionCallOwn;
         }
 
-        /// Whether `api` has MouseFocus and LoginTooltip: a 32-bit client and a core from before them have a shorter table.
+        /// Whether `api` has MouseFocus and LoginTooltip: a client without them and a core from before them have a shorter table.
         inline bool ScriptMouse(const WXL_ScriptApi* api)
         {
             return api && api->structSize >= offsetof(WXL_ScriptApi, LoginTooltip) + sizeof api->LoginTooltip;
@@ -161,7 +160,7 @@ namespace wxl
         Widget(const WXL_ScriptApi* api, WXL_Widget id) : m_api(api), m_id(id) {}
 
         /// The frame under the mouse, on the login screens too; empty for none, and on a client that does not tell it
-        /// (CanTellMouse), the 32-bit one included.
+        /// (CanTellMouse).
         static Widget UnderMouse()
         {
             const WXL_ScriptApi* api = detail::ScriptApi();
@@ -198,7 +197,7 @@ namespace wxl
         bool Is(const char* type) const { return m_api && m_id && type && m_api->WidgetIs(m_id, type) != 0; }
 
         /// Of a tooltip: the font string at the left of a line, or at its right. Lines are counted from 1. Empty for a line it has not, for
-        /// another widget, and on a client that does not tell it, the 32-bit one included.
+        /// another widget, and on a client that does not tell it.
         Widget TooltipLine(uint32_t line, bool right = false) const
         {
             return m_id && detail::ScriptTooltips(m_api) ? Widget(m_api, m_api->TooltipLine(m_id, line, right ? 1 : 0)) : Widget();
@@ -220,7 +219,7 @@ namespace wxl
         {
             return Model([&] { return m_api->ModelOutfit(m_id, nullptr); });
         }
-        /// Whether this client has the three above; the 32-bit one has not.
+        /// Whether this client has the three above.
         static bool CanDress() { return detail::ScriptModels(detail::ScriptApi()); }
         /// What this frame has by them, of any extension: ask before you change a frame that another may use. What a script of the client
         /// put there since (SetUnit, SetCreature) is not seen. Error::Unsupported also on a core that has the three above alone.
@@ -233,7 +232,7 @@ namespace wxl
             return GivenModel{ given.display, given.displayOwn != 0, given.outfit, given.outfitOwn != 0 };
         }
 
-        /// Whether this client has the six below; the 32-bit one has not.
+        /// Whether this client has the six below.
         static bool CanAnimate() { return detail::ScriptTypes(detail::ScriptApi()); }
         /// The model plays this animation, a row of AnimationData, from now on, and those the frame shows later too; one that plays once
         /// stays in its last pose. The last call holds, of any extension, and goes with its extension. Called again, it starts again.
@@ -254,7 +253,7 @@ namespace wxl
         /// Of a slider: whether the player holds its thumb with the mouse. False on a client that does not tell it (CanAnimate).
         bool ThumbHeld() const { return m_id && detail::ScriptTypes(m_api) && m_api->SliderHeld(m_id) != 0; }
 
-        /// Whether this client has LetMousePast; the 32-bit one has not.
+        /// Whether this client has LetMousePast.
         static bool CanLetMousePast() { return detail::ScriptMousePast(detail::ScriptApi()); }
         /// The frame, not those in it, lets a part of the mouse past it to what lies below: WXL_MOUSE_NO_MOTION, WXL_MOUSE_NO_CLICKS, and
         /// the buttons whose press it does not take, bit 0 for the left one. 0 and 0: as before. The last call holds, of any extension,
@@ -489,7 +488,7 @@ namespace wxl
         /// afterwards. True when it returned; false for an empty function, and when it raised a script error, which goes
         /// where the client sends script errors. The function may do anything, a reload and the drop of this very object
         /// included: it then runs to its end.
-        /// False, with nothing called, for more values than the script stack takes (about 2000 in a 32-bit client).
+        /// False, with nothing called, for more values than the script stack takes.
         template <detail::ScriptValue... A>
         bool Call(const A&... values) const
         {
@@ -545,8 +544,8 @@ namespace wxl
         /// The security is Call's, and an argument an addon made has the function run as that addon's unless it
         /// was kept with a security of its own. The arguments of `call` are not changed: Forward may be called again
         /// on it. A call made by a coroutine is served too; the function runs on the interface in place. False, with
-        /// nothing called, for a `first` below 1, for more arguments than the script stack takes (about 2000 in a
-        /// 32-bit client), and on a core without it (CanForward); false also when the function raised. A function
+        /// nothing called, for a `first` below 1, for more arguments than the script stack takes, and on a core without it
+        /// (CanForward); false also when the function raised. A function
         /// that reloads the interface ends `call`: it then reads as a call without arguments, and Is and Forward
         /// answer false on it.
         template <detail::ScriptValue... A>
@@ -584,7 +583,7 @@ namespace wxl
     /// A value of another type than the one asked reads as empty: 0, false, no text, an empty widget or function.
     /// Valid until the function returns, and it answers only while its function is the one that runs, innermost: used
     /// from another added function that was reached from it, it reads as a call without arguments and its Return and
-    /// Fail are dropped. Return with more values than the script stack takes (about 2000 in a 32-bit client) is a
+    /// Fail are dropped. Return with more values than the script stack takes is a
     /// script error of the call.
     class ScriptCall
     {

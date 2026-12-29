@@ -16,7 +16,7 @@ end
 --   [--sdk-include <dir>] [--resource-dir <dir>] [--target <triple>] [--sysroot <dir>] [--isystem <dir>]...
 --   [--idirafter <dir>]...:
 -- exit 0 written or up to date, 1 stale under --check, 2 when the header breaks a rule (file:line and the fix).
--- --target parses for that target (clang's -target: i686-w64-windows-gnu); --sysroot,
+-- --target parses for that target (clang's -target: x86_64-w64-windows-gnu); --sysroot,
 -- --isystem and --idirafter are clang's options of the same name, for the target's headers: --isystem
 -- folders come before clang's builtin headers, --idirafter folders after them.
 local function parse_args()
@@ -46,7 +46,7 @@ local function parse_args()
   end
   if not options.header then fail("usage: luajit settings.lua <header> [--out <file>] [--check] [-I <dir>]...") end
   if options.target and not options.target:match("^[%w_]+%-[%w_.%-]+$") then
-    fail("--target " .. options.target .. " is no target triple (arch-vendor-os[-env], e.g. i686-w64-windows-gnu)")
+    fail("--target " .. options.target .. " is no target triple (arch-vendor-os[-env], e.g. x86_64-w64-windows-gnu)")
   end
   return options
 end

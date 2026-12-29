@@ -66,7 +66,7 @@ int main()
     static Least least;
     static Whole whole;
 
-    // Absent, as on a 32-bit client.
+    // Absent, as on a client without it.
     Service<Addons> addons;
     const Addons    none;
     CHECK(!addons && !none && !none.Table() && Code(none.Add("One", whole)) == Error::Unsupported &&

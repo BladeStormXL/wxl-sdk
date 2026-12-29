@@ -446,7 +446,7 @@ namespace fake::ui
         return WXL_OK;
     }
 
-    /// As the 32-bit core's: it ends before LoadFiles.
+    /// As on a client that loads no file for an extension: it ends before LoadFiles.
     inline const WXL_InterfaceApi g_interfaceApi = { offsetof(WXL_InterfaceApi, LoadFiles), WXL_INTERFACE_API_VERSION, &AddEvent,
                                                      &EventReady,              &Signal,                   &AddScript,
                                                      &OnLoad,                  nullptr,                   nullptr };

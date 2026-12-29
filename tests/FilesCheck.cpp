@@ -129,7 +129,7 @@ int main()
         const auto                read = wrapped.Read("any", 64);
         CHECK(!read && read.Code() == Error::Mismatch);
     }
-    // A folder, and a file of the archives alone: a table that stops before them, as in the 32-bit client, is not read past its end.
+    // A folder, and a file of the archives alone: a table that stops before them, as on a client without them, is not read past its end.
     {
         CHECK(!files->CanList() && files->List("Interface").Code() == Error::Unsupported);
         CHECK(Code(files->ReadArchived("any", 64)) == Error::Unsupported);

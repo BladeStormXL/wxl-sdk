@@ -45,7 +45,7 @@ int main()
     CHECK(Bind(&api, "check", "1.0.0"));
     const auto note = [](HeldSound sound) { g_heard = sound; };
 
-    // Absent, as on a 32-bit client.
+    // Absent, as on a client without it.
     Service<HeldSounds> sounds;
     const HeldSounds    none;
     const HeldSound     empty;

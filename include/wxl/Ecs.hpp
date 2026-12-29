@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Ecs: the table of a 64-bit client's world of entities in C++ (wxl/abi/Ecs.h), typed: components of a plain struct,
-// systems with typed columns, life and field handlers, reads. A 64-bit host only: an x86 build gets nothing from
-// this header.
+// systems with typed columns, life and field handlers, reads.
 
 #pragma once
 
@@ -128,7 +127,7 @@ namespace wxl
         const WXL_EcsRows* m_rows;
     };
 
-    /// The core's entities service ("wxl.ecs"): `Service<Ecs> ecs;`, published by the core of a 64-bit client only.
+    /// The core's entities service ("wxl.ecs"): `Service<Ecs> ecs;`, published by the core on a client that has it.
     /// The extension's table is opened at the first call that needs it, under the extension's name. Main thread
     /// only, Log excepted. Handlers are lambdas without captures: the client keeps a plain function. A fault in a
     /// handler disables the extension; nothing may be thrown out of one.

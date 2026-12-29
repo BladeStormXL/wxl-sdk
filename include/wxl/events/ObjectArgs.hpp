@@ -15,7 +15,7 @@ namespace wxl::events
     /// OnObjectDestroy, read-only: the message holds the object GUID and the on-death flag.
     struct ObjectDestroyArgs { void* packet; int opcode; };
 
-    /// OnDoodadSpawn: the transform is read through wxl::game::doodad.
+    /// OnDoodadSpawn: the client's doodad, its transform set.
     struct DoodadSpawnArgs { void* doodad; };
 
     /// OnItemSlotChange: a CharModelObject's model slot (one per equipment category) got an item.
@@ -29,7 +29,7 @@ namespace wxl::events
     {
         WXL_Handle object;   ///< live during the call; after OnObjectRemoved it answers Expired
         uint64_t   guid;
-        uint32_t   typeMask; ///< game::world::kTypeMask* bits
-        void*      pointer;  ///< the client object, for the wxl::game bindings
+        uint32_t   typeMask; ///< a bit for each type the object is of
+        void*      pointer;  ///< the client object
     };
 }

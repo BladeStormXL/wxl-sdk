@@ -574,7 +574,7 @@ namespace fake::script
     inline bool  ObjectIsAlive(uint64_t object) { return ObjectAlive(object) != 0; }
     inline Value ObjectValueOf(uint64_t object) { return ObjectValue(object); }
 
-    /// As the 32-bit core's: it ends before MouseFocus.
+    /// As on a client that tells no frame under the mouse: it ends before MouseFocus.
     inline const WXL_ScriptApi g_api = {
         offsetof(WXL_ScriptApi, MouseFocus), WXL_SCRIPT_API_VERSION, &AddFunction, &Count, &Type,  &Number,
         &Bool,                 &Text,                  &WidgetOf,     &FunctionOf,  &Secure,       &StateOf,

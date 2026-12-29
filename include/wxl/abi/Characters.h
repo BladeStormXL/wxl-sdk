@@ -2,7 +2,7 @@
 // The wxl.characters service: the list of characters of a realm as it changes, its order and its length, what the server answers to
 // a creation, a deletion and a change of a character, the look and the name of a new one.
 //
-// A 64-bit client that tells these publishes it through the core. ON A 32-BIT CLIENT, and on a 64-bit one that does not, there is no
+// A client that tells these publishes it through the core. On a client that does not, there is no
 // such service: GetInterface answers null.
 //
 // "The list" is what GetNumCharacters and GetCharacterInfo of the scripts answer. FOLLOW A CHARACTER BY ITS GUID ALONE: its place

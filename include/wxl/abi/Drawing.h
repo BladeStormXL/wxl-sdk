@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // The wxl.drawing service: what the client can draw for the interface beside what its own methods and files ask for, on the
-// widgets that are there. The core publishes it on a 64-bit client that can; it is absent on a 32-bit client, always, and on a
-// 64-bit one that draws nothing more: an extension then draws by its own means, or does without.
+// widgets that are there. The core publishes it on a client that can; it is absent on one
+// that draws nothing more: an extension then draws by its own means, or does without.
 
 #ifndef WXL_DRAWING_API_H
 #define WXL_DRAWING_API_H

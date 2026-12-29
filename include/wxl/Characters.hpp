@@ -2,7 +2,7 @@
 // Characters: the wxl.characters service in C++, the character screens' list, its order and the server's answers.
 //
 //     Service<Characters> characters;
-//     if (!characters) return; // a 32-bit client
+//     if (!characters) return; // a client without it
 //     characters->SetLimit(60);
 //     characters->OnList([](const CharacterList& list) {
 //         if (list.State() == WXL_CHARACTERS_SHOWN) for (const WXL_Character& one : list) Log::Info("{}: {}", one.guid, one.name);
@@ -89,7 +89,7 @@ namespace wxl
         bool Good() const { return code == WXL_CHARACTER_NAME_GOOD; }
     };
 
-    /// `Service<Characters> characters;`. Absent on a 32-bit client, and on a 64-bit one that tells none of it. The functions are those
+    /// `Service<Characters> characters;`. Absent on a client that tells none of it. The functions are those
     /// of wxl/abi/Characters.h, which says what each may do and when; main thread only.
     class Characters
     {

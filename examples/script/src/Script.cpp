@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Script functions from an extension, the same source for the 32-bit and the 64-bit client: a function that takes a
+// Script functions from an extension: a function that takes a
 // widget, one that fails with objects alive, one that keeps a script function and calls it at the next frame, and a
 // widget followed until the client destroys it, and an object with a method given to the scripts. Each step is a
 // numbered line of the log, and a line says WRONG when

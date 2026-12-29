@@ -3,7 +3,7 @@
 // and GetCVarDefault of the scripts find them, on the login screens too. The settings a player changes for the extension itself,
 // in its .ini file and its window, are those of wxl.settings, another service.
 //
-// A 64-bit client that keeps them publishes it through the core. ON A 32-BIT CLIENT, and on a 64-bit one that does not, there is no
+// A client that keeps them publishes it through the core. On a client that does not, there is no
 // such service: GetInterface answers null.
 //
 // WHERE A SETTING IS KEPT, AND WHEN ITS VALUE COUNTS
@@ -54,7 +54,7 @@ extern "C" {
 #define WXL_VARIABLE_ENDED 3u
 
 /// The most settings of all the extensions together, bytes of a name, bytes of a name and its value together, their zeros not counted. The
-/// last one is for a 32-bit client that shares Config.wtf: it writes a line into 260 bytes, and a longer one spoils the next.
+/// last one is for a stock client that shares Config.wtf: it writes a line into 260 bytes, and a longer one spoils the next.
 #define WXL_VARIABLES_MAX               512u
 #define WXL_VARIABLE_MAX_NAME           63u
 #define WXL_VARIABLE_MAX_NAME_AND_VALUE 251u

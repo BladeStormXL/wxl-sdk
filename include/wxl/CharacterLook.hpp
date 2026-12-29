@@ -15,8 +15,8 @@
 namespace wxl
 {
     /// The retail customization choices of one character, set and read by subject (CharacterLook.h says what each call
-    /// does, and what differs on a 64-bit client). The wxl-modern-m2 extension publishes it on the 32-bit client, the
-    /// core on a 64-bit client that draws the newer looks. Absent without them. Every call is made on the main thread.
+    /// does, and what the core's own adds). The core publishes it on a client that draws the newer looks, an extension may
+    /// on another. Absent without them. Every call is made on the main thread.
     class CharacterLook
     {
     public:

@@ -37,7 +37,7 @@ namespace wxl::events
         void*    objHi;   ///< high half, null for terrain
     };
 
-    /// OnTargetChanged: the applied target is read through wxl::game.
+    /// OnTargetChanged: the target is applied.
     struct TargetChangedArgs { void* scriptState; };
 
     /// OnSoundPlay, read-only: the sound id or name is on the script stack.

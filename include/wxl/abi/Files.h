@@ -34,7 +34,7 @@ typedef struct WXL_FilesApi
     /// the client holds the file: it copies the bytes and returns, raises no script error and calls no service.
     int(__cdecl* Read)(const char* name, uint32_t maxSize, const WXL_ByteSink* sink);
 
-    // These two came after Read: read `structSize` before them. They are not there on a 32-bit client, nor on a 64-bit one that lists
+    // These two came after Read: read `structSize` before them. They are not there on a client that lists
     // no folder.
 
     /// The names right inside `folder` ("Interface\\AddOns", "" for the top one), files and folders, each once whatever its case

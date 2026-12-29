@@ -1,9 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // The wxl.character-look service: the retail customization choices of one character, set and read by another
-// module. On the 32-bit client the wxl-modern-m2 extension publishes it; it draws the characters. On a 64-bit client
-// that draws them itself the core publishes it, over the client's own lists, and the core's is then the one found, also
-// when an extension publishes one of the same version; a client that does not leaves the service to an extension. What
-// is written below holds on both, but for what ON A 64-BIT CLIENT says.
+// module. On a client that draws them itself the core publishes it, over the client's own lists, and the core's is then
+// the one found, also when an extension publishes one of the same version; a client that does not leaves the service to
+// an extension. What is written below holds for both, but for what THE CORE'S OWN says.
 //
 // A retail character (a chunked model whose race and sex the retail tables pair with a ChrModel) is drawn from one
 // ChrCustomizationChoice per option of its ChrModel. Without this service those choices come from the client's five
@@ -73,7 +72,7 @@
 //   A list belongs to its subject, not to the extension that set it: one that is disabled or unloaded leaves its lists
 //   as they are, and what they draw. A listener belongs to its extension (Unlisten).
 //
-// ON A 64-BIT CLIENT
+// THE CORE'S OWN
 //   - Set answers 0 until the client has read its tables: after the extensions of the engine's start have loaded, before
 //     the login screen loads. It always does with data that has no newer looks. Clear answers 0 then too.
 //   - Set changes nothing when the list leaves every option the choice it has now, in whatever order and with or without
@@ -225,10 +224,9 @@ typedef struct WXL_CharacterLookApi
 
     /// Adds a listener of looks shown whole (at most 16). @return its token, 0 when none could be added.
     /// It is not told of the characters that already show theirs whole: GetState says it of those.
-    /// On a 64-bit client Listen, Unlisten, Set and Clear may be called from inside a listener: one added there hears
+    /// Listen, Unlisten, Set and Clear of the core's own may be called from inside a listener: one added there hears
     /// the next look, one taken off there and not called yet is not called. The listeners of an extension that is
-    /// disabled or unloaded are taken off by the core. On the 32-bit client an extension takes its own off before it
-    /// goes, and one taken off from inside a call may still be told of the look being told.
+    /// disabled or unloaded are taken off by the core.
     uint32_t(__cdecl* Listen)(WXL_LookShownFn shown, void* user);
     void(__cdecl* Unlisten)(uint32_t token);
 } WXL_CharacterLookApi;

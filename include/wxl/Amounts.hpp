@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// The wxl.amounts service: the numbers a 64-bit client shows by itself, multiplied by a factor for each kind.
+// The wxl.amounts service: the numbers a client shows by itself, multiplied by a factor for each kind.
 //
 //     Service<Amounts> amounts;
 //     if (amounts && amounts->Serves())  // every part: nothing on the screen stays real
@@ -76,7 +76,7 @@ namespace wxl
         Stacked = WXL_POINTS_STACKED, ///< they hold the stacks already
     };
 
-    /// `Service<Amounts> amounts;`. Absent on a 32-bit client, and on a 64-bit one that has none of it. The functions are those of
+    /// `Service<Amounts> amounts;`. Absent on a client that has none of it. The functions are those of
     /// wxl/abi/Amounts.h, which says what each does. One extension at a time holds each of the three: Error::Denied for a second. Main
     /// thread only, but for Serves. A handler is a lambda without captures.
     class Amounts

@@ -9,7 +9,7 @@
 
 namespace wxl::mem
 {
-    // The counters are 64-bit and the registry a pointer: both must be lock-free on the 32-bit target, or an
+    // The counters are 64-bit and the registry a pointer: both must be lock-free, or an
     // atomic would call into a runtime library the client does not ship.
     static_assert(std::atomic<uint64_t>::is_always_lock_free && std::atomic<void*>::is_always_lock_free,
                   "the accounts need lock-free 64-bit and pointer atomics");

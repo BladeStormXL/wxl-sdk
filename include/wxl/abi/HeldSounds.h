@@ -2,7 +2,7 @@
 // The wxl.held-sounds service: sounds an extension starts and holds by a number, until they end or it stops them. Their volume, their
 // loop, their fades, their end.
 //
-// A 64-bit client that has them publishes it through the core. ON A 32-BIT CLIENT, and on a 64-bit one that has them not, there is no
+// A client that has them publishes it through the core. On a client that has them not, there is no
 // such service: GetInterface answers null.
 //
 // wxl.sound (wxl/abi/Sound.h) IS ANOTHER THING: it plays nothing, it only describes the sound kits of the client, and an extension

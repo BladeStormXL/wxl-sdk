@@ -60,7 +60,7 @@ namespace wxl
         std::string m_text; ///< the last line answered, until the next
     };
 
-    /// `Service<Addons> addons;`. Absent on a 32-bit client, and on a 64-bit one that has none of it. Main thread only.
+    /// `Service<Addons> addons;`. Absent on a client that has none of it. Main thread only.
     class Addons
     {
     public:

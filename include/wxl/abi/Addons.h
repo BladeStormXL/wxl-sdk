@@ -3,7 +3,7 @@
 // loads them, and its scripts and the addons of the player find them all the same: LoadAddOn, IsAddOnLoaded, GetAddOnInfo and
 // GetAddOnMetadata with their name, and the dependencies, needed or optional, and the LoadManagers of an addon of the player.
 //
-// Main thread only. A 64-bit client that has it publishes it through the core. On a 32-bit client, and on a 64-bit one that has it not,
+// Main thread only. A client that has it publishes it through the core. On a client that has it not,
 // GetInterface answers null.
 //
 // BEFORE THE LOGIN. The client makes its list each time the server has accepted an account, before the characters are shown, from the

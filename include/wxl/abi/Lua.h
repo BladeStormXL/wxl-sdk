@@ -16,14 +16,10 @@ extern "C" {
 /// A script function: reads its arguments (one-based), pushes its results, answers how many.
 /// Runs on the main thread, inside a script call. `state` serves until the function returns: do not keep it, a script
 /// error raised on a kept state is not caught. The count answered must be the number of values pushed as results,
-/// the last ones on the stack: never negative, never more than the stack holds. A 64-bit client's host raises a script
-/// error that names the function for another count; the 32-bit client gives the function to Lua as it is, and a wrong
-/// count there reads the stack out of its bounds.
+/// the last ones on the stack: never negative, never more than the stack holds. The host raises a script
+/// error that names the function for another count.
 ///
 /// Declare events, scripts and load handlers (wxl.interface) while the extension loads, not inside a script function.
-/// In the 32-bit client Lua calls the function directly and the core does not know which extension runs in it: what
-/// is declared there is the core's, so it is not taken back with the extension, and the extension cannot raise such
-/// an event from a moment the core knows it by (a handler, a load). A 64-bit client's host does know the extension.
 typedef int(__cdecl* WXL_LuaFunction)(void* state);
 
 /// The type of a WXL_SettingValue.

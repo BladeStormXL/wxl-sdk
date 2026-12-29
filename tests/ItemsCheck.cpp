@@ -47,7 +47,7 @@ int main()
         return g_line;
     };
 
-    // Absent, as on a 32-bit client.
+    // Absent, as on a client without it.
     Service<Items> items;
     const Items    none;
     CHECK(!items && !none && !none.Table());

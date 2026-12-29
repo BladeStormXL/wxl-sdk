@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // wxl-xml-check.exe: the C++ names of wxl.xml over a table that stands in for the core's. What a declaration gives the
-// core, what a word's function is given, and what it answers. Built for both clients: no address, no script state.
+// core, what a word's function is given, and what it answers. No address, no script state.
 
 #include "wxl/Xml.hpp"
 

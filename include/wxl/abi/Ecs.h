@@ -3,8 +3,6 @@
 // world (players, creatures, items, game objects) are entities; an extension is told when they come and go, reads
 // their fields and position, keeps data of its own on them and runs systems at named points of the frame. Nothing
 // here acts on the game.
-//
-// A 64-bit host only: in an x86 build this header declares nothing, and the 32-bit core publishes no such service.
 
 #ifndef WXL_ECS_API_H
 #define WXL_ECS_API_H

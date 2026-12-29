@@ -56,7 +56,7 @@
 #define WXL_EXTERN_C_END
 #endif
 
-// --- Calling conventions: part of every x86 signature; x86-64 has one, and reads each of these as it ---
+// --- Calling conventions: x86-64 has one, and reads each of these as it --------------------------
 #define WXL_CDECL    __cdecl
 #define WXL_STDCALL  __stdcall
 #define WXL_THISCALL __thiscall

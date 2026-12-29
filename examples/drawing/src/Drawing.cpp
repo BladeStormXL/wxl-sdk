@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Script functions over wxl.drawing, the same source for the 32-bit and the 64-bit client: a frame that cuts what it holds, a
+// Script functions over wxl.drawing: a frame that cuts what it holds, a
 // level of its own, an order inside a layer, borders that do not stretch, a texture that is turned, a round icon, a sweep in
 // place of the shade of a cooldown, an animation of another piece than the one its group is on, a text of so many lines, a
 // window drawn as one piece, a texture with a scale or with its corners moved. Each answers the script "done", "blocked" or

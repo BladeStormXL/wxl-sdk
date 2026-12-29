@@ -2,7 +2,7 @@
 // Items: the wxl.items service in C++, the answers of the server about items, items that are not kept on disk, a line under the name.
 //
 //     Service<Items> items;
-//     if (!items) return; // a 32-bit client
+//     if (!items) return; // a client without it
 //     items->OnAnswer([](const ItemAnswer& answer) { return Note(answer.id, answer.Tail()); }); // true: not on the disk
 //     items->OnNameLine([](uint32_t id) -> std::optional<ItemLine> {
 //         if (const char* const word = WordOf(id)) return ItemLine{ word, 0xFF1EFF00 };
@@ -41,7 +41,7 @@ namespace wxl
         uint32_t    argb = 0xFFFFFFFFu;
     };
 
-    /// `Service<Items> items;`. Absent on a 32-bit client, and on a 64-bit one that has none of it. The functions are those of
+    /// `Service<Items> items;`. Absent on a client that has none of it. The functions are those of
     /// wxl/abi/Items.h, which says what each does and how several extensions share it; main thread only. A handler is a lambda
     /// without captures.
     class Items

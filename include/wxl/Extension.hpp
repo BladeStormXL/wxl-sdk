@@ -32,11 +32,11 @@ namespace wxl
         Extension& operator=(const Extension&) = delete;
         virtual ~Extension()                   = default;
 
-        /// The core has loaded the extension: connect, hook, publish here. No device and no world yet.
+        /// The core has loaded the extension: connect and publish here. No device and no world yet.
         virtual void OnStart() {}
         /// The extension stops (the process exits): release what outlives it. Its handlers end after it. Extensions
         /// stop the last loaded first: a service of another extension may be gone by now and must not be used here;
-        /// the core's own services still answer, but wxl.storage in an x64 build, whose redirects and providers are
+        /// the core's own services still answer, but wxl.storage, whose redirects and providers are
         /// no longer asked by then.
         virtual void OnStop() {}
 

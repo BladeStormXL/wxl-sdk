@@ -75,9 +75,9 @@ return {
   -- client's record. `joins`: the columns after it that are its next elements. A column that is not here keeps what the
   -- definitions say.
   columns = {
-    -- The bones: the client plays VehicleEnterAnim on column 36 when a passenger enters (0x0074BE10), and
-    -- VehicleRideAnimLoop on column 38 while it rides (0x007489C0), which the definitions call VehicleEnterAnimBone. The
-    -- offset of the camera is one vector (0x00759200).
+    -- The bones: the client plays VehicleEnterAnim on column 36 when a passenger enters, and
+    -- VehicleRideAnimLoop on column 38 while it rides, which the definitions call VehicleEnterAnimBone. The
+    -- offset of the camera is one vector.
     VehicleSeat = {
       Field_3_3_5_12213_001 = { name = "Flags", type = "int" },
       Field_3_3_5_12213_004 = { name = "EnterPreDelay", type = "float" },

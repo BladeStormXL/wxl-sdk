@@ -2,8 +2,8 @@
 // The wxl.xml service: words of the interface files. An extension declares an attribute or a block the client does
 // not read, with the type of widgets it holds for, and a function the core calls for each level of each widget that
 // says it. The files themselves: an extension hears each interface file before it is loaded, and may change its tree, and
-// each script file before it is compiled, and may give another text. The same table in a 32-bit and a 64-bit core. A core
-// that does not publish the service has no words: an extension that finds none goes on without them.
+// each script file before it is compiled, and may give another text. A core that does not
+// publish the service has no words: an extension that finds none goes on without them.
 
 #ifndef WXL_XML_API_H
 #define WXL_XML_API_H
@@ -33,19 +33,17 @@ extern "C" {
 /// class of the widget reads of it is not read yet: whether a frame is hidden, its strata, its layers and the
 /// regions in them, its scripts. So a region made in the same level, and its OnLoad, find what a word at BASE wrote
 /// on the frame. This is the moment for a word that writes fields, and the one a declaration has when it names
-/// none. Frames, textures and font strings have it; for an animation group and an animation BASE is AFTER. A 32-bit
-/// core has no word at all for a title region, which that client reads in a function of its own.
+/// none. Frames, textures and font strings have it; for an animation group and an animation BASE is AFTER.
 /// AFTER: once for each level that says it, the templates first, then the element. Everything the client reads of
 /// the level is read, the part of the widget's class included.
-/// The words at AFTER of an animation run before those of the element of its group on a 64-bit core, after them on a
-/// 32-bit one.
+/// The words at AFTER of an animation run before those of the element of its group.
 /// WHOLE: once for the widget, with what the last level that said it said. Every level is read; the OnLoad of the
 /// widget has not run.
 /// DONE: once for each level that says it, when the outermost element being made is made: everything inside it
 /// exists and the OnLoad scripts have run. A level whose widget is gone by then is dropped. When a script error stops the
-/// making of the outermost element, no word at WHOLE or DONE of it runs afterwards: a 64-bit core drops them there, a 32-bit
-/// one when the next element is made. When it stops an element made inside another one that goes on, the words at DONE of
-/// the levels it had read run with those of that one if their widget lives, and those at WHOLE are dropped.
+/// making of the outermost element, no word at WHOLE or DONE of it runs afterwards: they are dropped there. When it stops an element
+/// made inside another one that goes on, the words at DONE of the levels it had read run with those of that one if their
+/// widget lives, and those at WHOLE are dropped.
 #define WXL_XML_BASE  0u
 #define WXL_XML_AFTER 1u
 #define WXL_XML_WHOLE 2u
@@ -57,8 +55,8 @@ extern "C" {
 /// A word at DONE is tried earlier too: when its level is read, then before the OnLoad of each frame made while it
 /// waits. An early try that answers WXL_XML_NOT_YET is asked again; the last try is the one at DONE, and has
 /// WXL_XML_CALL_LAST. A try that answers WXL_XML_HANDLED is the last one.
-/// The try before the OnLoad of a frame comes before its child frames are made on a 32-bit core, and after on a 64-bit one:
-/// each child frame has a try of its own before its OnLoad on both.
+/// The try before the OnLoad of a frame comes after its child frames are made: each child frame has a try
+/// of its own before its OnLoad.
 /// All the tries of one such word for one level are given the same `node` and `level`, the first try included, and no
 /// other level has them while it waits: a word may keep the address to compare it with that of a later try, and still
 /// reads the node inside the call only.
@@ -204,9 +202,7 @@ typedef struct WXL_XmlApi
     // leaves it in place to read one into a texture, a font string, an animation group or an animation: such a level in an
     // addon's file or script is that addon's. It is the same at WHOLE and at DONE, which run later. What the function
     // writes takes that security; once it has read a value an addon wrote, what it writes afterwards in this call is that
-    // addon's. The security in place before the call is put back after it. One case differs, as for the client's
-    // own reading of the element: on a 32-bit core, at BASE and AFTER on the element itself, when a script made the
-    // element, a read of an addon's value leaves the rest of that script the addon's. A 64-bit core puts back what it found in every case.
+    // addon's. The security in place before the call is put back after it.
 
     /// Nonzero while the code the function runs as is the client's own.
     int(__cdecl* Secure)(WXL_XmlCall* call);
@@ -242,8 +238,7 @@ typedef struct WXL_XmlApi
     /// 0: another moment or kind of widget, no such template, or one that is being read. A template looks its own `inherits`
     /// up as the client does, as one name: a list in it is asked for by the word that reads such lists.
     ///
-    /// A 64-bit core has the client read the level as well, as if the element inherited it. A 32-bit core runs the
-    /// words and nothing else: the client reads nothing of that template. At BASE of a texture or a font string a 64-bit core
+    /// The core has the client read the level as well, as if the element inherited it. At BASE of a texture or a font string it
     /// answers 0: a word that asks for one there is declared at AFTER.
     int(__cdecl* Template)(WXL_XmlCall* call, const char* name);
 
@@ -258,9 +253,7 @@ typedef struct WXL_XmlApi
     // Security. Such a function runs as the client's own code, whatever the security of the file: the one in place is set
     // aside and put back after it. A script it runs has the rules of its own call (FunctionCall of wxl.script, Execute of
     // wxl.interface) and nothing of an addon runs as the client's own through it. A script error raised by hand on the
-    // script state ends the function, with one line in the log, and the file goes on. On a 32-bit core a function that
-    // reads by hand, through that state, a value an addon wrote goes on as that addon's code to its end; on a 64-bit core
-    // it does not.
+    // script state ends the function, with one line in the log, and the file goes on.
 
     /// Calls `fn` for each interface file: those of the tables of contents, those they include, those of the addons. Not the
     /// key bindings and not the text of an html frame. Declared by nobody, it costs a load nothing. The tree may be

@@ -39,7 +39,7 @@ namespace fake
     inline std::vector<Entry*>      g_entries; // index = connection index
     inline std::vector<std::string> g_log;
     inline std::vector<Service>     g_services;
-    inline std::vector<std::string> g_hooks;    // always empty: the table takes no detour
+    inline std::vector<std::string> g_hooks;    // always empty: the table has none
     inline std::vector<std::string> g_refused;  // always empty: nothing here asks for a permission
     inline std::vector<std::string> g_lookups;  // "name vN" per GetInterface
     inline bool                     g_lowLevel = true;   // permissions.low_level; nothing here asks it

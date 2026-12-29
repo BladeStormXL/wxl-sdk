@@ -12,8 +12,8 @@
 #include <type_traits>
 
 // WXL_SEH_TRY(wxl::seh::Catch::Any) { ... } WXL_SEH_EXCEPT { ... WXL_SEH_CODE() ... }: a fault in the body
-// lands in the handler (x86: a hand-made fs:[0] frame; x86-64: the compiler's table-based __try; seh-check).
-// No destructor may live in it. In x86-64 the guard covers what its body calls, not an instruction written in the
+// lands in the handler (the compiler's table-based __try; seh-check).
+// No destructor may live in it. The guard covers what its body calls, not an instruction written in the
 // body itself (the compiler's tables follow calls): code that may fault there goes through wxl::seh::Called.
 namespace wxl::seh
 {
@@ -81,14 +81,14 @@ namespace wxl::seh::x64
 
 namespace wxl::seh
 {
-    /// Runs fn(context) from a guard's body. In x86-64 it is a call of its own, which the optimiser never folds
-    /// into the body: what fn does is then covered by the guard. In x86 it is fn(context) written in place.
+    /// Runs fn(context) from a guard's body. It is a call of its own, which the optimiser never folds
+    /// into the body: what fn does is then covered by the guard.
     WXL_NOINLINE inline void Called(void (*fn)(void*), void* context) { fn(context); }
 }
 
 namespace wxl
 {
-    /// The architecture of this build as wxl.json spells it in extension.arch: "x86" or "x64".
+    /// The architecture of this build as wxl.json spells it in extension.arch.
     inline constexpr char kArch[] = "x64";
 
     /// A struct that mirrors client memory is pinned to its size at compile time.

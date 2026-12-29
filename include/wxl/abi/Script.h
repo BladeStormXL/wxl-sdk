@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // The wxl.script service: script functions whose result is described and not pushed, objects with methods given to
-// the scripts, the widgets of the interface as handles, and script functions kept to be called later. The same table
-// in a 32-bit and a 64-bit core.
+// the scripts, the widgets of the interface as handles, and script functions kept to be called later.
 
 #ifndef WXL_SCRIPT_API_H
 #define WXL_SCRIPT_API_H
@@ -191,7 +190,7 @@ typedef struct WXL_ScriptApi
 
     /// The call answers `count` values, copied now. The last Return or Fail of a call is the one that counts; a call
     /// with neither answers nothing. A widget that no longer answers, and a value of an unknown type, are passed as
-    /// nil. More values than the script stack takes (about 2000 in a 32-bit client) are a script error of the call,
+    /// nil. More values than the script stack takes are a script error of the call,
     /// raised once the function has returned.
     void(__cdecl* Return)(WXL_ScriptCall* call, const WXL_ScriptValue* values, uint32_t count);
     /// The call ends in a script error, with `text` (copied now) after the place of the script that called.
@@ -234,7 +233,7 @@ typedef struct WXL_ScriptApi
     /// any script, as an addon's when an addon's code led to the call. The security of the caller is put back when
     /// the call returns, after an error too. A script error in it goes where the client sends script errors, and the
     /// answer is 0; nonzero when the function returned. It may run anything: a reload, the drop of this very function,
-    /// the end of any widget. With more values than the script stack takes (about 2000 in a 32-bit client) the
+    /// the end of any widget. With more values than the script stack takes the
     /// function is not called and the answer is 0.
     int(__cdecl* FunctionCall)(WXL_KeptFunction function, const WXL_ScriptValue* values, uint32_t count);
     /// Lets go of the function. One that is running goes on to its end. A value that is not a kept function of the
@@ -294,7 +293,7 @@ typedef struct WXL_ScriptApi
     /// arguments of `call` stay as they were: it may be called again on the same call. A call made by a coroutine
     /// is served too: the function runs on the interface in place, not in the coroutine. 0, with nothing called,
     /// for a `first` below 1, a call of another script context, and more values and arguments together than the
-    /// script stack takes (about 2000 in a 32-bit client); 0 also when the function raised. A function that reloads the interface
+    /// script stack takes; 0 also when the function raised. A function that reloads the interface
     /// ends the call it was forwarded from: Count then answers 0, every read answers empty, FunctionIs and
     /// FunctionForward answer 0, and what the call returns is dropped.
     int(__cdecl* FunctionForward)(WXL_KeptFunction function, const WXL_ScriptValue* values, uint32_t count,
@@ -336,7 +335,7 @@ typedef struct WXL_ScriptApi
     int(__cdecl* FunctionCallOwn)(WXL_KeptFunction function, const WXL_ScriptValue* values, uint32_t count);
 
     // ---- the mouse, and the tooltips of the login screens ------------------------------------------------------------
-    // These two came after the others: read `structSize` before them. They are not there on a 32-bit client, nor on a 64-bit one
+    // These two came after the others: read `structSize` before them. They are not there on a client
     // that tells no frame under the mouse.
 
     /// The frame under the mouse, 0 for none: what GetMouseFocus of the game answers, on the login screens too.
@@ -350,8 +349,8 @@ typedef struct WXL_ScriptApi
     int(__cdecl* LoginTooltip)(int on);
 
     // ---- tooltips, and the end of widgets ----------------------------------------------------------------------------
-    // TooltipLine and OnTooltipSized came together, OnWidgetEnd after them: read `structSize` before each group. None of them is
-    // there on a 32-bit client. OnTooltipSized and OnWidgetEnd are called on the main thread; elsewhere, or from an extension that is
+    // TooltipLine and OnTooltipSized came together, OnWidgetEnd after them: read `structSize` before each group. Not every
+    // client has them. OnTooltipSized and OnWidgetEnd are called on the main thread; elsewhere, or from an extension that is
     // disabled, WXL_E_DENIED, and WXL_E_INVALID_ARGUMENT for a null function. Each call adds one, all are told in the order
     // they were added, whatever the one before did, and an extension's own go when it ends.
 
@@ -378,7 +377,7 @@ typedef struct WXL_ScriptApi
     int(__cdecl* OnWidgetEnd)(void(__cdecl* fn)(void* user, WXL_Widget widget), void* user);
 
     // ---- the models of a window --------------------------------------------------------------------------------------
-    // These two came together, after the others: read `structSize` before them. They are not there on a 32-bit client. Main thread;
+    // These two came together, after the others: read `structSize` before them. They are not there on every client. Main thread;
     // for a PlayerModel and a DressUpModel, no other frame, a TabardModel included. They move, size and show no frame, so both work in
     // combat and on a protected frame. The OnUpdateModel of the frame may run inside the call, and lead back here or end the extension.
     // WXL_OK, or WXL_E_DENIED with nothing changed: a widget that is gone or of another kind, a number no file has, another thread, a
@@ -421,7 +420,7 @@ typedef struct WXL_ScriptApi
     int(__cdecl* ModelGiven)(WXL_Widget frame, WXL_ModelGiven* given);
 
     // ---- a model that stays, the mouse, and script types of the extensions ---------------------------------------------
-    // These seven came together, after the others: read `structSize` before them. They are not there on a 32-bit client. Main thread; from
+    // These seven came together, after the others: read `structSize` before them. They are not there on every client. Main thread; from
     // another thread or a disabled extension, WXL_E_DENIED, and 0 of those that answer yes or no.
 
     /// The model of the frame plays this animation, a row of AnimationData, from now on, and so does each model it shows later, that of a

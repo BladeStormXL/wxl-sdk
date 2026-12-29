@@ -48,7 +48,7 @@ int main()
     static const WXL_Api api = fake::MakeApi();
     CHECK(Bind(&api, "check", "1.0.0"));
 
-    // Absent, as on a 32-bit client: nothing is asked, and nothing replaces a spell.
+    // Absent, as on a client without it: nothing is asked, and nothing replaces a spell.
     Service<Spells> spells;
     CHECK(!spells);
     const Spells none;

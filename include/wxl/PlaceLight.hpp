@@ -2,15 +2,14 @@
 // PlaceLight: the light and the client's own fog of the place where the camera is, as a frame of wxl.gxground and one of
 // wxl.gxbuilding take them. One code for both, so that a wall and the ground at its foot are never lit apart.
 //
-//     const auto& day = *reinterpret_cast<const DNInfo*>(wxl::offsets::DayNight::g_dnInfo);
 //     FillPlaceLight(day.m_light1, light ? &state : nullptr, frame);      // or a WXL_GxBuildingLight
 //     WXL_GxGroundFog fog;
 //     if (FillClientFog(day.m_fog, fog)) { /* its only fog, unless a pass of the screen fogs the solid world */ }
 //
 // Of the client's two lights of the day (DNInfo), the second is the one its world is drawn with. Each update gives both the colours
-// of the hour and of the weather (0x007EE750); then only the second is darkened under a liquid and mixed with a flash (0x007F3230)
-// and lessened by the sun's glare (0x007816F0), which copies it into the light of the world. The first is the minimap's
-// (0x00581E80), and its direction is the one of the update before: the second's is turned after the copy (0x007EEA90).
+// of the hour and of the weather; then only the second is darkened under a liquid and mixed with a flash and lessened by the sun's glare,
+// which copies it into the light of the world. The first is the minimap's, and its direction is the one of the update
+// before: the second's is turned after the copy.
 //
 // The client's structures are the caller's: a type with the client's members m_dir, m_diffuse and m_ambient (DNLightState),
 // or m_color, m_start, m_end and m_density (DNFogInfo), a colour with b, g, r and a, a direction with x, y and z.

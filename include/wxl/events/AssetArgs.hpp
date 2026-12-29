@@ -7,10 +7,10 @@
 
 namespace wxl::events
 {
-    /// OnWmoRootLoad: reshape the root buffer in place through wxl::game::wmo.
+    /// OnWmoRootLoad: the root buffer, to reshape in place.
     struct WmoRootLoadArgs { void* root; };
 
-    /// OnWmoGroupLoad: reshape the group buffer in place through wxl::game::wmo.
+    /// OnWmoGroupLoad: the group buffer, to reshape in place.
     struct WmoGroupLoadArgs { void* group; };
 
     /// OnTextureUpload: a texture about to upload.

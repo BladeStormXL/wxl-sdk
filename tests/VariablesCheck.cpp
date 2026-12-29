@@ -46,7 +46,7 @@ int main()
     static const WXL_Api api = fake::MakeApi();
     CHECK(Bind(&api, "check", "1.0.0"));
 
-    // Absent, as on a 32-bit client: nothing is asked.
+    // Absent, as on a client without it: nothing is asked.
     Service<Variables> variables;
     CHECK(!variables);
     const Variables none;

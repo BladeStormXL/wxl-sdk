@@ -167,7 +167,7 @@ namespace wxl
             }, nullptr));
         }
 
-        /// Whether this core and this client have LoadFiles and OnClose: not a 32-bit client. The place decides too, and only a
+        /// Whether this core and this client have LoadFiles and OnClose. The place decides too, and only a
         /// load tells: Error::Denied where the client loads none.
         bool CanLoadFiles() const
         {
@@ -206,7 +206,7 @@ namespace wxl
         }
 
         /// Whether the login screens have the frame type GameTooltip, from their next load on: ask it in OnStart. They have it
-        /// while one extension asks for it. Error::Unsupported on a client that has none to give, the 32-bit one included.
+        /// while one extension asks for it. Error::Unsupported on a client that has none to give.
         Result<void> LoginTooltip(bool on) const
         {
             const WXL_ScriptApi* api = detail::ScriptApi();
@@ -215,7 +215,7 @@ namespace wxl
 
         /// Calls handler(Widget) each time a tooltip has computed its size from its lines, before it is laid out: change the size,
         /// the points and the look of this tooltip and of its lines there, nothing else. The handler is a lambda without captures.
-        /// Error::Unsupported on a client that does not tell it, the 32-bit one included.
+        /// Error::Unsupported on a client that does not tell it.
         template <class F>
         Result<void> OnTooltipSized(F) const
         {
@@ -227,7 +227,7 @@ namespace wxl
 
         /// Calls handler(Widget) for each widget that has ended, at the next frame and before a new interface is loaded: to drop
         /// what is kept beside one, by its Id. Not at the end of the extension, which OnStop tells. The handler is a lambda without
-        /// captures. Error::Unsupported on a client that does not tell it, the 32-bit one included.
+        /// captures. Error::Unsupported on a client that does not tell it.
         template <class F>
         Result<void> OnWidgetEnd(F) const
         {
@@ -240,7 +240,7 @@ namespace wxl
         /// Calls handler(Widget) for each model put in a PlayerModel or a DressUpModel from now on, by whoever, once it and what it wears
         /// can be drawn and before that picture: the place for a camera, or for showing a frame that was hidden and kept
         /// (Widget::KeepModel). Never for a model whose file is missing. The handler is a lambda without captures.
-        /// Error::Unsupported on a client that does not tell it, the 32-bit one included.
+        /// Error::Unsupported on a client that does not tell it.
         template <class F>
         Result<void> OnModelReady(F) const
         {
@@ -254,7 +254,7 @@ namespace wxl
         /// gets it: 1 left, 2 right, 3 middle, 4 and 5; an empty widget for no frame. It is told, no more: it changes nothing of the press.
         /// It runs as the client's own code: signal an event there, and do nothing for an addon that the client refuses it.
         ///     ui->OnMouseButton([](Widget, uint32_t button, bool down) { if (down) pressed.Raise(button); }); // an InterfaceEvent
-        /// The handler is a lambda without captures. Error::Unsupported on a client that does not tell it, the 32-bit one included.
+        /// The handler is a lambda without captures. Error::Unsupported on a client that does not tell it.
         template <class F>
         Result<void> OnMouseButton(F) const
         {
@@ -274,7 +274,7 @@ namespace wxl
         /// Declares a script type that SetScript, HookScript, GetScript, HasScript and <Scripts> then take on the frames of `kind` and on
         /// those that come from it; Widget::RunScript runs it. In OnStart: later it is for the next load. `arguments` are the names an XML
         /// body has them by, the frame first. Another extension may add the same with the same arguments; with others it is Error::Denied,
-        /// as is a name the client has there. Error::Unsupported on a client that takes none, the 32-bit one included.
+        /// as is a name the client has there. Error::Unsupported on a client that takes none.
         ///     ui->AddScriptType("Model", "OnModelLoaded");
         Result<void> AddScriptType(const char* kind, const char* name, const char* arguments = "self") const
         {

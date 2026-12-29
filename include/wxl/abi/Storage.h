@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// The wxl.storage service: serve, reshape or redirect the files the client opens.
+// The wxl.storage service: serve or redirect the files the client opens.
 //
-// A 64-bit host publishes the same table when its client can be asked about file names, and differs in this:
+// The core publishes it when its client can be asked about file names:
 //   - No transform: the client reads its files as they are. RegisterClientTransform registers nothing and logs one
 //     error for each extension that calls it.
 //   - Registering is for the main thread, from the extension's own running code, outside any redirect and provider;
@@ -42,7 +42,7 @@ extern "C" {
 
 #define WXL_STORAGE_API_VERSION 1
 
-/// Supplies the whole file `name` (as the client spelled it) into `sink`; nonzero to claim it. In 64 bits the name
+/// Supplies the whole file `name` (as the client spelled it) into `sink`; nonzero to claim it. The name
 /// is the one a redirect answered, when one did.
 typedef int(__cdecl* WXL_ProvideFn)(const char* name, const WXL_ByteSink* sink);
 
@@ -61,7 +61,7 @@ typedef struct WXL_StorageApi
     void(__cdecl* RegisterClientProvider)(WXL_ProvideFn fn);
 
     /// Adds a transform offered the bytes of every name ending in `suffix` (lowercase, e.g. ".blp";
-    /// case-insensitive match), after the archive read. Refused by a 64-bit host.
+    /// case-insensitive match), after the archive read. Refused: the client reads its files as they are.
     void(__cdecl* RegisterClientTransform)(const char* suffix, WXL_TransformFn fn);
 
     /// Adds a name redirect, asked before providers; in registration order, the first claim wins. It
