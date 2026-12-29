@@ -56,16 +56,12 @@
 #define WXL_EXTERN_C_END
 #endif
 
-// --- Calling conventions: x86-64 has one, and reads each of these as it --------------------------
-#define WXL_CDECL    __cdecl
-#define WXL_STDCALL  __stdcall
-#define WXL_THISCALL __thiscall
-#define WXL_FASTCALL __fastcall
+// --- The calling convention of every signature: x86-64 has one ----------------------------------
+#define WXL_CDECL __cdecl
 
 // --- Function attributes ------------------------------------------------------------------------
 #define WXL_FORCEINLINE inline __attribute__((always_inline))
 #define WXL_NOINLINE    __attribute__((noinline))
-#define WXL_NAKED       __attribute__((naked))
 #define WXL_NORETURN    __attribute__((noreturn))
 #define WXL_RESTRICT    __restrict__
 
