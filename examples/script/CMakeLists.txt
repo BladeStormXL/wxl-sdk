@@ -3,6 +3,7 @@ cmake_minimum_required(VERSION 3.20)
 project(wxl-script LANGUAGES CXX)
 
 find_package(WarcraftXL 1.2 CONFIG REQUIRED)
+enable_testing()
 
 wxl_add_extension(wxl-script SOURCES src/Script.cpp)
 # The fake host calls the functions as a script would: a widget described, a sum that fails, a function of an addon

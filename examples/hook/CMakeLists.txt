@@ -3,6 +3,7 @@ cmake_minimum_required(VERSION 3.20)
 project(wxl-hook LANGUAGES CXX)
 
 find_package(WarcraftXL 1.2 CONFIG REQUIRED)
+enable_testing()
 
 # wxl.json is written by hand for its permission, "low_level".
 wxl_add_extension(wxl-hook SOURCES src/Hook.cpp MANIFEST wxl.json)

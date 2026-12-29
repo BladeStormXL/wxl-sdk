@@ -3,6 +3,7 @@ cmake_minimum_required(VERSION 3.20)
 project(wxl-storage LANGUAGES CXX)
 
 find_package(WarcraftXL 1.2 CONFIG REQUIRED)
+enable_testing()
 
 wxl_add_extension(wxl-storage SOURCES src/Storage.cpp)
 # The fake host asks the redirects and the providers for what is read through wxl.files.

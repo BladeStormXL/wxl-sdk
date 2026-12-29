@@ -3,6 +3,7 @@ cmake_minimum_required(VERSION 3.20)
 project(wxl-lua LANGUAGES CXX)
 
 find_package(WarcraftXL 1.2 CONFIG REQUIRED)
+enable_testing()
 
 wxl_add_extension(wxl-lua SOURCES src/Lua.cpp)
 # The login screens, the game, an addon, a /reload: a frame five seconds after each interface, then the function.

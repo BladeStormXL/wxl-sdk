@@ -84,6 +84,21 @@ In a hook:
   `Next` in it, guards it, and tells the core whose code calls its services.
 - **An argument that says whose code a script is** goes on unchanged.
 
+## An extension of one's own
+
+`./build.sh --install <prefix>` puts the package into a folder of your choice. An extension is a CMake project beside it, with the four lines of
+any `examples/*/CMakeLists.txt`:
+
+```sh
+cmake -S my-extension -B build -G Ninja -DCMAKE_BUILD_TYPE=Release \
+      -DCMAKE_PREFIX_PATH=<prefix> -DCMAKE_TOOLCHAIN_FILE=<prefix>/lib/cmake/WarcraftXL/toolchain/mingw-x86_64.cmake
+cmake --build build
+ctest --test-dir build       # its load test, in a host that stands in for the client
+```
+
+The build has `Extensions/<name>/<name>.dll` with its `wxl.json`: that folder goes into `Extensions` beside the client's program, and
+`WarcraftXL64.dll` beside the program itself. `-DCLIENT_PATH=<folder of the client>` copies the extension there at each build.
+
 ## The log
 
 The type of the build says which lines an extension has. In Debug, all of them. In Release, and in every type that defines

@@ -3,6 +3,7 @@ cmake_minimum_required(VERSION 3.20)
 project(wxl-drawing LANGUAGES CXX)
 
 find_package(WarcraftXL 1.2 CONFIG REQUIRED)
+enable_testing()
 
 wxl_add_extension(wxl-drawing SOURCES src/Drawing.cpp)
 # The fake host draws nothing: the extension says so once, and its functions tell the scripts.
