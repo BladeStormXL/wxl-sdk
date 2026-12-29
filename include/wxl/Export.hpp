@@ -22,6 +22,7 @@ namespace wxl
         struct Exported
         {
             void (*start)(void* extension) = nullptr;
+            void (*stop)(void* extension)  = nullptr;
             void*    extension             = nullptr;
             uint32_t exports               = 0;
             bool     started               = false;
@@ -54,6 +55,14 @@ namespace wxl
             Boundary([] { g_exported.start(g_exported.extension); });
             g_exported.started = true;
             return 1;
+        }
+
+        /// Stops the extension if it started, once.
+        inline void Stop()
+        {
+            if (!g_exported.started) return;
+            g_exported.started = false;
+            g_exported.stop(g_exported.extension);
         }
 
         /// Logs a fault raised while the extension ended: what, where, and in which module.
@@ -133,6 +142,7 @@ namespace wxl
         {
             ::new (static_cast<void*>(m_storage)) T;
             detail::g_exported.start     = [](void* e) { detail::Lifecycle<T>::Start(*static_cast<T*>(e)); };
+            detail::g_exported.stop      = [](void* e) { detail::Lifecycle<T>::Stop(*static_cast<T*>(e)); };
             detail::g_exported.extension = &Get();
             ++detail::g_exported.exports;
         }
@@ -141,11 +151,7 @@ namespace wxl
         ~Export()
         {
             T& extension = Get();
-            if (detail::g_exported.started && detail::g_exported.extension == &extension)
-            {
-                detail::g_exported.started = false;
-                detail::Lifecycle<T>::Stop(extension);
-            }
+            if (detail::g_exported.extension == &extension) detail::Stop();
             detail::EndGuarded([](void* e) { static_cast<T*>(e)->~T(); }, &extension);
         }
 
@@ -176,4 +182,9 @@ extern "C" WXL_EXPORT inline const WXL_PluginInfo* WXL_CDECL WXL_Query(void)
 extern "C" WXL_EXPORT inline int WXL_CDECL WXL_Load(const WXL_Api* api)
 {
     return ::wxl::detail::Load(api);
+}
+
+extern "C" WXL_EXPORT inline void WXL_CDECL WXL_Stop(void)
+{
+    ::wxl::detail::Stop();
 }

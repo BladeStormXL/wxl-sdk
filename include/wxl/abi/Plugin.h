@@ -115,12 +115,17 @@ typedef struct WXL_Api
 
 typedef const WXL_PluginInfo*(__cdecl* WXL_QueryFn)(void);
 typedef int(__cdecl* WXL_LoadFn)(const WXL_Api* api);
+typedef void(__cdecl* WXL_StopFn)(void);
 
 /// The entry points, exported by the extension being compiled only.
 #ifdef WXL_EXTENSION
 WXL_EXPORT const WXL_PluginInfo* __cdecl WXL_Query(void);
 /// Main thread, during engine initialisation: no device, no world yet. Zero declines.
 WXL_EXPORT int __cdecl WXL_Load(const WXL_Api* api);
+/// Main thread, when the client closes and the DLL cannot be freed, for a thread is still in its code or may come back to it: the extension
+/// stops, as it does otherwise at the end of its DLL, and saves what it has to. Its code and its static objects stay until the process
+/// ends. Optional: without it, such an extension is not told.
+WXL_EXPORT void __cdecl WXL_Stop(void);
 #endif
 
 #ifdef __cplusplus

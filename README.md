@@ -65,8 +65,10 @@ Export<Mine> extension;
   without an error.
 - **Structures.** A hook that only passes a pointer on works whatever is behind it. One that reads or writes fields says so, and is then
   refused by a client where they are others: `Hook<hooks::Something, ReadsFields>`. A structure passed by value is always compared.
-- **The end.** The core takes the hooks away before `OnStop`, or when the extension is disabled, and waits for the calls that still run
-  before the DLL goes. `Detach()` takes one away earlier.
+- **The end.** `Detach()` takes a hook away, on any thread: it is not called again once that has returned. The core takes them away itself
+  when the extension is disabled, and those of all the extensions before the first `OnStop`; it then waits for the calls that still run, a
+  second at most. A call that lasts longer finds every DLL still there: `OnStop` runs all the same, so that nothing to be saved is lost, and
+  no DLL is freed. So `OnStop` saves, and frees nothing that a hook uses.
 
 What no client lets be hooked: what draws the world, the mathematics, the memory, the mixing of the sound, what talks to the graphics card, for
 they are called too often; and what decides the rights of a script, for the rest of the interface stands on it.
