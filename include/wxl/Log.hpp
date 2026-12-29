@@ -22,7 +22,7 @@
 namespace wxl
 {
     /// One line in the core's log, tagged with the extension's name. Nothing is formatted below the
-    /// core's threshold (WXL_LOG_LEVEL); a line longer than kLineSize - 1 characters is cut.
+    /// core's threshold (WXL_LOG_LEVEL); a line longer than kLineSize - 1 bytes is cut, never inside a character.
     ///
     /// In a build without kVerbose, Trace, Debug, Info and Warn are nothing: no call, no format, no text in the DLL. Their
     /// arguments are those of a function, though: one that calls something is still evaluated. WXL_LOG evaluates none.
@@ -89,7 +89,7 @@ namespace wxl
             char line[kLineSize];
             const auto end = std::format_to_n(line, kLineSize - 1, format, std::forward<A>(args)...);
             const std::size_t length = end.size < 0 ? 0 : static_cast<std::size_t>(end.size);
-            line[length < kLineSize - 1 ? length : kLineSize - 1] = '\0';
+            line[length < kLineSize ? length : WholeCharacters(line, kLineSize - 1)] = '\0';
             Api()->Log(level, ExtensionName(), "%s", line);
         }
     };

@@ -20,6 +20,13 @@ namespace
     int g_failures = 0;
 #define CHECK(cond) do { if (!(cond)) { std::printf("FAIL %s:%d %s\n", __FILE__, __LINE__, #cond); ++g_failures; } } while (0)
 
+    // "aé€𐐷" cut at each byte: no character in halves.
+    constexpr char kCut[] = "a\xC3\xA9\xE2\x82\xAC\xF0\x90\x90\xB7";
+    static_assert(WholeCharacters(kCut, 0) == 0 && WholeCharacters(kCut, 1) == 1 && WholeCharacters(kCut, 2) == 1 && WholeCharacters(kCut, 3) == 3 &&
+                  WholeCharacters(kCut, 4) == 3 && WholeCharacters(kCut, 5) == 3 && WholeCharacters(kCut, 6) == 6 && WholeCharacters(kCut, 7) == 6 &&
+                  WholeCharacters(kCut, 9) == 6 && WholeCharacters(kCut, 10) == 10);
+    static_assert(WholeCharacters("\x80\x80\x80\x80\x80", 5) == 5); // no text at all: left as it is
+
     using fake::Raise;
     namespace ev = events;
 
@@ -111,6 +118,14 @@ int main()
     CHECK(ClientLanguage().empty());
     fake::g_language = "frFR";
     CHECK(ClientLanguage() == "frFR");
+    {
+        std::string longer = "ab";
+        for (int i = 0; i < 700; ++i) longer += "\xC3\xA9";
+        Log::Error("{}", longer);
+        const std::string& said = fake::g_log.back();
+        CHECK(said.ends_with("\xC3\xA9") && said.size() > 1000 && longer.starts_with(said.substr(said.find("ab"))));
+        fake::g_log.clear();
+    }
     {
         // A core older than the function: its table ends before it, whatever stands there.
         static WXL_Api older = fake::MakeApi();

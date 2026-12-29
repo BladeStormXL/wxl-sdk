@@ -88,6 +88,20 @@ namespace wxl::seh
 
 namespace wxl
 {
+    /// The length of `text` without a character that `length` cuts in its middle: for a text that was cut to that many bytes (UTF-8).
+    constexpr std::size_t WholeCharacters(const char* text, std::size_t length)
+    {
+        std::size_t start = length;
+        for (int back = 0; start > 0 && back < 4; ++back)
+        {
+            const auto byte = static_cast<unsigned char>(text[--start]);
+            if ((byte & 0xC0) == 0x80) continue; // inside a character: its start is further back
+            const std::size_t size = byte < 0xC0 ? 1 : byte < 0xE0 ? 2 : byte < 0xF0 ? 3 : 4;
+            return start + size > length ? start : length;
+        }
+        return length; // no such text
+    }
+
     /// The architecture of this build as wxl.json spells it in extension.arch.
     inline constexpr char kArch[] = "x64";
 
