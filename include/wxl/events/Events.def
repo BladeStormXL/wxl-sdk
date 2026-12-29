@@ -1,53 +1,58 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // The event table, WXL_EVENT(name, id, args): ids 0..Count-1 are the ABI, rows are only appended (args in wxl/events/).
+//
+// The core raises five of them: Update, WorldEnter, WorldLeave, SettingChanged and ExtensionsLoaded. The others are what a client of 32 bits
+// told, and never come here, though they may be listened to: their ids stay, for they are the ABI. In their place: wxl.ecs tells the
+// units and the players that come and go, with their fields; wxl.storage has the bytes of a model, a building or a texture before the client
+// reads them; a hook by name (wxl/Hook.hpp) has most of the rest, but nothing of what draws the world.
 
 #ifndef WXL_EVENT
 #error "define WXL_EVENT(name, id, args) before including Events.def"
 #endif
 
-/// Once per frame, before Present.
+/// Once per frame, before Present. Never raised here.
 WXL_EVENT(OnFrame,              0, FrameArgs)
-/// End of the frame, before Present.
+/// End of the frame, before Present. Never raised here.
 WXL_EVENT(OnEndScene,           1, EndSceneArgs)
-/// Before IDirect3DDevice9::Reset frees the D3DPOOL_DEFAULT resources.
+/// Before IDirect3DDevice9::Reset frees the D3DPOOL_DEFAULT resources. Never raised here.
 WXL_EVENT(OnDeviceLost,         2, DeviceResetArgs)
-/// After a successful IDirect3DDevice9::Reset.
+/// After a successful IDirect3DDevice9::Reset. Never raised here.
 WXL_EVENT(OnDeviceReset,        3, DeviceResetArgs)
 /// Once per frame, the logic tick, with the frame delta.
 WXL_EVENT(OnUpdate,             4, UpdateArgs)
-/// The world draw pass starts.
+/// The world draw pass starts. Never raised here.
 WXL_EVENT(OnWorldRender,        5, WorldRenderArgs)
-/// The world is drawn and the interface is not yet: the post-process slot, in screen space.
+/// The world is drawn and the interface is not yet: the post-process slot, in screen space. Never raised here.
 WXL_EVENT(OnWorldRenderEnd,     6, WorldRenderEndArgs)
-/// The world is drawn and the camera matrices that drew it are still on the device.
+/// The world is drawn and the camera matrices that drew it are still on the device. Never raised here.
 WXL_EVENT(OnWorldSceneEnd,      7, WorldSceneEndArgs)
-/// A liquid render pass is about to draw.
+/// A liquid render pass is about to draw. Never raised here.
 WXL_EVENT(OnLiquidRender,       8, LiquidRenderArgs)
-/// A window message arrived; a handler may swallow it.
+/// A window message arrived; a handler may swallow it. Never raised here.
 WXL_EVENT(OnInput,              9, InputArgs)
-/// A mouse click resolved to a point or an object in the world.
+/// A mouse click resolved to a point or an object in the world. Never raised here.
 WXL_EVENT(OnWorldClick,        10, WorldClickArgs)
-/// A WMO root buffer is read, before the native chunk walk.
+/// A WMO root buffer is read, before the native chunk walk. Never raised here.
 WXL_EVENT(OnWmoRootLoad,       11, WmoRootLoadArgs)
-/// A WMO group buffer is read, before the native sub-chunk walk.
+/// A WMO group buffer is read, before the native sub-chunk walk. Never raised here.
 WXL_EVENT(OnWmoGroupLoad,      12, WmoGroupLoadArgs)
-/// A texture is about to upload to the device.
+/// A texture is about to upload to the device. Never raised here.
 WXL_EVENT(OnTextureUpload,     13, TextureUploadArgs)
-/// A BLP texture was requested by name; fires on every reference, cached or not.
+/// A BLP texture was requested by name; fires on every reference, cached or not. Never raised here.
 WXL_EVENT(OnBlpLoad,           14, BlpLoadArgs)
-/// A server object create/update batch was parsed.
+/// A server object create/update batch was parsed. Never raised here.
 WXL_EVENT(OnObjectUpdate,      15, ObjectUpdateArgs)
-/// An object is about to despawn; it is still resident.
+/// An object is about to despawn; it is still resident. Never raised here.
 WXL_EVENT(OnObjectDestroy,     16, ObjectDestroyArgs)
-/// The target-set API applied a new target.
+/// The target-set API applied a new target. Never raised here.
 WXL_EVENT(OnTargetChanged,     17, TargetChangedArgs)
-/// A UI or world sound is about to play.
+/// A UI or world sound is about to play. Never raised here.
 WXL_EVENT(OnSoundPlay,         18, SoundPlayArgs)
-/// A placed map doodad was built.
+/// A placed map doodad was built. Never raised here.
 WXL_EVENT(OnDoodadSpawn,       19, DoodadSpawnArgs)
-/// A character model slot received an item.
+/// A character model slot received an item. Never raised here.
 WXL_EVENT(OnItemSlotChange,    20, ItemSlotChangeArgs)
-/// A character model equipment slot was cleared.
+/// A character model equipment slot was cleared. Never raised here.
 WXL_EVENT(OnItemSlotClear,     21, ItemSlotClearArgs)
 /// The world finished loading; the player is in-world.
 WXL_EVENT(OnWorldEnter,        22, WorldEnterArgs)
@@ -57,15 +62,15 @@ WXL_EVENT(OnWorldLeave,        23, WorldLeaveArgs)
 WXL_EVENT(OnSettingChanged,    24, SettingChangedArgs)
 /// Every extension has loaded: look up other extensions' services here. Once, before the first frame.
 WXL_EVENT(OnExtensionsLoaded,  25, ExtensionsLoadedArgs)
-/// An object joined the client's object manager: created, or back in view. Its handle is new.
+/// An object joined the client's object manager: created, or back in view. Its handle is new. Never raised here.
 WXL_EVENT(OnObjectAdded,       26, ObjectLifeArgs)
-/// An object left the object manager (out of view, destroyed, world torn down); its handle expires after.
+/// An object left the object manager (out of view, destroyed, world torn down); its handle expires after. Never raised here.
 WXL_EVENT(OnObjectRemoved,     27, ObjectLifeArgs)
-/// The combat log took a damage entry: melee, spell, periodic, split, damage shield or environment.
+/// The combat log took a damage entry: melee, spell, periodic, split, damage shield or environment. Never raised here.
 WXL_EVENT(OnUnitDamage,        28, UnitDamageArgs)
-/// The client ran a unit's death: its health reached zero, the dead flag was set, or it was removed dead.
+/// The client ran a unit's death: its health reached zero, the dead flag was set, or it was removed dead. Never raised here.
 WXL_EVENT(OnUnitDeath,         29, UnitDeathArgs)
-/// The name the client shows for a resident unit changed (the server answered a name query, a title...).
+/// The name the client shows for a resident unit changed (the server answered a name query, a title...). Never raised here.
 WXL_EVENT(OnUnitNameChanged,   30, UnitNameArgs)
-/// A server chat line passed the client's filters and is about to be shown.
+/// A server chat line passed the client's filters and is about to be shown. Never raised here.
 WXL_EVENT(OnChatMessage,       31, ChatMessageArgs)

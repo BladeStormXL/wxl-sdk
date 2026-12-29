@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Host: the optional x64 host in C++ (the "wxl.host" service).
+// Host: the optional x64 host in C++ (the "wxl.host" service), for a client of 32 bits: absent here.
 
 #pragma once
 

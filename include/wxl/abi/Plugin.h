@@ -17,7 +17,7 @@ extern "C" {
 /// The layout of WXL_Api; the core refuses an extension built for another.
 #define WXL_API_VERSION 2
 
-/// The client build the SDK is for, and every address in it.
+/// The build of the client the SDK is for.
 #define WXL_CLIENT_BUILD 12340
 
 #define WXL_LOG_TRACE 0

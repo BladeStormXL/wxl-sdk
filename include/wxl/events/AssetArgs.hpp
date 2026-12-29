@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // The args of the asset events: WMO buffers and textures.
+// The core raises none of them here (Events.def says what there is in their place).
 
 #pragma once
 

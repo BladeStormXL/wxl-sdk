@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // The args of the unit events: damage, death and the shown name.
+// The core raises none of them here (Events.def says what there is in their place).
 
 #pragma once
 

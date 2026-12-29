@@ -217,8 +217,7 @@ namespace wxl
         std::vector<std::function<bool(const P&)>> m_filters;
     };
 
-    /// A bus event as a signal of its args struct, optionally about one object; objects and Game() hand
-    /// these out. In an extension, On(signal, handler) connects one.
+    /// A bus event as a signal of its args struct, optionally about one object. In an extension, On(signal, handler) connects one.
     template <detail::EventTag E>
     Signal<typename E::Args> SignalOf(WXL_Handle subject = {})
     {

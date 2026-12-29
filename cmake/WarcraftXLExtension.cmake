@@ -315,7 +315,7 @@ function(wxl_add_extension name)
         RUNTIME_OUTPUT_DIRECTORY "$<1:${out}>"
         CXX_STANDARD 20
         CXX_STANDARD_REQUIRED ON)
-    # WXL_EXTENSION makes PluginApi.h declare WXL_Query and WXL_Load as exports.
+    # WXL_EXTENSION makes wxl/abi/Plugin.h declare WXL_Query and WXL_Load as exports.
     target_compile_definitions(${name} PRIVATE WXL_EXTENSION WIN32_LEAN_AND_MEAN NOMINMAX _CRT_SECURE_NO_WARNINGS)
     target_link_libraries(${name} PRIVATE WarcraftXL::sdk ${arg_LINK})
     if(arg_SETTINGS)

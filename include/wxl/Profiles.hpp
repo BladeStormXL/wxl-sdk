@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Profiles: the core's settings profiles in C++ (the "wxl.profiles" service).
+// Profiles: the core's settings profiles in C++ (the "wxl.profiles" service), which
+// no core of this SDK publishes.
 
 #pragma once
 

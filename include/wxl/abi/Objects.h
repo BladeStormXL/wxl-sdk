@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// The wxl.objects service: the client's resident objects as generational handles (C++: wxl/objects/).
+// The wxl.objects service: the client's resident objects as generational handles. No core of this SDK publishes it: GetInterface answers null.
+// The units and players of the world are in wxl.ecs (wxl/Ecs.hpp).
 
 #ifndef WXL_OBJECTS_API_H
 #define WXL_OBJECTS_API_H

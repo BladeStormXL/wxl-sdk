@@ -39,8 +39,7 @@ namespace fake
     inline std::vector<Entry*>      g_entries; // index = connection index
     inline std::vector<std::string> g_log;
     inline std::vector<Service>     g_services;
-    inline std::vector<std::string> g_hooks;    // always empty: the table has none
-    inline std::vector<std::string> g_refused;  // always empty: nothing here asks for a permission
+    inline std::vector<std::string> g_refused;  // what an extension did against the rules of a service; empty when all is well
     inline std::vector<std::string> g_lookups;  // "name vN" per GetInterface
     inline const char*              g_language = "";     // what WXL_Api::Language answers; empty: a client that does not tell
     inline bool                     g_lowLevel = true;   // permissions.low_level: wxl.hooks asks it

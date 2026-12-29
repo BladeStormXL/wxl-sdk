@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// The wxl.graphics.device service: an extension supplies the engine's CGxDevice backend.
+// The wxl.graphics.device service: an extension supplies the engine's CGxDevice backend. No core of this SDK looks
+// for it: a client of 64 bits has its own.
 
 #ifndef WXL_GRAPHICS_DEVICE_API_H
 #define WXL_GRAPHICS_DEVICE_API_H

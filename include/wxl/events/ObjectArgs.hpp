@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // The args of the object events: server object updates, lifetimes, doodads and character equipment.
+// The core raises none of them here (Events.def says what there is in their place).
 
 #pragma once
 

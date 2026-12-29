@@ -181,7 +181,7 @@ namespace wxl
         return Listener(*id);
     }
 
-    /// A signal (an object's, Game()'s, a setting's), answering why it could not connect.
+    /// A signal (a setting's, one of SignalOf), answering why it could not connect.
     template <class P, class F>
     Result<Listener> TryOn(const Signal<P>& signal, F&& handler)
     {

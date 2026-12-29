@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// The wxl.host service: the x86 side of the optional x64 host, published inside Wow.exe by the host's terminal
-// extension. An extension finds it at load and works without it when the host is absent. The x64 plugins' own table
+// The wxl.host service: the x86 side of the optional x64 host, published inside a client of 32 bits by the host's terminal
+// extension, and by nothing here: GetInterface answers null. An extension finds it at load and works without it when the host is absent. The x64 plugins' own table
 // is another ABI, kept with the host.
 
 #ifndef WXL_HOST_TERMINAL_API_H

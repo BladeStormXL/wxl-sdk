@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// The wxl.profiles service: named snapshots of every settings set, in WTF\WarcraftXL\profiles\<name>.cfg.
+// The wxl.profiles service: named snapshots of every settings set, in WTF\WarcraftXL\profiles\<name>.cfg. No
+// core of this SDK publishes it: GetInterface answers null.
 
 #ifndef WXL_PROFILES_API_H
 #define WXL_PROFILES_API_H
@@ -15,7 +16,7 @@ extern "C" {
 #define WXL_PROFILES_API_NAME    "wxl.profiles"
 #define WXL_PROFILES_API_VERSION 1
 
-/// Main thread only. WXL_PROFILE=<name> in WarcraftXL.cfg loads a profile at start.
+/// Main thread only.
 typedef void(__cdecl* WXL_ProfileVisitFn)(void* user, const char* name);
 
 typedef struct WXL_ProfilesApi
