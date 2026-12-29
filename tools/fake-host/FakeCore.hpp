@@ -42,6 +42,7 @@ namespace fake
     inline std::vector<std::string> g_hooks;    // always empty: the table has none
     inline std::vector<std::string> g_refused;  // always empty: nothing here asks for a permission
     inline std::vector<std::string> g_lookups;  // "name vN" per GetInterface
+    inline const char*              g_language = "";     // what WXL_Api::Language answers; empty: a client that does not tell
     inline bool                     g_lowLevel = true;   // permissions.low_level: wxl.hooks asks it
     inline int                      g_walking  = 0;
     inline uint32_t                 g_releases = 0;
@@ -205,6 +206,7 @@ namespace fake
         api.Run              = &Run;
         api.PublishInterface = &Publish;
         api.GetInterface     = &GetInterface;
+        api.Language         = []() -> const char* { return g_language; };
         return api;
     }
 }

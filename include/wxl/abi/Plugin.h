@@ -104,6 +104,13 @@ typedef struct WXL_Api
     /// (the end of its DLL, OnStop). The core's own services still answer then, with one exception:
     /// wxl.storage registers nothing more, and the redirects and providers are no longer asked (wxl/abi/Storage.h).
     void*(__cdecl* GetInterface)(const char* name, uint32_t version);
+
+    /// The language the client runs in, that of the files it found: four letters as it has them, "frFR", "enUS", "enGB"... Empty,
+    /// never null, while the client has not chosen it, and on a client that does not tell it. It is there from WXL_Load on for an
+    /// extension that loads at "before-archives" or "engine"; one that loads at "startup" is before it, and asks again later, at
+    /// the latest in its first OnUpdate. Once there it never changes. Any thread; the text stays good until the process ends.
+    /// A core older than this function has a structSize that ends before it.
+    const char*(__cdecl* Language)(void);
 } WXL_Api;
 
 typedef const WXL_PluginInfo*(__cdecl* WXL_QueryFn)(void);

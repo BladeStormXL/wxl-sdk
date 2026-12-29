@@ -880,7 +880,7 @@ struct WXL_AmountsApi size=40 align=8
   16 | int (*)(const WXL_AmountFactors *) __attribute__((cdecl)) SetFactors
   24 | int (*)(int (*)(void *, uint32_t, const char *, int32_t, char *, uint32_t) __attribute__((cdecl)), void *) __attribute__((cdecl)) SetEnchantmentText
   32 | int (*)(int (*)(void *, WXL_EffectPoints *) __attribute__((cdecl)), void *) __attribute__((cdecl)) SetEffectPoints
-struct WXL_Api size=80 align=8
+struct WXL_Api size=88 align=8
   0 | uint32_t structSize
   4 | uint32_t apiVersion
   8 | void (*)(int, const char *, const char *, ...) __attribute__((cdecl)) Log
@@ -892,6 +892,7 @@ struct WXL_Api size=80 align=8
   56 | int (*)(uint32_t, void (*)(void *) __attribute__((cdecl)), void *) __attribute__((cdecl)) Run
   64 | void (*)(const char *, uint32_t, void *) __attribute__((cdecl)) PublishInterface
   72 | void *(*)(const char *, uint32_t) __attribute__((cdecl)) GetInterface
+  80 | const char *(*)(void) __attribute__((cdecl)) Language
 struct WXL_AppearanceApi size=240 align=8
   0 | uint32_t structSize
   4 | uint32_t apiVersion

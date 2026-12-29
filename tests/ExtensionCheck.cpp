@@ -105,8 +105,19 @@ namespace
 int main()
 {
     std::setvbuf(stdout, nullptr, _IONBF, 0);
+    CHECK(ClientLanguage().empty()); // no core yet
     static const WXL_Api api = fake::MakeApi();
     CHECK(Bind(&api, "check", "1.2.3"));
+    CHECK(ClientLanguage().empty());
+    fake::g_language = "frFR";
+    CHECK(ClientLanguage() == "frFR");
+    {
+        // A core older than the function: its table ends before it, whatever stands there.
+        static WXL_Api older = fake::MakeApi();
+        older.structSize     = static_cast<uint32_t>(offsetof(WXL_Api, Language));
+        CHECK(Bind(&older, "check", "1.2.3") && ClientLanguage().empty());
+        CHECK(Bind(&api, "check", "1.2.3"));
+    }
     CHECK(Api() == &api && std::strcmp(ExtensionName(), "check") == 0 && std::strcmp(ExtensionVersion(), "1.2.3") == 0);
 
     // Overrides: only the events an extension overrides are connected, at Start.

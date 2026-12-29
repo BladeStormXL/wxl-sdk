@@ -8,6 +8,7 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <string_view>
 #include <type_traits>
 
 namespace wxl
@@ -142,6 +143,15 @@ namespace wxl
 
     /// The extension's id, as the core numbers it (WXL_Api::Self while its own code runs).
     inline uint32_t ExtensionId() { return detail::g_link.self; }
+
+    /// The language the client runs in, that of the files it found: "frFR", "enUS", "enGB"..., as the client has it. Empty when it is not
+    /// known: an older client or core, or an extension that loads at "startup", before the client has chosen, and asks again in OnUpdate.
+    /// Any other has it from OnStart on. Any thread.
+    inline std::string_view ClientLanguage()
+    {
+        const char* const language = detail::Has(&WXL_Api::Language) ? Api()->Language() : nullptr;
+        return language ? language : "";
+    }
 
     /// Runs f() under the core's guard: a fault disables the extension instead of ending the game.
     /// False when it faulted, or when the extension is disabled (f not run).

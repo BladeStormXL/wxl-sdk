@@ -259,7 +259,7 @@ int main(int argc, char** argv)
     {
         std::printf("usage: wxl-fake-host <extension.dll> <wxl.json> [--world <mapId>] [--expect-log \"<line>\"]...\n"
                     "       [--load glue|game|reload|addon:<name>]... [--update <ms>]... [--call \"<function> [argument]...\"]...\n"
-                    "       [--call-addon \"<function> [argument]...\"]... [--files <folder>]\n"
+                    "       [--call-addon \"<function> [argument]...\"]... [--files <folder>] [--language <frFR>]\n"
                     "       [--hookable \"<function>[=<answer>]\"]... [--call-hookable \"<function> [argument]...\"]...\n"
                     "  --load, --update, --call and --call-addon are played in their order, after the first three\n"
                     "  frames: an interface load, one frame <ms> later, a call of a global function the extension added,\n"
@@ -276,6 +276,7 @@ int main(int argc, char** argv)
                     "  --hookable: a made-up function of the client that wxl.hooks can hook, and what it answers: a number, true or\n"
                     "  false. --call-hookable calls it as the client would, its hooks met, with four numbers or words at most;\n"
                     "  the answer is logged under \"hooks\". Without a --hookable there is no wxl.hooks, as on a client without it.\n"
+                    "  --language: the language of the client, none unless said.\n"
                     "  --files: the folder wxl.files reads from, \"DBFilesClient\\Map.dbc\" being the file\n"
                     "  <folder>/dbfilesclient/map.dbc (lowercase); each read is logged under \"files\".\n");
         return 2;
@@ -288,6 +289,7 @@ int main(int argc, char** argv)
         if (!std::strcmp(argv[i], "--world") && i + 1 < argc) world = std::atoi(argv[++i]);
         else if (!std::strcmp(argv[i], "--expect-log") && i + 1 < argc) expected.push_back(argv[++i]);
         else if (!std::strcmp(argv[i], "--files") && i + 1 < argc) fake::files::g_folder = argv[++i];
+        else if (!std::strcmp(argv[i], "--language") && i + 1 < argc) fake::g_language = argv[++i];
         else if (!std::strcmp(argv[i], "--hookable") && i + 1 < argc)
         {
             if (fake::hooks::g_functions.empty()) fake::hooks::Publish();
