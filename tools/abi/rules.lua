@@ -65,9 +65,10 @@ local function diff(old, new, opts, report)
   end
 end
 
--- { lines = {...}, bumped = bool }: what changed, and whether the versions it needs moved.
+-- { lines = {...}, bumped = bool, broken = bool }: what changed, whether the versions it needs moved, and whether anything of the old one
+-- is another now.
 function M.judge(old, new, opts)
-  local verdict = { lines = {}, bumped = true }
+  local verdict = { lines = {}, bumped = true, broken = false }
   if not old then
     verdict.lines[1] = "abi_lock.lua: no lock yet"
     return verdict
@@ -79,6 +80,7 @@ function M.judge(old, new, opts)
     local version = struct and table_version(struct)
     if version and (new.defines[version] or old.defines[version]) then tables[version] = true end
   end)
+  verdict.broken = broken
   local function need(ok, what)
     if not ok then
       verdict.bumped = false
@@ -94,6 +96,12 @@ function M.judge(old, new, opts)
   end
   for version in pairs(tables) do need(old.defines[version] ~= new.defines[version], "a new " .. version) end
   return verdict
+end
+
+-- Whether a mode that writes the lock may, after this verdict: "write" with every bump, "add" without a break.
+function M.may(mode, verdict)
+  if mode == "add" then return not verdict.broken end
+  return verdict.bumped
 end
 
 return M

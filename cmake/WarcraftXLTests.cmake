@@ -46,8 +46,9 @@ function(wxl_add_unit_test name)
 endfunction()
 
 # wxl_add_abi_lock(<name> LOCK <file> INCLUDE <dir>... HEADERS <path>... [EVENTS <def>] [MAJOR ..] [MINOR ..]): a ctest
-# failing when the headers' C ABI is not the lock's; `<name>-update` rewrites it once the version moved, `<name>-rebaseline`
-# rewrites it as it is (a line not yet released).
+# failing when the headers' C ABI is not the lock's; `<name>-update` rewrites it once the version moved. For a line not yet released:
+# `<name>-add` rewrites it for additions without a version, and refuses a break; `<name>-rebaseline` rewrites it as it is, for a break
+# that is meant.
 function(wxl_add_abi_lock name)
     cmake_parse_arguments(PARSE_ARGV 1 arg "" "LOCK;EVENTS" "INCLUDE;HEADERS;MAJOR;MINOR")
     if(arg_UNPARSED_ARGUMENTS OR NOT arg_LOCK OR NOT arg_INCLUDE OR NOT arg_HEADERS)
@@ -90,5 +91,6 @@ function(wxl_add_abi_lock name)
     endforeach()
     add_test(NAME ${name} COMMAND ${command} --check)
     add_custom_target(${name}-update COMMAND ${command} --write VERBATIM)
+    add_custom_target(${name}-add COMMAND ${command} --add VERBATIM)
     add_custom_target(${name}-rebaseline COMMAND ${command} --rebaseline VERBATIM)
 endfunction()

@@ -9,8 +9,9 @@ local probe = require("probe")
 local lockfile = require("lockfile")
 local rules = require("rules")
 
--- luajit abi_lock.lua --compiler <clang> --header <file>... --lock <file> --work <dir> (--check | --write | --rebaseline):
--- --check fails on any difference, --write refuses a change without its bump, --rebaseline (an unreleased line) does not.
+-- luajit abi_lock.lua --compiler <clang> --header <file>... --lock <file> --work <dir> (--check | --write | --add | --rebaseline):
+-- --check fails on any difference. --write refuses a change without its bump. For a line not yet released: --add takes additions without
+-- a bump and refuses a break, --rebaseline takes anything.
 local function parse_args()
   local opts = { flags = {}, includes = {}, headers = {}, major = {}, minor = {} }
   local lists = { ["--flag"] = "flags", ["--include"] = "includes", ["--header"] = "headers",
@@ -22,11 +23,11 @@ local function parse_args()
     local a, v = arg[i], arg[i + 1]
     if lists[a] then table.insert(opts[lists[a]], v); i = i + 2
     elseif values[a] then opts[values[a]] = v; i = i + 2
-    elseif a == "--check" or a == "--write" or a == "--rebaseline" then opts.mode = a:sub(3); i = i + 1
+    elseif a == "--check" or a == "--write" or a == "--add" or a == "--rebaseline" then opts.mode = a:sub(3); i = i + 1
     else io.stderr:write("abi_lock.lua: unknown argument '", a, "'; see the head of abi_lock.lua\n"); os.exit(2) end
   end
   if not (opts.compiler and opts.lock and opts.work and opts.mode and #opts.headers > 0) then
-    io.stderr:write("abi_lock.lua: --compiler, --header, --lock, --work and --check, --write or --rebaseline are required\n")
+    io.stderr:write("abi_lock.lua: --compiler, --header, --lock, --work and --check, --write, --add or --rebaseline are required\n")
     os.exit(2)
   end
   return opts
@@ -48,9 +49,10 @@ local function main()
     print("abi_lock.lua: rebaselined " .. opts.lock .. " without a version bump")
     return 0
   end
-  if opts.mode == "write" then
-    if not verdict.bumped then
-      print("abi_lock.lua: the lock is left as it was: bump the versions named above first")
+  if opts.mode == "write" or opts.mode == "add" then
+    if not rules.may(opts.mode, verdict) then
+      print("abi_lock.lua: the lock is left as it was: " ..
+            (opts.mode == "add" and "a break is no addition" or "bump the versions named above first"))
       return 1
     end
     lockfile.write(opts.lock, text)

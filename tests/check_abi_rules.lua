@@ -40,6 +40,25 @@ check(rules.judge(base, model(function(m) m.events[1].args = "OtherArgs"; m.defi
 check(rules.judge(base, model(function(m) m.structs.WXL_ThingsApi.fields[2] = "4 | uint16_t apiVersion"; m.defines.WXL_SDK_VERSION_MINOR = "4"; m.defines.WXL_THINGS_API_VERSION = "2" end), opts).bumped == false,
       "a changed member passes with a minor bump")
 
+-- Additions without a bump, of a line not yet released: none of the breaks passes for one.
+local function may_add(change) return rules.may("add", rules.judge(base, model(change), opts)) end
+check(may_add(append), "an appended member is no addition")
+check(may_add(function(m) m.defines.WXL_NEW = "1"; m.structs.WXL_New = { size = 4, align = 4, fields = { "0 | int a" } }
+                          m.events[2] = { id = 1, name = "OnB", args = "BArgs" } end), "a new constant, struct or event is no addition")
+check(not rules.may("write", rules.judge(base, model(append), opts)), "an addition is written without its bump")
+for what, change in pairs({
+  ["a removed constant"] = function(m) m.defines.WXL_OK = nil end,
+  ["a changed constant"] = function(m) m.defines.WXL_OK = "1" end,
+  ["a removed struct"] = function(m) m.structs.WXL_ThingsApi = nil end,
+  ["a changed member"] = function(m) m.structs.WXL_ThingsApi.fields[2] = "4 | uint16_t apiVersion" end,
+  ["a member put in between"] = function(m) table.insert(m.structs.WXL_ThingsApi.fields, 2, "4 | int new"); m.structs.WXL_ThingsApi.size = 12 end,
+  ["a changed event"] = function(m) m.events[1].args = "OtherArgs" end,
+  ["an addition beside a break"] = function(m) append(m); m.defines.WXL_OK = "1" end,
+}) do
+  check(not may_add(change), what .. " passes for an addition")
+  check(not may_add(function(m) change(m); m.defines.WXL_SDK_VERSION_MAJOR = "2" end), what .. " passes for an addition with a bump")
+end
+
 -- The constants a header holds: each way a number is written, a comment behind it or not; no macro that computes.
 local held = {}
 require("probe").defines_of([[
