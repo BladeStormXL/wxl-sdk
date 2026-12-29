@@ -17,11 +17,13 @@
 //   - This file includes <windows.h>. An extension that wants more of it than WIN32_LEAN_AND_MEAN leaves includes that before the headers
 //     too: a few functions have the name of one of its macros, as PlaySound.
 //   - A pointer to a class is not one to its base, and the compiler does not know the base: never cast from one type of the headers to
-//     another. Go to a base by the conversion the headers give for it, and by nothing else.
+//     another. hooks::Base<hooks::types::CLayoutFrame>(frame) gives the frame as a CLayoutFrame, and the compiler refuses a class that it
+//     is not made of. The place of a base is one of the fields: a hook that uses Base says ReadsFields.
 //   - An overload has its arguments in the name of its struct: with another client that name may change, when the function gains or loses one.
-//   - A function with a class of its own copy or destructor as its result is written R*(R* result, ...): it builds the result where the
-//     caller made room, and answers that address. Nothing is there before Next. Call Next once at most, with the same `result`, and return
-//     it; without Next, build the result there yourself. A hook that reads or writes *result says ReadsFields.
+//   - A class with a copy or a destructor of its own goes by its address, and is a pointer in the headers; they say so of the function.
+//     As the result it is written R*(R* result, ...): the function builds it where the caller made room, and answers that address. Nothing
+//     is there before Next. Call Next once at most, with the same `result`, and return it; without Next, build the result there yourself.
+//     Its fields are not in the signature: a hook that reads or writes them says ReadsFields.
 
 #pragma once
 
@@ -62,7 +64,8 @@ namespace wxl
     };
 
     /// Hook<hooks::Name, ReadsFields>: the hook reads or writes fields of a structure of the client behind a pointer, so a client where one has
-    /// other fields refuses it. Without it a hook only passes the pointers on. What goes by value needs no word: its fields are in the signature.
+    /// other fields refuses it; one that uses hooks::Base says it too. Without it a hook only passes the pointers on. A structure that is
+    /// itself in the call, not a pointer to it, needs no word: the types and places of its fields are in the signature.
     struct ReadsFields
     {
     };
@@ -74,7 +77,7 @@ namespace wxl
         {
         case WXL_HOOK_CAN:      return "it can be hooked";
         case WXL_HOOK_NO_NAME:  return "this client has no function of that name";
-        case WXL_HOOK_CHANGED:  return "its result or an argument is another one in this client; take the headers of this version";
+        case WXL_HOOK_CHANGED:  return "its result or an argument is another one in this client, or has other fields; take the headers of this version";
         case WXL_HOOK_NO_PLACE: return "it is in a part of the client that has no places for hooks: what draws the world, the mathematics, the memory";
         case WXL_HOOK_KEPT:     return "it decides the rights of a script, or draws the world: no hook";
         case WXL_HOOK_COPIED:   return "some of its callers may hold a copy of it, which a hook would not meet";

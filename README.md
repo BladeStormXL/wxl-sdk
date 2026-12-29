@@ -65,10 +65,13 @@ Export<Mine> extension;
   function and the reason, `Attach` answers the reason, and the extension goes on without it: say what it does then. `Hook<...>::Can()` asks
   without an error.
 - **Structures.** A hook that only passes a pointer on works whatever is behind it. One that reads or writes fields says so, and is then
-  refused by a client where they are others: `Hook<hooks::Something, ReadsFields>`. What goes by value needs no word: its fields are part of
-  the signature. A pointer to a class is not one to its base: never cast between two types of the headers, use the conversion they give.
-- **A result with a copy or a destructor of its own** is written `R*(R* result, ...)`: the function builds it where `result` points. Call
-  `Next` once at most, with the same `result`, and return it; without `Next`, build the result there. To read or write it, say `ReadsFields`.
+  refused by a client where they are others: `Hook<hooks::Something, ReadsFields>`. A structure that is itself in the call needs no
+  word: the types and places of its fields are part of the signature.
+- **A pointer to a class** is not one to its base: never cast between two types of the headers. `hooks::Base<hooks::types::CLayoutFrame>(frame)`
+  gives a frame as a `CLayoutFrame`, and the compiler refuses a class it is not made of. A hook that uses it says `ReadsFields`.
+- **A class with a copy or a destructor of its own** goes by its address, and is a pointer in the headers. As the result it is written
+  `R*(R* result, ...)`: the function builds it where `result` points. Call `Next` once at most, with the same `result`, and return it; without
+  `Next`, build the result there. A hook that reads or writes such a class says `ReadsFields`.
 - **The end.** `Detach()` takes a hook away, on any thread: it is not called again once that has returned. The core takes them away itself
   when the extension is disabled, and those of all the extensions before the first `OnStop`; it then waits for the calls that still run, a
   second at most. A call that lasts longer finds every DLL still there, for none is freed then: `OnStop` runs all the same, by `WXL_Stop`, so

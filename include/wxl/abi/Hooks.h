@@ -59,7 +59,7 @@ extern "C" {
 #define WXL_HOOK_POINT 1u
 
 /// Of WXL_HookRequest::flags. The hook reads fields of a structure behind a pointer: refused with WXL_HOOK_LAYOUT where `layout` is another.
-/// What goes by value needs it not: the signature has its fields.
+/// What goes by its bytes needs it not: the signature has its fields. A class with a copy or a destructor of its own goes by its address.
 #define WXL_HOOK_READS_FIELDS 1u
 
 /// A function of whatever type, cast back before it is called.
@@ -70,7 +70,7 @@ typedef struct WXL_HookFunction
 {
     uint32_t     structSize; // in: sizeof(WXL_HookFunction) of the caller
     uint32_t     state;      // WXL_HOOK_CAN, or why not
-    uint64_t     signature;  // of the result and the arguments: types by their names, and the fields of what goes by value
+    uint64_t     signature;  // of the result and the arguments: types by their names, the size of an enum, the fields of what goes by its bytes
     uint64_t     layout;     // of the structures they name, behind pointers too: their size and fields, one level deep
     const char*  name;       // that of the function, also when asked by the name of a point
     const char*  text;       // the signature as text: "int (CGUnit_C*, float)"
