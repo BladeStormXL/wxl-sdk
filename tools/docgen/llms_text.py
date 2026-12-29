@@ -20,7 +20,7 @@ INTRO = [
     "",
     "    class MyExtension : public Extension {",
     "        void OnStart() override { On<WorldEnter>([](auto& e) { Log::Info(\"map {}\", e.mapId); }); }",
-    "        void OnEndScene(void* device) override { /* draw, read the world, edit */ }",
+    "        void OnUpdate(float seconds, uint32_t) override { /* once a frame */ }",
     "    };",
     "",
     "    Export<MyExtension> extension;   // writes WXL_Query and WXL_Load",
@@ -39,7 +39,7 @@ def first_sentence(text, cap=140):
 
 
 def call_form(item, name):
-    """The qualified name with its parameter list, e.g. wxl::Object::Is(uint32_t typeMask)."""
+    """The qualified name with its parameter list, e.g. wxl::HookReason(uint32_t why)."""
     params = param_tuple(item.get("signature") or "")
     return name if params is None else name + re.sub(r"\s+", " ", params)
 

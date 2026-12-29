@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-# The rows of a .def table (WXL_EVENT(...), WXL_SCRIPT_HOOK(...)) with the doc comment above each.
+# The rows of a .def table (WXL_EVENT(...)) with the doc comment above each.
 
 import re
 
