@@ -70,8 +70,8 @@ typedef struct WXL_FilesApi
 
     /// The number of the file the client would open for this name, a redirect of wxl.storage followed. 0: no such file, or it has no
     /// number that is known: every file from the archives themselves, a loose one, one that an extension serves. Digits answer themselves when
-    /// that file is there, from the archives too. Also 0: a null or an empty name, before the "engine" stage, once the client closes, from
-    /// a disabled extension.
+    /// that file is there, from the archives too. Also 0: a null or an empty name, before the "engine" stage, once the client closes, and
+    /// from inside a call of a disabled extension; on a thread of its own such an extension still gets its answer.
     ///
     /// From any thread, several at once. It may ask the redirects and the providers of wxl.storage, on the thread that calls; asked from
     /// inside one of them, it does not come back to any.
