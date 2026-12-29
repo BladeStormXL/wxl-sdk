@@ -4756,7 +4756,7 @@ struct WXL_StagePoint size=44 align=4
 struct WXL_StageWeapon size=8 align=4
   0 | uint32_t display
   4 | uint32_t inventoryType
-struct WXL_StagesApi size=120 align=8
+struct WXL_StagesApi size=128 align=8
   0 | uint32_t structSize
   4 | uint32_t apiVersion
   8 | int (*)(WXL_Widget, WXL_Stage *) __attribute__((cdecl)) Open
@@ -4773,6 +4773,7 @@ struct WXL_StagesApi size=120 align=8
   96 | int (*)(WXL_StageModel, uint32_t) __attribute__((cdecl)) HasBone
   104 | int (*)(WXL_Stage, uint32_t, WXL_StageModel *) __attribute__((cdecl)) ClientModel
   112 | int (*)(WXL_StageModel, const WXL_StageClothes *) __attribute__((cdecl)) Wear
+  120 | int (*)(WXL_Stage, const WXL_StageModel *, uint32_t, float) __attribute__((cdecl)) SetBlur
 struct WXL_StorageApi size=32 align=8
   0 | uint32_t structSize
   4 | uint32_t apiVersion

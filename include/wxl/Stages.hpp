@@ -16,6 +16,8 @@
 //     auto screen = stages->Open(creationFrame);                       // while it is shown, and again each time it is
 //     auto character = screen->ClientModel(StageBody::Character);
 //     character->Wear(StageClothes().Item(WXL_OUTFIT_CHEST, display)); // ready again for each new body: animate it from OnTold
+//     auto background = screen->ClientModel(StageBody::Background);
+//     if (stages->CanBlur()) screen->Blur(0.01f, *background);         // the character stays sharp
 
 #pragma once
 
@@ -25,9 +27,11 @@
 #include "wxl/Service.hpp"
 #include "wxl/abi/Stages.h"
 
+#include <concepts>
 #include <cstddef>
 #include <cstdint>
 #include <optional>
+#include <span>
 #include <type_traits>
 
 namespace wxl
@@ -154,6 +158,11 @@ namespace wxl
         {
             return api && api->structSize >= offsetof(WXL_StagesApi, Wear) + sizeof api->Wear;
         }
+        /// Whether the table reaches SetBlur.
+        inline bool HasBlur(const WXL_StagesApi* api)
+        {
+            return api && api->structSize >= offsetof(WXL_StagesApi, SetBlur) + sizeof api->SetBlur;
+        }
     }
 
     /// A model on a stage of this extension. A number: copy it, keep it. It stays when this is destroyed; Remove takes it off. What is
@@ -273,6 +282,24 @@ namespace wxl
             return StageModel(m_api, model);
         }
 
+        /// Blurs these models of the stage behind all the others, which stay sharp, in place of those of the last call. `strength` in parts
+        /// of the height of the frame: 0.01 is clearly blurred. Error::Denied, with nothing changed: one that is no model of this stage, or
+        /// is removed. Error::Unsupported: see Stages::CanBlur.
+        template <std::same_as<StageModel>... Models>
+        Result<void> Blur(float strength, const StageModel& first, const Models&... others) const
+        {
+            const WXL_StageModel behind[] = { first.Id(), others.Id()... };
+            return Blur(strength, behind);
+        }
+        /// By their numbers, for a list that changes.
+        Result<void> Blur(float strength, std::span<const WXL_StageModel> behind) const
+        {
+            if (m_api && m_id && !detail::HasBlur(m_api)) return Error::Unsupported;
+            return Ask([&] { return m_api->SetBlur(m_id, behind.data(), static_cast<uint32_t>(behind.size()), strength); });
+        }
+        /// All of them sharp again.
+        Result<void> Unblur() const { return Blur(0, std::span<const WXL_StageModel>()); }
+
         friend bool operator==(const Stage& a, const Stage& b) { return a.m_id == b.m_id; }
 
     private:
@@ -298,6 +325,9 @@ namespace wxl
 
         /// The C table.
         const WXL_StagesApi* Table() const { return m_api; }
+
+        /// Whether this core and this client have Stage::Blur.
+        bool CanBlur() const { return detail::HasBlur(m_api); }
 
         /// Of a frame of the type Model without a model and without a stage, or of the screen where a character is made while it is shown.
         /// Error::Denied: another frame, one that shows the stage of another extension, or no place for one more.

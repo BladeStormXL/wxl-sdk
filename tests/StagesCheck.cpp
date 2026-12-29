@@ -9,6 +9,7 @@
 #include <cstdio>
 #include <cstring>
 #include <string>
+#include <vector>
 
 using namespace wxl;
 
@@ -52,6 +53,10 @@ namespace
     { return *model = g_answer == WXL_OK ? 20 + which : 0, Say("client", stage, which); }
     int __cdecl Wear(WXL_StageModel model, const WXL_StageClothes* clothes)
     { return g_clothes = clothes ? *clothes : WXL_StageClothes{}, Say("wear", model, clothes != nullptr); }
+    std::vector<WXL_StageModel> g_behind;
+    float                       g_strength = -1;
+    int __cdecl                 SetBlur(WXL_Stage stage, const WXL_StageModel* behind, uint32_t count, float strength)
+    { return g_behind.assign(behind, behind + count), g_strength = strength, Say("blur", stage, count); }
     WXL_StagesApi g_stages = { sizeof(WXL_StagesApi),
                                WXL_STAGES_API_VERSION,
                                &Open,
@@ -67,7 +72,8 @@ namespace
                                &Sequence,
                                &HasBone,
                                &ClientModel,
-                               &Wear };
+                               &Wear,
+                               &SetBlur };
 
     template <class T>
     Error Code(const Result<T>& result) { return result ? Error{} : result.Code(); }
@@ -145,6 +151,20 @@ int main()
           g_said.empty() && Code(nobody.WearOwn()) == Error::Denied && Code(closed.ClientModel(StageBody::Character)) == Error::Denied);
     g_stages.structSize = sizeof g_stages;
 
+    // The blur: one, several, a list of numbers, none.
+    CHECK(stages->CanBlur() && !none.CanBlur() && Code(closed.Blur(0.01f, *body)) == Error::Denied && Code(closed.Unblur()) == Error::Denied);
+    CHECK(shop->Blur(0.01f, *body) && g_said == "blur 5 1" && g_behind == std::vector<WXL_StageModel>{ 9 } && g_strength == 0.01f);
+    const std::vector<WXL_StageModel> both = { 9, 22 }, listed = { 7, 8, 9 };
+    CHECK(shop->Blur(0.5f, *body, *character) && g_said == "blur 5 2" && g_behind == both && g_strength == 0.5f);
+    CHECK(shop->Blur(2, listed) && g_said == "blur 5 3" && g_behind == listed && g_strength == 2);
+    CHECK(shop->Unblur() && g_said == "blur 5 0" && g_behind.empty() && g_strength == 0);
+    // A table that ends before it: that of an older core, or of a client that has it not.
+    g_stages.structSize = offsetof(WXL_StagesApi, SetBlur), g_said.clear();
+    CHECK(!stages->CanBlur() && Code(shop->Blur(0.01f, *body)) == Error::Unsupported && Code(shop->Blur(1, listed)) == Error::Unsupported &&
+          Code(shop->Unblur()) == Error::Unsupported && Code(closed.Unblur()) == Error::Denied && g_said.empty() &&
+          shop->ClientModel(StageBody::Character));
+    g_stages.structSize = sizeof g_stages;
+
     CHECK(stages->OnTold(note) && g_told);
     g_told(nullptr, 9, WXL_STAGE_ENDED, 26);
     CHECK(g_heard == *body && g_notice.Ended() && !g_notice.Ready() && !g_notice.Never() && g_notice.keyBone == 26 && g_heard.HasPart(26));
@@ -158,6 +178,7 @@ int main()
     CHECK(Code(stages->Open(frame)) == Error::Denied && Code(shop->Add(ModelToAdd(1u))) == Error::Denied &&
           Code(shop->Close()) == Error::Denied && Code(body->Remove()) == Error::Denied &&
           Code(shop->ClientModel(StageBody::Character)) == Error::Denied && Code(body->WearOwn()) == Error::Denied &&
+          Code(shop->Blur(0.01f, *body)) == Error::Denied && Code(shop->Unblur()) == Error::Denied &&
           Code(stages->OnTold(note)) == Error::Denied);
 
     std::printf("stages-check: %d failure(s)\n", g_failures);

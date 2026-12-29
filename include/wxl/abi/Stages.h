@@ -158,9 +158,9 @@ typedef struct WXL_StagePoint
 #define WXL_STAGE_NEVER 2u // its file is not there, or cannot be read. It keeps its number, and its place, until it is removed
 #define WXL_STAGE_ENDED 3u // the animation of a part is over, and the part in its last pose
 
-/// Open to OnTold, ClientModel and Wear answer WXL_OK; WXL_E_INVALID_ARGUMENT for a null pointer, the clothes of Wear aside, and for a
-/// structSize below that of the first version; WXL_E_DENIED for all the rest, with nothing changed: what each says, a number that is
-/// over or another's, another thread, a disabled extension.
+/// Open to OnTold and ClientModel to SetBlur answer WXL_OK; WXL_E_INVALID_ARGUMENT for a null pointer, the clothes of Wear and an empty
+/// list of SetBlur aside, and for a structSize below that of the first version; WXL_E_DENIED for all the rest, with nothing changed: what
+/// each says, a number that is over or another's, another thread, a disabled extension.
 typedef struct WXL_StagesApi
 {
     uint32_t structSize;
@@ -272,6 +272,25 @@ typedef struct WXL_StagesApi
     ///
     /// Denied: a model that is no character, a type of item there is not, a shield anywhere but in the off hand.
     int(__cdecl* Wear)(WXL_StageModel model, const WXL_StageClothes* clothes);
+
+    // ---- added later still: `structSize` ends before it in an older core, and on a client that has the stages without it. ----
+
+    /// Blurs the `count` models of `behind`, and what they wear, behind all the others of the stage: a character before a soft background.
+    /// ONE THAT IS NOT NAMED STAYS SHARP, also when it is added later, and when it stands on one that is blurred. A sharp model is hidden by
+    /// what is solid before it, blurred or not; what is see-through among the blurred, as smoke, is always behind it. Models of one file
+    /// may be drawn as one, and are then all blurred when one is.
+    ///
+    /// `strength` is how far a point spreads, in parts of the HEIGHT OF THE FRAME, so that it looks the same at any size: 0.002 is soft,
+    /// 0.01 clearly blurred, 0.04 leaves patches of colour, and more than 1 counts as 1. It may be given anew for each picture, to come
+    /// slowly. It costs one more pass over the frame. Where the models leave the interface under the frame to be seen, that is blurred too.
+    ///
+    /// THE LIST TAKES THE PLACE OF THE LAST ONE, and is copied. No model, or a strength of 0, puts the blur off, and so does the end of the
+    /// stage. A model of ClientModel stays named when the client makes it again, until the next call. One that is removed leaves the list by
+    /// itself, and the others stay blurred; with WXL_STAGE_LET_END it is seen blurred until it is gone. Its number is over all the same:
+    /// leave it out of the next list.
+    ///
+    /// Denied, with the last list and its strength kept: a number that is no model of this stage, a strength below 0 or that is no number.
+    int(__cdecl* SetBlur)(WXL_Stage stage, const WXL_StageModel* behind, uint32_t count, float strength);
 } WXL_StagesApi;
 
 #ifdef __cplusplus
