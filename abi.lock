@@ -455,6 +455,13 @@ define WXL_FDID_API_NAME "wxl.fdid"
 define WXL_FDID_API_VERSION 1
 define WXL_FILES_API_NAME "wxl.files"
 define WXL_FILES_API_VERSION 1
+define WXL_GIVEN_EFFECT_RADIUS 1u
+define WXL_GIVEN_SPELLS_API_NAME "wxl.given-spells"
+define WXL_GIVEN_SPELLS_API_VERSION 1
+define WXL_GIVEN_SPELL_CAST_TIME 1u
+define WXL_GIVEN_SPELL_DURATION 2u
+define WXL_GIVEN_SPELL_ID_MOST 0xFFFFFFu
+define WXL_GIVEN_SPELL_RANGE 4u
 define WXL_GRAPHICS_DEVICE_API_NAME "wxl.graphics.device"
 define WXL_GRAPHICS_DEVICE_API_VERSION 2
 define WXL_GROUP_KEEP_ALPHA 1u
@@ -3678,6 +3685,128 @@ struct WXL_GivenChoice size=16 align=4
   4 | uint32_t choiceId
   8 | uint32_t fate
   12 | uint32_t shownChoice
+struct WXL_GivenSpell size=496 align=8
+  0 | uint32_t structSize
+  4 | int32_t id
+  8 | const char * name
+  16 | const char * subtext
+  24 | const char * description
+  32 | const char * auraDescription
+  40 | const WXL_GivenSpellEffect * effects
+  48 | uint32_t effectCount
+  52 | uint32_t has
+  56 | uint32_t schoolMask
+  60 | int32_t category
+  64 | int32_t dispelType
+  68 | int32_t mechanic
+  72 | int32_t defenseType
+  76 | int32_t preventionType
+  80 | uint32_t[8] attributes
+  112 | int32_t classSet
+  116 | uint32_t[4] classMask
+  132 | int32_t difficulty
+  136 | int32_t castTime
+  140 | int32_t castTimePerLevel
+  144 | int32_t castTimeLeast
+  148 | int32_t duration
+  152 | int32_t durationPerLevel
+  156 | int32_t durationMost
+  160 | int32_t recoveryTime
+  164 | int32_t categoryRecoveryTime
+  168 | int32_t startRecoveryCategory
+  172 | int32_t startRecoveryTime
+  176 | float rangeLeast
+  180 | float rangeMost
+  184 | float rangeLeastFriend
+  188 | float rangeMostFriend
+  192 | uint32_t rangeFlags
+  196 | float speed
+  200 | int32_t missile
+  204 | int32_t powerType
+  208 | int32_t powerCost
+  212 | int32_t powerCostPerLevel
+  216 | float powerCostPercent
+  220 | int32_t powerPerSecond
+  224 | int32_t powerPerSecondPerLevel
+  228 | int32_t runeCost
+  232 | int32_t powerDisplay
+  236 | int32_t baseLevel
+  240 | int32_t spellLevel
+  244 | int32_t maxLevel
+  248 | int32_t maxTargetLevel
+  252 | uint32_t interruptFlags
+  256 | uint32_t auraInterruptFlags
+  260 | uint32_t channelInterruptFlags
+  264 | uint32_t procFlags
+  268 | int32_t procChance
+  272 | int32_t procCharges
+  276 | int32_t stacks
+  280 | uint32_t[2] shapeshiftMask
+  288 | uint32_t[2] shapeshiftExclude
+  296 | int32_t casterAuraState
+  300 | int32_t casterAuraStateExclude
+  304 | int32_t casterAuraSpell
+  308 | int32_t casterAuraSpellExclude
+  312 | uint32_t facingFlags
+  316 | int32_t spellFocus
+  320 | int32_t areas
+  324 | int32_t minFaction
+  328 | int32_t minReputation
+  332 | int32_t requiredAuraVision
+  336 | uint32_t targetFlags
+  340 | uint32_t targetCreatureTypes
+  344 | int32_t targetAuraState
+  348 | int32_t targetAuraStateExclude
+  352 | int32_t targetAuraSpell
+  356 | int32_t targetAuraSpellExclude
+  360 | int32_t maxTargets
+  364 | int32_t[2] totem
+  372 | int32_t[2] totemCategory
+  380 | int32_t[8] reagent
+  412 | int32_t[8] reagentCount
+  444 | int32_t equippedItemClass
+  448 | int32_t equippedItemSubclasses
+  452 | int32_t equippedItemSlots
+  456 | int32_t[2] visual
+  464 | int32_t icon
+  468 | uint32_t iconFile
+  472 | int32_t activeIcon
+  476 | uint32_t activeIconFile
+  480 | int32_t priority
+  484 | int32_t stanceBarOrder
+  488 | int32_t modalNextSpell
+  492 | int32_t descriptionVariables
+struct WXL_GivenSpellEffect size=112 align=4
+  0 | uint32_t structSize
+  4 | uint32_t index
+  8 | uint32_t has
+  12 | int32_t effect
+  16 | int32_t aura
+  20 | int32_t basePoints
+  24 | int32_t dieSides
+  28 | float pointsPerLevel
+  32 | float pointsPerCombo
+  36 | float bonusCoefficient
+  40 | int32_t targetA
+  44 | int32_t targetB
+  48 | float radius
+  52 | float radiusPerLevel
+  56 | float radiusMost
+  60 | int32_t chainTargets
+  64 | float chainAmplitude
+  68 | int32_t auraPeriod
+  72 | float amplitude
+  76 | int32_t mechanic
+  80 | int32_t miscValue
+  84 | int32_t miscValueB
+  88 | int32_t item
+  92 | int32_t triggerSpell
+  96 | uint32_t[4] classMask
+struct WXL_GivenSpellsApi size=24 align=8
+  0 | uint32_t structSize
+  4 | uint32_t apiVersion
+  8 | int (*)(void (*)(void *) __attribute__((cdecl)), void *) __attribute__((cdecl)) OnGive
+  16 | uint32_t (*)(const WXL_GivenSpell *, uint32_t) __attribute__((cdecl)) Give
 struct WXL_GraphicsDeviceApi size=40 align=8
   0 | uint32_t structSize
   4 | uint32_t apiVersion
