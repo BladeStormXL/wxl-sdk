@@ -121,6 +121,7 @@ int main()
     CHECK(none.Masks(frame, { frame }) == Drawn::Refused && none.NoMasks(frame) == Drawn::Refused && none.Effect(frame, {}) == Drawn::Refused);
     CHECK(none.NoEffect(frame) == Drawn::Refused && none.OwnDrawing(frame, false) == Drawn::Refused);
     CHECK(none.Animation(frame, DrawingAnimation(WXL_ANIMATE_ALPHA)) == Drawn::Refused && none.NoAnimation(frame) == Drawn::Refused && none.KeepAlpha(frame) == Drawn::Refused);
+    CHECK(none.GroupEnd(frame, Drawing::LastFrames) == Drawn::Refused);
     CHECK(none.Text(frame, {}) == Drawn::Refused && none.NoText(frame) == Drawn::Refused && none.Look(frame, 0) == Drawn::Refused && none.Scale(frame, 1) == Drawn::Refused);
     CHECK(none.PlayFrom(frame, 1) == Drawn::Refused && none.Corners(frame, {}) == Drawn::Refused &&
           none.NoCorners(frame) == Drawn::Refused);
@@ -180,6 +181,8 @@ int main()
               g_change.originX == 0.5f && g_change.originY == 0.5f && g_change.from[0] == 0 && g_change.to[3] == 0);
         CHECK(drawing->NoAnimation(frame) == one.drawn && g_asked.what == 'a' && !g_changed);
         CHECK(drawing->KeepAlpha(frame) == one.drawn && g_asked == (Asked{ 'g', frame.Id(), 0, 1 }) && drawing->KeepAlpha(frame, false) == one.drawn && g_asked.flags == 0);
+        CHECK(drawing->GroupEnd(frame, Drawing::LastAlpha | Drawing::LastFrames) == one.drawn && g_asked == (Asked{ 'g', frame.Id(), 0, 3 }));
+        CHECK(drawing->GroupEnd(frame, Drawing::LastFrames) == one.drawn && g_asked.flags == 2 && drawing->GroupEnd(frame, 0) == one.drawn && g_asked.flags == 0);
 
         CHECK(drawing->Text(frame, DrawingText().Lines(3).Scale(1.5f).Fade(10, 5)) == one.drawn && g_asked == (Asked{ 'x', frame.Id(), 0, 0 }) && g_texted);
         CHECK(g_text.structSize == sizeof(WXL_DrawingText) && g_text.maxLines == 3 && g_text.scale == 1.5f && g_text.fadeStart == 10 && g_text.fadeLength == 5 && g_text.flags == 0);
@@ -225,7 +228,7 @@ int main()
     CHECK(drawing->NoText(frame) == Drawn::Refused && drawing->Text(frame, {}) == Drawn::Refused && g_asked == Asked{} && drawing->KeepAlpha(frame) == Drawn::Done && g_asked.what == 'g');
     g_asked = Asked{};
     g_drawing.structSize = offsetof(WXL_DrawingApi, GroupEnd);
-    CHECK(drawing->KeepAlpha(frame) == Drawn::Refused && g_asked == Asked{} && drawing->NoAnimation(frame) == Drawn::Done && g_asked.what == 'a');
+    CHECK(drawing->KeepAlpha(frame) == Drawn::Refused && drawing->GroupEnd(frame, 3) == Drawn::Refused && g_asked == Asked{} && drawing->NoAnimation(frame) == Drawn::Done && g_asked.what == 'a');
     g_asked = Asked{};
     g_drawing.structSize = offsetof(WXL_DrawingApi, Animation);
     CHECK(drawing->NoAnimation(frame) == Drawn::Refused && drawing->Animation(frame, DrawingAnimation(WXL_ANIMATE_TURN)) == Drawn::Refused && g_asked == Asked{} &&

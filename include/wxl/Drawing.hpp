@@ -132,6 +132,8 @@ namespace wxl
         static constexpr uint32_t LevelFixed = WXL_LEVEL_FIXED, StrataFixed = WXL_STRATA_FIXED;
         /// For Look.
         static constexpr uint32_t OwnAlpha = WXL_LOOK_OWN_ALPHA, Flat = WXL_LOOK_FLAT, WholePixels = WXL_LOOK_WHOLE_PIXELS;
+        /// For GroupEnd.
+        static constexpr uint32_t LastAlpha = WXL_GROUP_KEEP_ALPHA, LastFrames = WXL_GROUP_KEEP_FRAMES;
 
         Drawing() = default;
         explicit Drawing(const WXL_DrawingApi* api) : m_api(api) {}
@@ -218,11 +220,14 @@ namespace wxl
         {
             return Has(&WXL_DrawingApi::Animation) ? Answer(m_api->Animation(animation.Id(), nullptr)) : Drawn::Refused;
         }
-        /// Whether what the alpha animations of a group changed keeps the last alpha when the group ends; false: the stock state.
-        Drawn KeepAlpha(const Widget& group, bool keep = true) const
+        /// What stays when a group ends, LastAlpha, LastFrames; 0: the stock state. An older client refuses LastFrames, alone or with
+        /// the other, and changes nothing: ask LastAlpha alone then.
+        Drawn GroupEnd(const Widget& group, uint32_t flags) const
         {
-            return Has(&WXL_DrawingApi::GroupEnd) ? Answer(m_api->GroupEnd(group.Id(), keep ? WXL_GROUP_KEEP_ALPHA : 0)) : Drawn::Refused;
+            return Has(&WXL_DrawingApi::GroupEnd) ? Answer(m_api->GroupEnd(group.Id(), flags)) : Drawn::Refused;
         }
+        /// LastAlpha alone, or the stock state.
+        Drawn KeepAlpha(const Widget& group, bool keep = true) const { return GroupEnd(group, keep ? LastAlpha : 0); }
 
         /// Plays a group from `seconds` after its start, 0 to 86400: Play of the scripts, with its OnPlay inside the call. Refused for one
         /// that plays or is paused.

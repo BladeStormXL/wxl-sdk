@@ -162,8 +162,10 @@ typedef struct WXL_DrawingAnimation
     uint32_t   columns, rows, frames;
 } WXL_DrawingAnimation;
 
-/// Flag of GroupEnd: what the alpha animations of the group change keeps the last alpha.
-#define WXL_GROUP_KEEP_ALPHA 1u
+/// Flags of GroupEnd. ALPHA: what the alpha animations of the group change keeps the last alpha. FRAMES: the targets of its FRAMES still
+/// show the last cell; a client from before it refuses every call that has it, see GroupEnd.
+#define WXL_GROUP_KEEP_ALPHA  1u
+#define WXL_GROUP_KEEP_FRAMES 2u
 
 /// How a text is laid out, for Text. No lines at most, a scale of 1 and no fade: as a stock one, but for the lines its XML file limits.
 /// Members are only ever added at the end.
@@ -396,7 +398,8 @@ typedef struct WXL_DrawingApi
     int(__cdecl* Animation)(WXL_Widget animation, const WXL_DrawingAnimation* change);
 
     /// What `group`, a group of animations, does each time it ends by itself or by Finish: WXL_GROUP_* flags, 0 for the stock end.
-    /// REFUSED for anything but a group and for a flag not named here. Never BLOCKED.
+    /// The flags of a call take the place of those before it. REFUSED for anything but a group, for a flag not named here and for one
+    /// the client or the core does not know: what the group did before stays. Never BLOCKED.
     ///
     /// With WXL_GROUP_KEEP_ALPHA what its alpha animations changed, those of the client included, keeps the last alpha, as if a script
     /// had called SetAlpha with it just before OnFinished: GetAlpha tells it, the next SetAlpha changes it, and the group starts from it
@@ -405,6 +408,14 @@ typedef struct WXL_DrawingApi
     ///
     /// An alpha that is kept already stays when the flag is taken back and when the extension ends. A group that plays then has the
     /// stock end: what its alpha animations changed is as before the play.
+    ///
+    /// With WXL_GROUP_KEEP_FRAMES the target of a FRAMES animation still shows the cell it had at the end, in place of the whole sheet.
+    /// Only the drawing: GetTexCoord tells what a script gave. The whole sheet is back when the group plays again or is asked to stop,
+    /// after its end too; when the texture gets other coordinates, another file or another Picture; and when the animation, the flag
+    /// or the extension goes. A sheet of another group shows its own cells over it while it plays.
+    ///
+    /// No name of Can tells whether the client knows WXL_GROUP_KEEP_FRAMES: it is not known when a call with it is REFUSED and the same
+    /// call without it is DONE. Ask that second call then, for the first one changed nothing, the alpha included.
     int(__cdecl* GroupEnd)(WXL_Widget group, uint32_t flags);
 
     // As the others: read `structSize` before each of these.
