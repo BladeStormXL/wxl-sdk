@@ -61,6 +61,7 @@ int main()
     CHECK(spells->SetHeldTools({ 2, 14 }) && g_asked == "tools 2 14" && spells->SetHeldTools({}) && g_asked == "tools");
     CHECK(spells->SetReplacements(true) && g_asked == "replacements 1" && spells->SetReplacements(false) && g_asked == "replacements 0");
     CHECK(spells->SetAttackPolicy(Spells::KeepAsked | Spells::ShootMoving) && g_asked == "attack 3");
+    CHECK(spells->SetAttackPolicy(Spells::KeepAsked | Spells::ShootMoving | Spells::ShotsFirst) && g_asked == "attack 7");
     CHECK(spells->Description(133).empty());
     g_text.assign(WXL_SPELL_TEXT - 1, 't');
     CHECK(spells->Description(133) == g_text);
@@ -72,7 +73,9 @@ int main()
     CHECK(g_heard == 1);
     g_answer = WXL_E_DENIED;
     CHECK(Code(spells->SetReplacements(true)) == Error::Denied && Code(spells->SetHeldTools({ 1 })) == Error::Denied);
-    CHECK(Code(spells->SetAttackPolicy(4)) == Error::Denied && Code(spells->OnReplacements([] {})) == Error::Denied);
+    CHECK(Code(spells->SetAttackPolicy(Spells::KeepAsked)) == Error::Denied && Code(spells->OnReplacements([] {})) == Error::Denied);
+    g_answer = WXL_E_UNSUPPORTED; // a client that does not know a flag
+    CHECK(Code(spells->SetAttackPolicy(Spells::KeepAsked | Spells::ShotsFirst)) == Error::Unsupported && g_asked == "attack 5");
     CHECK(fake::g_refused.empty());
 
     std::printf("spells-check: %d failure(s)\n", g_failures);

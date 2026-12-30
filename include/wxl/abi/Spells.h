@@ -10,7 +10,7 @@
 // SEVERAL EXTENSIONS share the client's one of each:
 //   the tools         all that the extensions ask, together.
 //   the replacements  on while one extension asks for them.
-//   the attack        each flag is on while one extension asks for it.
+//   the attack        each flag is on while one extension asks for it. A request the client refuses leaves those of the others as they were.
 //   OnReplacements    each function is told, whatever the one before did. A fault in one stops its extension, a script error ends
 //                     there with a line in the log.
 // Each of the first three holds from one character and one load of the interface to the next. What an extension asked goes when it
@@ -38,6 +38,8 @@ extern "C" {
 #define WXL_ATTACK_KEEP_ASKED 1u
 /// The first shot does not wait for the player to stand still.
 #define WXL_ATTACK_SHOOT_MOVING 2u
+/// With WXL_ATTACK_KEEP_ASKED: an attack that does not say which kind goes to the shots, at contact too.
+#define WXL_ATTACK_SHOTS_FIRST 4u
 
 /// Main thread only: elsewhere, or from an extension that is disabled, WXL_E_DENIED (Description and Replacement: 0). Members are only
 /// ever added at the end: read `structSize` before one that comes after SetAttackPolicy.
@@ -97,9 +99,9 @@ typedef struct WXL_SpellsApi
     /// WXL_E_INVALID_ARGUMENT for a null one. It runs as the client's own code, with no taint in place, in combat too.
     int(__cdecl* OnReplacements)(void(__cdecl* fn)(void* user), void* user);
 
-    /// The caller's WXL_ATTACK_ flags, in place of those it asked before; 0 for none: once, at the start. They count for a player who knows
-    /// Auto Shot while the setting autoRangedCombat is on, and start no fight. Without a flag the client goes to blows at contact and
-    /// back to the shots beyond, and starts to shoot when the player faces the target and neither runs nor turns.
+    /// The caller's WXL_ATTACK_ flags, in place of those it asked before; 0 for none: at the start, and again when they change. They count
+    /// for a player who knows Auto Shot while the setting autoRangedCombat is on, and start no fight. Without a flag the client goes to
+    /// blows at contact and back to the shots beyond, and starts to shoot when the player faces the target and neither runs nor turns.
     ///
     /// WXL_ATTACK_KEEP_ASKED: what the player asked last decides, not the distance. Auto Shot, or a spell of the ranged slot: the shots,
     /// at contact too. Attack, or a melee ability: the blows, from afar too. A right click, StartAttack, or a fight that goes on
@@ -107,10 +109,14 @@ typedef struct WXL_SpellsApi
     /// forget it.
     /// WXL_ATTACK_SHOOT_MOVING: the client also asks for the first shot while the player moves or turns, facing the target. A server that
     /// lets nobody shoot on the move holds the shot until the player stops. It does nothing for a mounted player.
+    /// WXL_ATTACK_SHOTS_FIRST, with WXL_ATTACK_KEEP_ASKED and nothing without it, whichever extension asks for that one: what goes by the
+    /// distance above asks for the shots at any distance. Attack and a melee ability still ask for the blows.
     ///
     /// NEVER LET A SCRIPT DECIDE IT, as for SetHeldTools.
     ///
-    /// WXL_OK, or WXL_E_INVALID_ARGUMENT for another flag.
+    /// WXL_OK. WXL_E_UNSUPPORTED: the client does not know one of the flags, as one from before WXL_ATTACK_SHOTS_FIRST: ask again
+    /// without it. WXL_E_INVALID_ARGUMENT: another flag, as this one is for a core from before it. What the caller asked before holds in
+    /// both.
     int(__cdecl* SetAttackPolicy)(uint32_t flags);
 } WXL_SpellsApi;
 

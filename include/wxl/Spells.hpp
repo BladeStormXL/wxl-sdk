@@ -27,7 +27,7 @@ namespace wxl
     {
     public:
         /// The flags of SetAttackPolicy.
-        static constexpr uint32_t KeepAsked = WXL_ATTACK_KEEP_ASKED, ShootMoving = WXL_ATTACK_SHOOT_MOVING;
+        static constexpr uint32_t KeepAsked = WXL_ATTACK_KEEP_ASKED, ShootMoving = WXL_ATTACK_SHOOT_MOVING, ShotsFirst = WXL_ATTACK_SHOTS_FIRST;
 
         Spells() = default;
         explicit Spells(const WXL_SpellsApi* api) : m_api(api) {}
@@ -77,7 +77,8 @@ namespace wxl
             return Answer(m_api->OnReplacements([](void*) { detail::Boundary([] { F{}(); }); }, nullptr));
         }
 
-        /// KeepAsked, ShootMoving or both, in place of those asked before.
+        /// KeepAsked, ShootMoving, ShotsFirst, joined with |, in place of those asked before. A client or a core that does not know ShotsFirst
+        /// refuses the whole call, Error::Unsupported or Error::InvalidArgument, and keeps those asked before: ask again without it.
         Result<void> SetAttackPolicy(uint32_t flags) const { return m_api ? Answer(m_api->SetAttackPolicy(flags)) : Error::Unsupported; }
 
     private:
